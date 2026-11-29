@@ -3129,6 +3129,15 @@ html.srv-offen, html.srv-offen body { overflow: hidden; }
 }
 .an-meldung:empty { margin: 0; min-height: 0; }
 .an-klein { font-size: 0.82rem; color: var(--steel); text-align: center; margin: 1rem 0 0; }
+/* ab 1.55-21: Firmenkonto (Microsoft Entra ID) */
+.an-firmenkonto[hidden], .an-passwortteil[hidden], .an-oder[hidden], .an-notfall[hidden], .an-dialog-fk[hidden] { display: none; }
+.an-oder { display: flex; align-items: center; gap: 0.7rem; color: var(--steel); font-size: 0.85rem; margin: 0.9rem 0 0.6rem; }
+.an-oder::before, .an-oder::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.an-notfall { display: block; margin: 1.1rem auto 0; background: none; border: 0; color: var(--steel); font: inherit; font-size: 0.82rem; text-decoration: underline; cursor: pointer; }
+.an-dialog-fk { margin-bottom: 0.4rem; }
+.an-dialog-fk .btn { width: 100%; }
+.bv-fk { background: #e8f1fb; color: #1d4f86; }
+.bv-nf { background: #fdf1e3; color: #8a4b08; }
 .an-dialog .s-field input { font-size: 16px; }
 .an-wer { font-weight: 700; font-size: 1.05rem; margin: 0 0 0.25rem; }
 
@@ -3234,3 +3243,32 @@ html.srv-offen, html.srv-offen body { overflow: hidden; }
         padding-bottom: calc(4.6rem + env(safe-area-inset-bottom));
     }
 }
+
+/* ===== Märkte – Stammdaten in den Einstellungen (ab 1.55-25) ===== */
+.mk-info { font-weight: 600; margin: 0 0 0.7rem; }
+.mk-suche { margin-top: 1.1rem; }
+.mk-liste { list-style: none; margin: 0; padding: 0; }
+.mk-zeile { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.4rem 0.8rem; padding: 0.65rem 0; border-bottom: 1px solid var(--line); }
+.mk-zeile:last-child { border-bottom: 0; }
+.mk-text { min-width: 0; flex: 1 1 16rem; }
+.mk-kopf { display: flex; flex-wrap: wrap; gap: 0.2rem 0.6rem; align-items: baseline; }
+.mk-nr { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 3.2rem; }
+.mk-sub { font-size: 0.86rem; color: var(--ink-soft); margin-top: 0.15rem; overflow-wrap: anywhere; }
+.mk-aktionen { display: flex; gap: 0.4rem; }
+.mk-loeschen { color: var(--brand-red-dark); }
+.mk-admin { margin-top: 1.2rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.mk-h3 { font-size: 1rem; margin: 0 0 0.7rem; }
+.mk-form { margin-top: 1.2rem; padding: 1rem; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.mk-raster { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1rem; }
+
+/* ===== Prüfung vor dem Versand (ab 1.55-26) ===== */
+.wb-liste .wb-sprung { all: unset; cursor: pointer; display: inline; color: var(--brand-red-dark); text-decoration: underline; text-underline-offset: 2px; }
+.wb-liste .wb-sprung:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+.versand-ziel { box-shadow: 0 0 0 3px #f28c28 !important; border-radius: 10px; transition: box-shadow 0.3s; }
+
+/* ===== ASA-Bericht (ab 1.55-26) ===== */
+.asa-steuerung { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; align-items: flex-end; margin: 0.8rem 0; }
+.asa-steuerung label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.82rem; font-weight: 600; color: var(--ink-soft); }
+.asa-frei { display: flex; gap: 0.6rem; flex-wrap: wrap; }
+.asa-frei[hidden] { display: none; }
+.asa-info { font-weight: 600; margin: 0.2rem 0 0.8rem; }
