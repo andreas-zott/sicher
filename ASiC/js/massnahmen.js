@@ -175,7 +175,7 @@ async function renderMeasures() {
         // ------------------------------------------------------------------
 
         return `
-            <div class="measure-card card">
+            <div class="measure-card card" data-measure-id="${escapeHtml(measure.id)}">
 
                 <!-- ====================================================== -->
                 <!-- FRAGE -->

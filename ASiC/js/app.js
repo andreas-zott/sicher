@@ -704,7 +704,7 @@ async function mailMitPdfDesktop(betreff, text, pdfBlob, pdfName) {
         fehler = err;
         console.error('PDF konnte nicht gespeichert werden:', err);
     }
-    const url = 'mailto:?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+    const url = mailtoMitMarkt(betreff, text);   // ab 1.55-25 mit Markt-E-Mail
     // kurz warten, damit die Mail ueber dem Explorer-Fenster erscheint
     setTimeout(() => oeffneMailLink(url), pfad ? 800 : 0);
     if (pfad) {
@@ -716,6 +716,7 @@ async function mailMitPdfDesktop(betreff, text, pdfBlob, pdfName) {
 
 // "Mail mit PDF vorbereiten" in der Desktop-App
 async function mailEntwurfMitPdf(mode) {
+    if (!await versandPruefen(mode)) return;
     try {
         showToast('PDF wird erstellt …');
         const doc = await buildReportPdf(mode);
@@ -732,10 +733,10 @@ async function mailEntwurfMitPdf(mode) {
 // iOS uebernimmt title/text beim Teilen an die Mail-App oft nicht zuverlaessig.
 // mailto: oeffnet eine neue Mail mit korrekt befuelltem Betreff/Text - kann aber
 // aus einer Web-App heraus keinen Anhang setzen.
-function openPrefilledMail(mode) {
-    const subject = encodeURIComponent(buildShareEmailSubject(mode));
-    const body = encodeURIComponent(buildShareEmailText(mode));
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
+async function openPrefilledMail(mode) {
+    if (!await versandPruefen(mode)) return;
+    // ab 1.55-25 mit der Markt-E-Mail als Empfänger
+    window.location.href = mailtoMitMarkt(buildShareEmailSubject(mode), buildShareEmailText(mode));
 }
 
 // ===== Aufklappbares Menü (generisch, fuer Export- UND Datei-Menü nutzbar) =====
@@ -1050,6 +1051,11 @@ function anmeldeDialog() {
                 <p class="srv-sub">Die Anmeldung ist abgelaufen. Ihre Eingaben bleiben erhalten.</p></div>
                 <button type="button" class="srv-x" aria-label="Schließen">×</button></div>
                 <form class="srv-inhalt an-dialog" novalidate>
+                    <div class="an-dialog-fk" hidden>
+                        <a class="btn btn-primary" data-fk href="entra.php?start=1">Mit Firmenkonto anmelden</a>
+                        <p class="s-hint">Die Seite wird dabei neu geladen. Ihre Eingaben bleiben auf diesem Gerät gespeichert.</p>
+                        <p class="an-oder"><span>oder mit ASiC-Passwort</span></p>
+                    </div>
                     <div class="s-field"><label for="an-d-kennung">Anmeldename</label>
                         <input type="text" id="an-d-kennung" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
                     <div class="s-field"><label for="an-d-passwort">Passwort</label>
@@ -1068,6 +1074,14 @@ function anmeldeDialog() {
         const meldung = overlay.querySelector('.an-meldung');
         feldK.value = letzte;
         (letzte ? feldP : feldK).focus();
+        // ab 1.55-21: Firmenkonto anbieten, wenn auf dem Server eingerichtet
+        Promise.resolve(window.asicAnmeldung).then(st => {
+            if (!st || !st.entra) return;
+            const fk = overlay.querySelector('.an-dialog-fk');
+            const seite = (location.pathname.split('/').pop() || 'index.html');
+            fk.querySelector('[data-fk]').href = nasUrl('entra.php') + '?start=1&ziel=' + encodeURIComponent(/^[a-z0-9-]+\.html$/.test(seite) ? seite : 'index.html');
+            fk.hidden = false;
+        }).catch(() => {});
         const ende = ok => {
             overlay.remove();
             document.documentElement.classList.remove('srv-offen');
@@ -1810,7 +1824,10 @@ function zeigeHinweisFenster(opt) {
                 <div class="ta-kopf"><span class="srv-markt">${escapeHtml(k.markt || 'ohne Marktnummer')}</span><span class="srv-datum">${escapeHtml(k.datum || '–')}</span></div>
                 ${k.ort ? `<div class="srv-ort">${escapeHtml(k.ort)}</div>` : ''}
             </div>` : '';
-        const punkte = (opt.punkte || []).length ? `<ul class="wb-liste">${opt.punkte.map(t => `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : '';
+        // ab 1.55-26: ein Punkt kann {text, w} sein – dann antippbar
+        const punkte = (opt.punkte || []).length ? `<ul class="wb-liste">${opt.punkte.map(t => (t && typeof t === 'object')
+            ? `<li><button type="button" class="wb-sprung" data-w="${escapeHtml(t.w)}">${escapeHtml(t.text)} <span aria-hidden="true">›</span></button></li>`
+            : `<li>${escapeHtml(t)}</li>`).join('')}</ul>` : '';
         const warnung = opt.warnung ? `
             <div class="srv-meldung srv-meldung-warnung" style="margin-top:0.75rem">
                 <strong>${escapeHtml(opt.warnung.titel)}</strong>
@@ -1835,7 +1852,11 @@ function zeigeHinweisFenster(opt) {
         document.addEventListener('keydown', taste);
         overlay.addEventListener('click', e => { if (e.target === overlay) ende(null); });
         overlay.querySelector('.srv-x').addEventListener('click', () => ende(null));
-        overlay.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => ende(b.dataset.w)));
+        overlay.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => {
+            // ab 1.55-25: synchron im Klick (z. B. Zwischenablage), vor dem Schließen
+            if (typeof opt.beiKlick === 'function') { try { opt.beiKlick(b.dataset.w); } catch (e) { /* weiter */ } }
+            ende(b.dataset.w);
+        }));
     });
 }
 
@@ -2910,6 +2931,8 @@ function buildChecklistPdf() {
 }
 
 async function shareChecklistPdf() {
+    if (!await versandPruefen('checkliste')) return;
+    if (!await empfaengerVorschlagen(state.companyInfo)) return;
     try {
         const doc = buildChecklistPdf();
         const filename = checklistPdfFilename();
@@ -3945,6 +3968,8 @@ async function buildReportPdf(mode) {
 }
 
 async function shareReportPdf(mode) {
+    if (!await versandPruefen(mode)) return;
+    if (!await empfaengerVorschlagen(state.companyInfo)) return;
     try {
 
         const doc =
@@ -3985,6 +4010,7 @@ async function shareReportPdf(mode) {
 // die Einschraenkungen von window.print() auf einer HTML-Seite (Browser-eigene
 // Kopf-/Fusszeile mit URL/Datum, unzuverlaessige Seitenumbrueche).
 async function printReport(mode) {
+    if (!await versandPruefen(mode)) return;
     try {
 
         const doc =
@@ -4048,6 +4074,327 @@ async function printReport(mode) {
     }
 }
 
+// ===== Prüfung vor dem Versand (ab Ausgabestand 1.55-26) =====
+// Vor PDF teilen, Drucken und Mail prueft die App, ob etwas fehlt, und
+// zeigt eine Liste. Gesperrt wird nichts: "Trotzdem erstellen" geht immer.
+// Ein Tipp auf einen Punkt springt an die Stelle (auch auf die andere Seite).
+function versandLuecken(mode) {
+    const c = state.companyInfo || {};
+    const luecken = [];
+    const fehlt = [['marktnummer', 'Marktnummer'], ['datum', 'Datum'], ['pruefername', 'Prüfer'], ['marktleitung', 'Marktleitung']]
+        .filter(([k]) => !String(c[k] || '').trim());
+    if (fehlt.length) {
+        luecken.push({ text: 'Betriebsdaten: ' + fehlt.map(f => f[1]).join(', ') + (fehlt.length === 1 ? ' fehlt' : ' fehlen'), ziel: 'feld:' + fehlt[0][0] });
+    }
+    const mitKatalog = mode === 'checkliste' || mode === 'alle';
+    const mitMassnahmen = mode === 'massnahmen' || mode === 'alle';
+    if (mitKatalog && typeof AUDIT_CATEGORIES !== 'undefined') {
+        const jeKat = [];
+        let erster = '';
+        AUDIT_CATEGORIES.forEach(cat => {
+            const offen = cat.items.filter(i => punktZaehlt(i) && !state.ratings[i.id]);
+            if (offen.length) {
+                jeKat.push(cat.name + ' ' + offen.length);
+                if (!erster) erster = offen[0].id;
+            }
+        });
+        const anzahl = jeKat.reduce((s, t) => s + Number(t.split(' ').pop()), 0);
+        if (anzahl) {
+            luecken.push({ text: 'Prüfkatalog: ' + anzahl + (anzahl === 1 ? ' Prüfpunkt' : ' Prüfpunkte') + ' noch offen (' + jeKat.slice(0, 3).join(', ') + (jeKat.length > 3 ? ' …' : '') + ')', ziel: 'punkt:' + erster });
+        }
+    }
+    if ((mitKatalog || mitMassnahmen) && typeof AUDIT_CATEGORIES !== 'undefined') {
+        const ohne = [];
+        AUDIT_CATEGORIES.forEach(cat => cat.items.forEach(i => {
+            if (state.ratings[i.id] === 'mangel' && !String((state.comments || {})[i.id] || '').trim()) ohne.push(i.id);
+        }));
+        if (ohne.length) {
+            luecken.push({ text: (ohne.length === 1 ? '1 Mangel' : ohne.length + ' Mängel') + ' ohne Beschreibung (' + ohne.slice(0, 4).join(', ') + (ohne.length > 4 ? ' …' : '') + ')', ziel: 'punkt:' + ohne[0] });
+        }
+    }
+    if (mitMassnahmen) {
+        const ohne = (state.measures || []).filter(m => m && !sichereZustaendigkeit(m.zustaendig));
+        if (ohne.length) {
+            luecken.push({ text: 'Aktionsplan: ' + (ohne.length === 1 ? '1 Maßnahme' : ohne.length + ' Maßnahmen') + ' ohne Zuständigkeit', ziel: 'massnahme:' + ohne[0].id });
+        }
+        const sig = state.signatures || {};
+        const fehlen = [['pruefer', 'Prüfer'], ['marktleitung', 'Marktleitung']].filter(([k]) => !sig[k]);
+        if (fehlen.length) {
+            luecken.push({ text: 'Unterschrift fehlt: ' + fehlen.map(f => f[1]).join(' und '), ziel: 'unterschrift:' + fehlen[0][0] });
+        }
+    }
+    return luecken;
+}
+
+// true = weiter erstellen, false = abgebrochen (oder zur Stelle gesprungen)
+async function versandPruefen(mode) {
+    const luecken = versandLuecken(mode);
+    if (!luecken.length) return true;
+    const w = await zeigeHinweisFenster({
+        titel: 'Noch nicht vollständig',
+        sub: 'Ein Tipp auf einen Punkt springt an die Stelle.',
+        punkte: luecken.map((l, i) => ({ text: l.text, w: 'ziel' + i })),
+        knoepfe: [{ w: 'weiter', text: 'Trotzdem erstellen', art: 'primaer' }, { w: 'zurueck', text: 'Zurück und ergänzen' }]
+    });
+    if (w === 'weiter') return true;
+    if (w === 'zurueck') versandZielAnsteuern(luecken[0].ziel);
+    else if (w && w.indexOf('ziel') === 0) versandZielAnsteuern(luecken[Number(w.slice(4))].ziel);
+    return false;
+}
+
+function versandZielSeite(ziel) {
+    return /^(massnahme|unterschrift):/.test(ziel) ? 'massnahmen.html' : 'index.html';
+}
+
+function versandZielAnsteuern(ziel) {
+    if (!ziel) return;
+    const seite = (location.pathname.split('/').pop() || 'index.html');
+    const soll = versandZielSeite(ziel);
+    if (seite !== soll && !(soll === 'index.html' && seite === '')) {
+        location.href = soll + '#ziel=' + encodeURIComponent(ziel);
+        return;
+    }
+    const [art, wert] = [ziel.slice(0, ziel.indexOf(':')), ziel.slice(ziel.indexOf(':') + 1)];
+    let el = null;
+    if (art === 'feld') el = document.getElementById(wert);
+    else if (art === 'punkt') {
+        el = document.querySelector('.item[data-item-id="' + (window.CSS && CSS.escape ? CSS.escape(wert) : wert) + '"]');
+        if (el) {
+            const kat = el.closest('.category');
+            if (kat) kat.classList.add('open');
+            const ug = el.closest('.subgroup');
+            if (ug) ug.classList.add('open');
+        }
+    } else if (art === 'massnahme') {
+        el = document.querySelector('.measure-card[data-measure-id="' + (window.CSS && CSS.escape ? CSS.escape(wert) : wert) + '"] .zustaendig-badge')
+            || document.querySelector('.measure-card[data-measure-id="' + (window.CSS && CSS.escape ? CSS.escape(wert) : wert) + '"]');
+    } else if (art === 'unterschrift') el = document.getElementById('sig-' + wert + '-canvas');
+    if (!el) return;
+    setTimeout(() => {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        const ziel2 = el.closest('.item, .measure-card, .signature-block, .field') || el;
+        ziel2.classList.add('versand-ziel');
+        setTimeout(() => ziel2.classList.remove('versand-ziel'), 2600);
+        if (el.matches && el.matches('input, textarea, select')) { try { el.focus({ preventScroll: true }); } catch (e) { /* weiter */ } }
+    }, 150);
+}
+
+// Sprungziel aus der Adresse (#ziel=…), wenn von einer anderen Seite gesprungen wurde
+function versandZielAusAdresse() {
+    const m = /[#&]ziel=([^&]+)/.exec(location.hash || '');
+    if (!m) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* weiter */ }
+    setTimeout(() => versandZielAnsteuern(decodeURIComponent(m[1])), 400);
+}
+window.addEventListener('load', versandZielAusAdresse);
+
+// ===== Marktstammdaten (ab Ausgabestand 1.55-25) =====
+// Die Marktliste (Marktnummer, Straße, PLZ, Ort, Markt-E-Mail, Marktleitung)
+// pflegen Administratoren in den Einstellungen; sie liegt zentral auf dem
+// Server (maerkte.php) und auf jedem Geraet als Kopie im Browser-Speicher,
+// damit das Ausfuellen der Betriebsdaten auch ohne Verbindung klappt.
+const MAERKTE_SPEICHER = 'asicMaerkte';
+const MAERKTE_MAIL_VORLAGE = { praefix: '5865', domain: 'rewe-markt.de' };   // 1102 -> 58651102@rewe-markt.de
+
+function maerkteAusSpeicher() {
+    try {
+        const d = JSON.parse(localStorage.getItem(MAERKTE_SPEICHER) || 'null');
+        if (d && Array.isArray(d.maerkte)) return d;
+    } catch (e) { /* weiter */ }
+    return { maerkte: [], stand: '', geholt: '' };
+}
+
+function maerkteMerken(maerkte, stand) {
+    const d = { maerkte: Array.isArray(maerkte) ? maerkte : [], stand: stand || '', geholt: new Date().toISOString() };
+    try { localStorage.setItem(MAERKTE_SPEICHER, JSON.stringify(d)); } catch (e) { /* Speicher voll: nur fuer diese Seite */ }
+    maerkteCache = null;
+    return d;
+}
+
+// Laedt die Liste vom Server und merkt sie auf dem Geraet.
+//   still: true = ohne Anmelde-Fenster (Abgleich im Hintergrund)
+async function maerkteVomServer(still) {
+    const res = await nasFetch('maerkte.php', 'aktion=liste', { cache: 'no-store' }, undefined, undefined, still ? 'anmeldung' : undefined);
+    let j = null;
+    try { j = await res.json(); } catch (e) { /* weiter */ }
+    if (!res.ok || !j || !j.ok) {
+        const fehler = new Error((j && j.message) || ('Marktliste nicht abrufbar (HTTP ' + res.status + ').'));
+        fehler.status = res.status;
+        throw fehler;
+    }
+    return maerkteMerken(j.maerkte, j.stand);
+}
+
+// Abgleich im Hintergrund, hoechstens alle 10 Minuten; Fehler bleiben still
+function maerkteImHintergrundAbgleichen() {
+    if (navigator.onLine === false) return;
+    if (!/^https?:$/.test(location.protocol) && !getNasBaseUrl()) return;
+    if (window.location.hostname.endsWith('.github.io') && !getNasBaseUrl()) return;
+    const d = maerkteAusSpeicher();
+    if (d.geholt && Date.now() - Date.parse(d.geholt) < 10 * 60 * 1000) return;
+    // ohne gespeicherten Zugriffsschluessel nicht fragen: Fehlversuche zaehlt
+    // der Server und sperrt sonst nach einigen Versuchen
+    nasSchluesselHolen().then(k => (k ? maerkteVomServer(true) : Promise.reject())).then(() => {
+        const liste = document.getElementById('maerkte-vorschlaege');
+        if (liste) marktVorschlaegeFuellen(liste);
+    }).catch(() => { /* ohne Verbindung oder ohne Recht: alte Kopie gilt weiter */ });
+}
+
+let maerkteCache = null;
+function maerkteListe() {
+    if (!maerkteCache) maerkteCache = maerkteAusSpeicher().maerkte;
+    return maerkteCache;
+}
+
+// Marktnummer vereinheitlichen; "58651102" (Kundennummer aus der Mail-Adresse) -> "1102"
+function marktNrNormal(nr) {
+    let s = String(nr || '').trim().replace(/^markt\s*/i, '');
+    const m = /^5865(\d{4})$/.exec(s);
+    if (m) s = m[1];
+    return s.replace(/^0+(?=\d)/, '').toLowerCase();
+}
+
+function marktFinden(nr) {
+    const n = marktNrNormal(nr);
+    if (!n) return null;
+    return maerkteListe().find(m => marktNrNormal(m.nr) === n) || null;
+}
+
+// Markt-E-Mail: aus der Liste, sonst nach dem Muster 5865 + vierstellige Marktnummer
+function marktMail(nr) {
+    const m = marktFinden(nr);
+    if (m && m.email) return m.email;
+    const n = marktNrNormal(nr);
+    if (/^\d{1,4}$/.test(n)) return MAERKTE_MAIL_VORLAGE.praefix + n.padStart(4, '0') + '@' + MAERKTE_MAIL_VORLAGE.domain;
+    return '';
+}
+
+function marktPlzOrt(m) {
+    return [m.plz, m.ort].filter(Boolean).join(' ');
+}
+
+function marktVorschlaegeFuellen(liste) {
+    liste.textContent = '';
+    maerkteListe().forEach(m => {
+        const o = document.createElement('option');
+        o.value = m.nr;
+        o.label = [marktPlzOrt(m), m.strasse].filter(Boolean).join(', ');
+        liste.append(o);
+    });
+}
+
+// Betriebsdaten: Vorschlaege beim Tippen der Marktnummer, danach Straße,
+// PLZ/Ort und Marktleitung aus der Liste uebernehmen. Eigene Angaben werden
+// nur nach Rueckfrage ueberschrieben.
+function initMarktAuswahl() {
+    const feld = document.getElementById('marktnummer');
+    if (!feld || feld.dataset.marktListe) return;
+    feld.dataset.marktListe = '1';
+    const liste = document.createElement('datalist');
+    liste.id = 'maerkte-vorschlaege';
+    feld.after(liste);
+    feld.setAttribute('list', liste.id);
+    feld.setAttribute('autocomplete', 'off');
+    feld.setAttribute('inputmode', 'numeric');
+    marktVorschlaegeFuellen(liste);
+    maerkteImHintergrundAbgleichen();
+
+    let zuletzt = marktNrNormal(feld.value);
+    async function pruefen() {
+        const n = marktNrNormal(feld.value);
+        if (!n || n === zuletzt) return;
+        zuletzt = n;
+        const m = marktFinden(n);
+        if (!m) return;
+        if (feld.value !== m.nr) {
+            feld.value = m.nr;
+            feld.dispatchEvent(new Event('change'));
+        }
+        const neu = { strasse: m.strasse || '', plzOrt: marktPlzOrt(m), marktleitung: m.leitung || '' };
+        const namen = { strasse: 'Straße', plzOrt: 'PLZ und Ort', marktleitung: 'Marktleitung' };
+        const anders = Object.keys(neu).filter(k => {
+            const f = document.getElementById(k);
+            return f && neu[k] && f.value.trim() && f.value.trim() !== neu[k];
+        });
+        let uebernehmen = true;
+        if (anders.length) {
+            const w = await zeigeHinweisFenster({
+                titel: 'Angaben aus der Marktliste übernehmen?',
+                sub: 'Markt ' + m.nr + ': ' + [m.strasse, marktPlzOrt(m)].filter(Boolean).join(', '),
+                punkte: anders.map(k => namen[k] + ': „' + document.getElementById(k).value.trim() + '“ → „' + neu[k] + '“'),
+                knoepfe: [{ w: 'ja', text: 'Übernehmen', art: 'primaer' }, { w: 'leer', text: 'Nur leere Felder füllen' }]
+            });
+            if (!w) return;
+            uebernehmen = w === 'ja';
+        }
+        Object.keys(neu).forEach(k => {
+            const f = document.getElementById(k);
+            if (!f || !neu[k]) return;
+            if (f.value.trim() && !uebernehmen) return;
+            if (f.value === neu[k]) return;
+            f.value = neu[k];
+            f.dispatchEvent(new Event('change'));
+        });
+        showToast('Adresse von Markt ' + m.nr + ' übernommen');
+    }
+    feld.addEventListener('change', pruefen);
+    // Auswahl aus der Vorschlagsliste loest je nach Browser nur "input" aus
+    feld.addEventListener('input', () => {
+        const m = marktFinden(feld.value);
+        if (m && marktNrNormal(feld.value) === marktNrNormal(m.nr) && maerkteListe().filter(x => marktNrNormal(x.nr).startsWith(marktNrNormal(feld.value))).length === 1) pruefen();
+    });
+}
+
+// Text in die Zwischenablage – synchron im Klick, damit das Teilen danach
+// weiterhin erlaubt bleibt (iPad).
+function inZwischenablage(text) {
+    let ok = false;
+    try {
+        const t = document.createElement('textarea');
+        t.value = text;
+        t.setAttribute('readonly', '');
+        t.style.position = 'fixed';
+        t.style.top = '-1000px';
+        t.style.fontSize = '16px';
+        document.body.appendChild(t);
+        t.select();
+        t.setSelectionRange(0, text.length);
+        ok = document.execCommand('copy');
+        t.remove();
+    } catch (e) { ok = false; }
+    if (!ok && navigator.clipboard && navigator.clipboard.writeText) {
+        try { navigator.clipboard.writeText(text).catch(() => {}); ok = true; } catch (e) { /* weiter */ }
+    }
+    return ok;
+}
+
+// Vor dem Teilen eines PDFs: Markt-E-Mail vorschlagen. Das Teilen-Menue
+// kann keinen Empfaenger vorgeben – deshalb kopiert die App die Adresse,
+// in Outlook genuegt dann "Einsetzen" im Feld "An".
+// Liefert false, wenn abgebrochen wurde.
+async function empfaengerVorschlagen(companyInfo) {
+    const nr = companyInfo && companyInfo.marktnummer;
+    const mail = nr ? marktMail(nr) : '';
+    if (!mail) return true;
+    let kopiert = false;
+    const w = await zeigeHinweisFenster({
+        titel: 'Empfänger: ' + mail,
+        sub: 'Markt-E-Mail von Markt ' + (marktFinden(nr) || { nr: String(nr).trim() }).nr,
+        punkte: ['Die App kopiert die Adresse. In Outlook im Feld „An“ tippen und „Einsetzen“ wählen.'],
+        knoepfe: [{ w: 'kopieren', text: 'Adresse kopieren und PDF teilen', art: 'primaer' }, { w: 'ohne', text: 'Ohne Adresse teilen' }],
+        beiKlick: w2 => { if (w2 === 'kopieren') kopiert = inZwischenablage(mail); }
+    });
+    if (!w) return false;
+    if (w === 'kopieren') showToast(kopiert ? 'Adresse kopiert: ' + mail : 'Kopieren nicht möglich – Adresse: ' + mail, kopiert ? 'success' : 'hinweis');
+    return true;
+}
+
+// mailto: mit Empfaenger (ohne Anhang moeglich: Mail-Knopf, Desktop-App)
+function mailtoMitMarkt(betreff, text) {
+    const mail = marktMail(state.companyInfo && state.companyInfo.marktnummer);
+    return 'mailto:' + (mail ? encodeURIComponent(mail).replace('%40', '@') : '') + '?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(text);
+}
+
 // ===== Betriebsdaten: Formular (index.html) =====
 function initCompanyForm() {
     const fields = [
@@ -4084,6 +4431,8 @@ function initCompanyForm() {
             }
         );
     });
+
+    if (anyField) initMarktAuswahl();
 
     return anyField;
 }
@@ -5152,6 +5501,7 @@ async function buildArchivedReportPdf(record, mode) {
 // Umleitung wuerde die Mail faelschlich Markt/Datum der AKTUELL laufenden
 // Begehung zeigen statt der archivierten.
 async function shareArchivedReportPdf(record, mode) {
+    if (!await empfaengerVorschlagen(record && record.companyInfo)) return;
     const originalState =
         state;
 

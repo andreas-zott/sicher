@@ -579,12 +579,19 @@ async function initAnmeldung() {
     const b = s.benutzer;
     bereich.hidden = false;
     document.getElementById('an-wer').textContent = 'Angemeldet als ' + b.name + ' (' + b.kennung + ') · '
-        + (b.rolle === 'admin' ? 'Administrator' : 'Prüfer');
+        + (b.rolle === 'admin' ? 'Administrator' : 'Prüfer') + (b.quelle === 'entra' ? ' · Firmenkonto' : '');
+    // ab 1.55-21: Firmenkonten ändern ihr Passwort bei Microsoft;
+    // ab 1.55-22: mit Notfall-Passwort lässt sich dieses hier ändern
+    const pwKnopf = document.getElementById('btn-an-passwort');
+    if (pwKnopf && b.quelle === 'entra') {
+        if (b.notfall) pwKnopf.textContent = 'Notfall-Passwort ändern';
+        else pwKnopf.hidden = true;
+    }
     const ende = s.ende ? new Date(s.ende) : null;
     if (ende && !isNaN(ende)) {
         document.getElementById('an-bis').textContent = 'Die Anmeldung gilt bis '
             + ende.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', '
-            + ende.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr. Danach fragt die App beim nächsten Speichern oder Öffnen erneut nach dem Passwort.';
+            + ende.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr. Danach fragt die App beim nächsten Speichern oder Öffnen erneut nach der Anmeldung.';
     }
     document.getElementById('btn-an-benutzer').hidden = b.rolle !== 'admin';
     document.getElementById('btn-an-pdf').hidden = !b.pdfLesen;
@@ -617,3 +624,450 @@ document.addEventListener('DOMContentLoaded', () => {
     initUeber();
     if (typeof renderFooterMeta === 'function') renderFooterMeta();
 });
+
+// ==========================================================================
+// Märkte – Stammdaten (ab Ausgabestand 1.55-25)
+// ==========================================================================
+// Alle sehen die Liste (Kopie auf dem Gerät) und können sie neu laden.
+// Administratoren – oder alle, wenn der Server keine Anmeldung nutzt –
+// können Märkte anlegen, ändern, löschen, importieren und exportieren.
+// Gespeichert wird immer die ganze Liste (maerkte.php).
+
+// --- Excel (.xlsx) ohne Zusatzbibliothek lesen ------------------------------
+// Eine .xlsx-Datei ist ein ZIP-Archiv mit XML-Dateien. Entpackt wird mit
+// DecompressionStream (Safari ab iPadOS 16.4, Edge, Chrome).
+async function xlsxZeilen(puffer) {
+    const b = new Uint8Array(puffer);
+    const dv = new DataView(puffer);
+    let eocd = -1;
+    for (let i = b.length - 22; i >= Math.max(0, b.length - 70000); i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) throw new Error('Die Datei ist keine gültige Excel-Datei (.xlsx).');
+    const anzahl = dv.getUint16(eocd + 10, true);
+    let pos = dv.getUint32(eocd + 16, true);
+    const dateien = {};
+    const dec = new TextDecoder('utf-8');
+    for (let n = 0; n < anzahl; n++) {
+        if (dv.getUint32(pos, true) !== 0x02014b50) break;
+        const methode = dv.getUint16(pos + 10, true);
+        const groesse = dv.getUint32(pos + 20, true);
+        const nameLen = dv.getUint16(pos + 28, true);
+        const extraLen = dv.getUint16(pos + 30, true);
+        const kommLen = dv.getUint16(pos + 32, true);
+        const lokal = dv.getUint32(pos + 42, true);
+        const name = dec.decode(b.subarray(pos + 46, pos + 46 + nameLen));
+        dateien[name] = { methode, groesse, lokal };
+        pos += 46 + nameLen + extraLen + kommLen;
+    }
+    async function lesen(name) {
+        const f = dateien[name];
+        if (!f) return null;
+        const start = f.lokal + 30 + dv.getUint16(f.lokal + 26, true) + dv.getUint16(f.lokal + 28, true);
+        const roh = b.subarray(start, start + f.groesse);
+        if (f.methode === 0) return dec.decode(roh);
+        if (f.methode !== 8 || typeof DecompressionStream === 'undefined') {
+            throw new Error('Dieses Gerät kann Excel-Dateien nicht entpacken. Bitte die Liste in Excel als CSV speichern und diese importieren.');
+        }
+        const strom = new Blob([roh]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+        return dec.decode(await new Response(strom).arrayBuffer());
+    }
+    const xml = s => new DOMParser().parseFromString(s, 'application/xml');
+    const kinder = (el, name) => Array.from(el.getElementsByTagName(name));
+    // Tabellenblatt: "Marktliste", sonst das erste
+    const mappe = xml(await lesen('xl/workbook.xml') || '<w/>');
+    const blaetter = kinder(mappe, 'sheet');
+    if (!blaetter.length) throw new Error('In der Excel-Datei wurde kein Tabellenblatt gefunden.');
+    const blatt = blaetter.find(s => /marktliste|märkte|maerkte/i.test(s.getAttribute('name') || '')) || blaetter[0];
+    const rid = blatt.getAttribute('r:id') || blatt.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    let pfad = 'xl/worksheets/sheet1.xml';
+    const rels = await lesen('xl/_rels/workbook.xml.rels');
+    if (rels && rid) {
+        const r = kinder(xml(rels), 'Relationship').find(x => x.getAttribute('Id') === rid);
+        if (r) {
+            const ziel = r.getAttribute('Target') || '';
+            pfad = ziel.startsWith('/') ? ziel.slice(1) : 'xl/' + ziel.replace(/^\.\//, '');
+        }
+    }
+    const geteilt = [];
+    const ss = await lesen('xl/sharedStrings.xml');
+    if (ss) kinder(xml(ss), 'si').forEach(si => geteilt.push(kinder(si, 't').map(t => t.textContent).join('')));
+    const tab = await lesen(pfad);
+    if (!tab) throw new Error('Das Tabellenblatt konnte nicht gelesen werden.');
+    const spalte = ref => {
+        const m = /^([A-Z]+)/.exec(ref || '');
+        if (!m) return -1;
+        return m[1].split('').reduce((s, c) => s * 26 + c.charCodeAt(0) - 64, 0) - 1;
+    };
+    const zeilen = [];
+    kinder(xml(tab), 'row').forEach(row => {
+        const z = [];
+        kinder(row, 'c').forEach((c, i) => {
+            const idx = spalte(c.getAttribute('r'));
+            const typ = c.getAttribute('t') || 'n';
+            const v = kinder(c, 'v')[0];
+            let wert = '';
+            if (typ === 's') wert = v ? (geteilt[Number(v.textContent)] || '') : '';
+            else if (typ === 'inlineStr') wert = kinder(c, 't').map(t => t.textContent).join('');
+            else wert = v ? v.textContent : '';
+            if (typ === 'n' && /^\d+\.0+$/.test(wert)) wert = wert.replace(/\.0+$/, '');
+            z[idx >= 0 ? idx : i] = wert;
+        });
+        zeilen.push(Array.from(z, x => (x === undefined ? '' : String(x))));
+    });
+    return zeilen;
+}
+
+// --- CSV lesen (Trennzeichen ; , oder Tab, Anführungszeichen) ----------------
+function csvZeilen(text) {
+    text = text.replace(/^﻿/, '');
+    const erste = text.split(/\r?\n/, 1)[0] || '';
+    const trenn = [';', '\t', ','].map(t => [t, erste.split(t).length]).sort((a, b) => b[1] - a[1])[0][0];
+    const zeilen = [];
+    let z = [], feld = '', inQ = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (inQ) {
+            if (c === '"' && text[i + 1] === '"') { feld += '"'; i++; }
+            else if (c === '"') inQ = false;
+            else feld += c;
+        } else if (c === '"') inQ = true;
+        else if (c === trenn) { z.push(feld); feld = ''; }
+        else if (c === '\n' || c === '\r') {
+            if (c === '\r' && text[i + 1] === '\n') i++;
+            z.push(feld); zeilen.push(z); z = []; feld = '';
+        } else feld += c;
+    }
+    if (feld !== '' || z.length) { z.push(feld); zeilen.push(z); }
+    return zeilen;
+}
+
+function textAusDatei(puffer) {
+    try { return new TextDecoder('utf-8', { fatal: true }).decode(puffer); }
+    catch (e) { return new TextDecoder('windows-1252').decode(puffer); }
+}
+
+// --- Spalten erkennen und Märkte bilden ---------------------------------------
+const MK_SPALTEN = {
+    nr: ['ku-nr', 'kunr', 'ku nr', 'kundennummer', 'marktnummer', 'markt-nr', 'marktnr', 'markt nr', 'nr', 'filiale', 'filialnummer'],
+    strasse: ['adresse', 'straße', 'strasse', 'straße und hausnummer', 'strasse und hausnummer', 'anschrift'],
+    plz: ['plz', 'postleitzahl'],
+    ort: ['ort', 'stadt'],
+    plzOrt: ['plz/ort', 'plz ort', 'postleitzahl und ort'],
+    email: ['markt-e-mail', 'markt-email', 'marktmail', 'markt e-mail', 'e-mail markt', 'e-mail', 'email', 'mail'],
+    leitung: ['inhaber/geschäftsführer/marktmanager', 'marktmanager', 'marktleitung', 'marktleiter', 'marktleiterin', 'inhaber/marktmanager', 'geschäftsführer/marktmanager'],
+    bereich: ['bereich']
+};
+
+function mkKopfNormal(s) {
+    return String(s || '').toLowerCase().replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim();
+}
+
+function mkAusZeilen(zeilen) {
+    let kopfIdx = -1, karte = null;
+    for (let i = 0; i < Math.min(zeilen.length, 15) && kopfIdx < 0; i++) {
+        const kopf = zeilen[i].map(mkKopfNormal);
+        const k = {};
+        Object.keys(MK_SPALTEN).forEach(feld => {
+            const idx = MK_SPALTEN[feld].map(n => kopf.indexOf(n)).find(x => x >= 0);
+            if (idx !== undefined) k[feld] = idx;
+        });
+        if (k.nr !== undefined && (k.strasse !== undefined || k.ort !== undefined || k.plzOrt !== undefined || k.email !== undefined)) { kopfIdx = i; karte = k; }
+    }
+    if (!karte) throw new Error('Keine passenden Spalten gefunden. Benötigt wird mindestens „Ku-Nr“ oder „Marktnummer“ und eine Adressspalte.');
+    const erg = { maerkte: [], seh: 0, ohneNr: 0 };
+    const zelle = (z, f) => (karte[f] === undefined ? '' : String(z[karte[f]] || '').trim());
+    const gesehen = {};
+    zeilen.slice(kopfIdx + 1).forEach(z => {
+        if (!z.some(x => String(x || '').trim())) return;
+        if (/^seh$/i.test(zelle(z, 'bereich'))) { erg.seh++; return; }
+        const nr = marktNrNormal(zelle(z, 'nr'));
+        if (!/^[0-9a-z][0-9a-z-]{0,11}$/i.test(nr)) { erg.ohneNr++; return; }
+        let plz = zelle(z, 'plz'), ort = zelle(z, 'ort');
+        if (!plz && !ort && zelle(z, 'plzOrt')) {
+            const m = /^(\d{4,5})\s+(.*)$/.exec(zelle(z, 'plzOrt'));
+            if (m) { plz = m[1]; ort = m[2]; } else ort = zelle(z, 'plzOrt');
+        }
+        if (/^\d{4}$/.test(plz)) plz = '0' + plz;
+        let email = zelle(z, 'email').toLowerCase();
+        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) email = '';
+        const m = { nr, strasse: zelle(z, 'strasse'), plz, ort, email, leitung: zelle(z, 'leitung') };
+        if (gesehen[nr] !== undefined) erg.maerkte[gesehen[nr]] = m;
+        else { gesehen[nr] = erg.maerkte.length; erg.maerkte.push(m); }
+    });
+    return erg;
+}
+
+async function mkDateiLesen(datei) {
+    const puffer = await datei.arrayBuffer();
+    const name = (datei.name || '').toLowerCase();
+    const kopf = new Uint8Array(puffer.slice(0, 4));
+    if (/\.xlsx$/.test(name) || (kopf[0] === 0x50 && kopf[1] === 0x4b)) return mkAusZeilen(await xlsxZeilen(puffer));
+    if (/\.xls$/.test(name)) throw new Error('Ältere Excel-Dateien (.xls) bitte in Excel als .xlsx oder CSV speichern.');
+    const text = textAusDatei(puffer);
+    if (/\.json$/.test(name) || /^\s*[[{]/.test(text)) {
+        const j = JSON.parse(text);
+        const liste = Array.isArray(j) ? j : (j && Array.isArray(j.maerkte) ? j.maerkte : []);
+        return mkAusZeilen([['marktnummer', 'straße', 'plz', 'ort', 'markt-e-mail', 'marktleitung']]
+            .concat(liste.map(m => [m.nr || m.marktnummer || '', m.strasse || '', m.plz || '', m.ort || '', m.email || '', m.leitung || m.marktleitung || ''])));
+    }
+    return mkAusZeilen(csvZeilen(text));
+}
+
+function mkCsv(maerkte) {
+    const q = s => {
+        s = String(s || '');
+        return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const zeilen = [['Marktnummer', 'Straße', 'PLZ', 'Ort', 'Markt-E-Mail', 'Marktleitung'].join(';')];
+    maerkte.forEach(m => zeilen.push([m.nr, m.strasse, m.plz, m.ort, m.email, m.leitung].map(q).join(';')));
+    return '﻿' + zeilen.join('\r\n') + '\r\n';
+}
+
+function mkGleich(a, b) {
+    return ['nr', 'strasse', 'plz', 'ort', 'email', 'leitung'].every(k => String(a[k] || '') === String(b[k] || ''));
+}
+
+// --- Bereich in den Einstellungen --------------------------------------------
+async function initMaerkte() {
+    const info = document.getElementById('mk-info');
+    if (!info) return;
+    const status = document.getElementById('mk-status');
+    const suche = document.getElementById('mk-suche');
+    const ul = document.getElementById('mk-liste');
+    const mehr = document.getElementById('mk-mehr');
+    const admin = document.getElementById('mk-admin');
+    const form = document.getElementById('mk-form');
+    const datei = document.getElementById('mk-datei');
+    let darfAendern = false;
+    let bearbeitet = null;   // Marktnummer des Markts im Formular, '' = neu
+
+    function melde(text, art) {
+        status.textContent = text || '';
+        status.className = 's-status' + (art ? ' is-' + art : '');
+    }
+
+    function zeigeInfo() {
+        const d = maerkteAusSpeicher();
+        const n = d.maerkte.length;
+        let t = n ? (n === 1 ? '1 Markt' : n + ' Märkte') + ' auf diesem Gerät' : 'Noch keine Marktliste auf diesem Gerät';
+        if (d.stand) t += ' · Stand ' + new Date(d.stand).toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' });
+        info.textContent = t;
+    }
+
+    function zeigeListe() {
+        const alle = maerkteAusSpeicher().maerkte;
+        const s = suche.value.trim().toLowerCase();
+        const treffer = s ? alle.filter(m => [m.nr, m.strasse, m.plz, m.ort, m.email, m.leitung].join(' ').toLowerCase().includes(s)) : alle;
+        const max = s ? 60 : 20;
+        ul.textContent = '';
+        treffer.slice(0, max).forEach(m => {
+            const li = document.createElement('li');
+            li.className = 'mk-zeile';
+            const text = document.createElement('div');
+            text.className = 'mk-text';
+            const kopf = document.createElement('div');
+            kopf.className = 'mk-kopf';
+            const nr = document.createElement('span');
+            nr.className = 'mk-nr';
+            nr.textContent = m.nr;
+            const adr = document.createElement('span');
+            adr.textContent = [m.strasse, marktPlzOrt(m)].filter(Boolean).join(', ') || '–';
+            kopf.append(nr, adr);
+            const sub = document.createElement('div');
+            sub.className = 'mk-sub';
+            const mail = m.email || marktMail(m.nr);
+            sub.textContent = [m.leitung, mail + (m.email ? '' : ' (Muster)')].filter(Boolean).join(' · ');
+            text.append(kopf, sub);
+            li.append(text);
+            if (darfAendern) {
+                const akt = document.createElement('div');
+                akt.className = 'mk-aktionen';
+                const b1 = document.createElement('button');
+                b1.type = 'button'; b1.className = 'btn btn-secondary btn-small'; b1.textContent = 'Ändern';
+                b1.addEventListener('click', () => formOeffnen(m));
+                const b2 = document.createElement('button');
+                b2.type = 'button'; b2.className = 'btn btn-secondary btn-small mk-loeschen'; b2.textContent = 'Löschen';
+                b2.addEventListener('click', () => loeschen(m));
+                akt.append(b1, b2);
+                li.append(akt);
+            }
+            ul.append(li);
+        });
+        mehr.textContent = treffer.length > max
+            ? 'Angezeigt: ' + max + ' von ' + treffer.length + (s ? ' Treffern' : ' Märkten') + ' – zum Eingrenzen die Suche benutzen.'
+            : (s && !treffer.length ? 'Kein Markt gefunden.' : '');
+    }
+
+    async function laden(still) {
+        if (!still) melde('Marktliste wird geladen …');
+        try {
+            const d = await maerkteVomServer(!!still);
+            zeigeInfo(); zeigeListe();
+            if (!still) melde('Marktliste aktualisiert: ' + d.maerkte.length + ' Märkte.', 'ok');
+            return true;
+        } catch (e) {
+            if (!still) melde(e.message || 'Marktliste nicht abrufbar.', 'error');
+            return false;
+        }
+    }
+
+    async function speichern(liste, meldung) {
+        melde('Wird auf dem Server gespeichert …');
+        const d = maerkteAusSpeicher();
+        let res, j = null;
+        try {
+            res = await nasFetch('maerkte.php', '', {
+                method: 'POST', cache: 'no-store',
+                headers: { 'Content-Type': 'application/json', 'X-ASiC': '1' },
+                body: JSON.stringify({ aktion: 'speichern', stand: d.stand || '', maerkte: liste })
+            });
+            j = await res.json().catch(() => null);
+        } catch (e) {
+            melde('Nicht gespeichert: ' + (e.message || 'keine Verbindung zum Server.'), 'error');
+            return false;
+        }
+        if (res.status === 409 && j) {
+            maerkteMerken(j.maerkte, j.stand);
+            zeigeInfo(); zeigeListe();
+            melde(j.message, 'error');
+            return false;
+        }
+        if (!res.ok || !j || !j.ok) {
+            melde('Nicht gespeichert: ' + ((j && j.message) || 'HTTP ' + res.status), 'error');
+            return false;
+        }
+        maerkteMerken(j.maerkte, j.stand);
+        zeigeInfo(); zeigeListe();
+        melde(meldung || 'Gespeichert.', 'ok');
+        return true;
+    }
+
+    function formOeffnen(m) {
+        bearbeitet = m ? m.nr : '';
+        document.getElementById('mk-form-titel').textContent = m ? 'Markt ' + m.nr + ' bearbeiten' : 'Markt hinzufügen';
+        const w = m || {};
+        document.getElementById('mk-nr').value = w.nr || '';
+        document.getElementById('mk-strasse').value = w.strasse || '';
+        document.getElementById('mk-plz').value = w.plz || '';
+        document.getElementById('mk-ort').value = w.ort || '';
+        document.getElementById('mk-email').value = w.email || '';
+        document.getElementById('mk-leitung').value = w.leitung || '';
+        document.getElementById('mk-email').placeholder = w.nr ? marktMail(w.nr) : 'leer = nach Muster aus der Marktnummer';
+        form.hidden = false;
+        form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        document.getElementById(m ? 'mk-strasse' : 'mk-nr').focus();
+    }
+
+    async function loeschen(m) {
+        const w = await zeigeHinweisFenster({
+            titel: 'Markt ' + m.nr + ' löschen?',
+            sub: [m.strasse, marktPlzOrt(m)].filter(Boolean).join(', '),
+            punkte: ['Der Markt verschwindet für alle Geräte aus der Marktliste. Gespeicherte Begehungen bleiben unverändert.'],
+            knoepfe: [{ w: 'ja', text: 'Löschen', art: 'warn' }, { w: '', text: 'Abbrechen' }]
+        });
+        if (w !== 'ja') return;
+        const liste = maerkteAusSpeicher().maerkte.filter(x => x.nr !== m.nr);
+        speichern(liste, 'Markt ' + m.nr + ' gelöscht.');
+    }
+
+    form.addEventListener('submit', async e => {
+        e.preventDefault();
+        const nr = marktNrNormal(document.getElementById('mk-nr').value);
+        if (!/^[0-9a-z][0-9a-z-]{0,11}$/i.test(nr)) { melde('Bitte eine gültige Marktnummer eintragen.', 'error'); return; }
+        const email = document.getElementById('mk-email').value.trim().toLowerCase();
+        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { melde('Die Markt-E-Mail ist ungültig.', 'error'); return; }
+        const neu = {
+            nr, email,
+            strasse: document.getElementById('mk-strasse').value.trim(),
+            plz: document.getElementById('mk-plz').value.trim(),
+            ort: document.getElementById('mk-ort').value.trim(),
+            leitung: document.getElementById('mk-leitung').value.trim()
+        };
+        let liste = maerkteAusSpeicher().maerkte.slice();
+        const doppelt = liste.find(x => marktNrNormal(x.nr) === nr && x.nr !== bearbeitet);
+        if (doppelt && !(await zeigeHinweisFenster({
+            titel: 'Markt ' + nr + ' gibt es schon',
+            punkte: ['Den vorhandenen Eintrag ersetzen?'],
+            knoepfe: [{ w: 'ja', text: 'Ersetzen', art: 'primaer' }, { w: '', text: 'Abbrechen' }]
+        }))) return;
+        liste = liste.filter(x => x.nr !== bearbeitet && marktNrNormal(x.nr) !== nr);
+        liste.push(neu);
+        if (await speichern(liste, 'Markt ' + nr + ' gespeichert.')) form.hidden = true;
+    });
+    document.getElementById('btn-mk-abbrechen').addEventListener('click', () => { form.hidden = true; melde(''); });
+    document.getElementById('btn-mk-neu').addEventListener('click', () => formOeffnen(null));
+    document.getElementById('btn-mk-laden').addEventListener('click', () => laden(false));
+    document.getElementById('btn-mk-export').addEventListener('click', () => {
+        const liste = maerkteAusSpeicher().maerkte;
+        if (!liste.length) { melde('Die Marktliste ist leer.', 'error'); return; }
+        const name = 'ASiC-Maerkte_' + todayIsoLocal() + '.csv';
+        const blob = new Blob([mkCsv(liste)], { type: 'text/csv;charset=utf-8' });
+        if (typeof laeuftInTauri === 'function' && laeuftInTauri()) tauriDateiAblegen(blob, name, true).catch(() => dateiHerunterladen(blob, name));
+        else dateiHerunterladen(blob, name);
+        melde('Exportiert: ' + name, 'ok');
+    });
+    document.getElementById('btn-mk-import').addEventListener('click', () => { datei.value = ''; datei.click(); });
+    datei.addEventListener('change', async () => {
+        const f = datei.files && datei.files[0];
+        if (!f) return;
+        melde('Datei wird gelesen …');
+        let erg;
+        try { erg = await mkDateiLesen(f); }
+        catch (e) { melde(e.message || 'Die Datei konnte nicht gelesen werden.', 'error'); return; }
+        if (!erg.maerkte.length) { melde('In der Datei wurden keine Märkte gefunden.', 'error'); return; }
+        const alt = maerkteAusSpeicher().maerkte;
+        const altNach = {};
+        alt.forEach(m => { altNach[marktNrNormal(m.nr)] = m; });
+        let neu = 0, geaendert = 0, gleich = 0;
+        erg.maerkte.forEach(m => {
+            const a = altNach[marktNrNormal(m.nr)];
+            if (!a) neu++;
+            else if (mkGleich(a, m) || mkGleich(a, Object.assign({}, m, { email: m.email || a.email, leitung: m.leitung || a.leitung }))) gleich++;
+            else geaendert++;
+        });
+        const inDatei = {};
+        erg.maerkte.forEach(m => { inDatei[marktNrNormal(m.nr)] = 1; });
+        const fehlen = alt.filter(m => !inDatei[marktNrNormal(m.nr)]).length;
+        const punkte = ['Neu: ' + neu + ' · geändert: ' + geaendert + ' · unverändert: ' + gleich];
+        if (erg.seh) punkte.push(erg.seh + ' Zeilen mit Bereich „SEH“ ausgelassen');
+        if (erg.ohneNr) punkte.push(erg.ohneNr + ' Zeilen ohne gültige Marktnummer übersprungen');
+        if (fehlen) punkte.push(fehlen + ' Märkte der bisherigen Liste fehlen in der Datei – „Liste ersetzen“ entfernt sie');
+        const w = await zeigeHinweisFenster({
+            titel: erg.maerkte.length + ' Märkte in „' + f.name + '“',
+            sub: 'Wie sollen sie übernommen werden?',
+            punkte,
+            knoepfe: [{ w: 'ersetzen', text: 'Liste ersetzen', art: 'primaer' },
+                      { w: 'ergaenzen', text: 'Nur ergänzen und aktualisieren' }, { w: '', text: 'Abbrechen' }]
+        });
+        if (!w) { melde('Import abgebrochen.'); return; }
+        let liste;
+        if (w === 'ersetzen') liste = erg.maerkte;
+        else {
+            const nach = Object.assign({}, altNach);
+            erg.maerkte.forEach(m => {
+                const a = nach[marktNrNormal(m.nr)];
+                // leere Felder der Datei ueberschreiben vorhandene Angaben nicht
+                nach[marktNrNormal(m.nr)] = a ? Object.fromEntries(Object.keys(m).map(k => [k, m[k] || a[k] || ''])) : m;
+            });
+            liste = Object.values(nach);
+        }
+        speichern(liste, 'Import gespeichert: ' + liste.length + ' Märkte.');
+    });
+    suche.addEventListener('input', zeigeListe);
+
+    zeigeInfo();
+    zeigeListe();
+
+    // Wer darf ändern? Mit Anmeldung nur Administratoren; ohne Anmeldung
+    // entscheidet der Server (Zugriffsschlüssel). Ohne Server: nur ansehen.
+    const s = window.asicAnmeldung ? await window.asicAnmeldung : null;
+    darfAendern = !!(s && (s.aktiv ? (s.benutzer && s.benutzer.rolle === 'admin') : true));
+    admin.hidden = !darfAendern;
+    zeigeListe();
+    let schluessel = null;
+    try { schluessel = await nasSchluesselHolen(); } catch (e) { /* weiter */ }
+    if (navigator.onLine !== false && schluessel) laden(true);
+}
+
+document.addEventListener('DOMContentLoaded', () => { initMaerkte(); });
