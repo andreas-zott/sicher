@@ -4,7 +4,6 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="robots" content="noindex, nofollow">
 
 <!-- Sicherheitsrichtlinie (ab Rev. 1.54-5): nur eigene Skripte, keine eingebetteten
      Skripte oder Inline-Handler. connect-src erlaubt https:, damit ein Team-Archiv
@@ -23,10 +22,10 @@
 
 <link
     rel="stylesheet"
-    href="css/styles.css?v=1.55-24"
+    href="css/styles.css?v=1.55-27"
 >
 
-<script src="js/anmeldung-pruefen.js?v=1.55-24"></script>
+<script src="js/anmeldung-pruefen.js?v=1.55-27"></script>
 
 <link
     rel="manifest"
@@ -121,7 +120,7 @@
     <div class="h-hero">
         <div class="h-hero-badge">Einstellungen</div>
         <h1>Einstellungen</h1>
-        <p>Diese Einstellungen gelten nur für dieses Gerät und diesen Browser. Sie werden nicht auf dem Server oder in der Cloud gespeichert.</p>
+        <p>Diese Einstellungen gelten nur für dieses Gerät und diesen Browser. Ausnahme ist die Marktliste: Sie liegt zentral auf dem Server.</p>
     </div>
 
     <!-- ================================================================== -->
@@ -166,7 +165,6 @@
                 <a class="btn btn-secondary" id="btn-an-benutzer" href="benutzer.html" hidden>Benutzerverwaltung</a>
                 <a class="btn btn-secondary" id="btn-an-pdf" href="pdf-archiv.html" hidden>PDF-Archiv</a>
                 <a class="btn btn-secondary" id="btn-an-jahresbericht" href="benutzer.html#jahresbericht" hidden>Jahresbericht</a>
-                <a class="btn btn-secondary" id="btn-an-adminanleitung" href="admin-anleitung.html" hidden>Admin-Anleitung</a>
                 <button class="btn btn-secondary" id="btn-an-abmelden" type="button">Abmelden</button>
             </div>
             <p class="s-status" id="an-status"></p>
@@ -223,6 +221,58 @@
 
             <p id="settings-status" class="s-status"></p>
 
+        </div>
+    </section>
+
+    <!-- ================================================================== -->
+    <!-- MÄRKTE (Stammdaten, ab Ausgabestand 1.55-25)                       -->
+    <!-- ================================================================== -->
+
+    <section class="h-section" id="maerkte">
+        <div class="h-section-label">Stammdaten</div>
+        <h2>Märkte</h2>
+        <p class="h-section-intro">Mit der Marktliste füllt die App bei den Betriebsdaten nach der Marktnummer Straße, PLZ/Ort und Marktleitung aus und schlägt beim Versand die Markt-E-Mail vor. Die Liste liegt auf dem Server; dieses Gerät hält eine Kopie, damit es auch ohne Verbindung klappt.</p>
+
+        <div class="s-card">
+            <p class="mk-info" id="mk-info">–</p>
+            <div class="s-actions">
+                <button class="btn btn-secondary" id="btn-mk-laden" type="button">Vom Server neu laden</button>
+            </div>
+            <p class="s-status" id="mk-status" role="status"></p>
+
+            <div class="s-field mk-suche">
+                <label for="mk-suche">Markt suchen</label>
+                <input type="search" id="mk-suche" autocomplete="off" spellcheck="false" placeholder="Marktnummer, Ort, Straße oder Marktleitung">
+            </div>
+            <ul class="mk-liste" id="mk-liste"></ul>
+            <p class="s-hint" id="mk-mehr"></p>
+
+            <div class="mk-admin" id="mk-admin" hidden>
+                <h3 class="mk-h3">Marktliste pflegen <span class="s-optional">Administratoren</span></h3>
+                <div class="s-actions">
+                    <button class="btn btn-primary" id="btn-mk-neu" type="button">Markt hinzufügen</button>
+                    <button class="btn btn-secondary" id="btn-mk-import" type="button">Importieren (Excel, CSV)</button>
+                    <button class="btn btn-secondary" id="btn-mk-export" type="button">Exportieren (CSV)</button>
+                </div>
+                <input type="file" id="mk-datei" accept=".xlsx,.csv,.txt,.json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" hidden>
+                <p class="s-hint">Import: Excel-Datei (.xlsx) oder CSV mit Spalten wie <b>Ku-Nr</b> bzw. <b>Marktnummer</b>, <b>Adresse</b>, <b>PLZ</b>, <b>Ort</b>, <b>Markt-E-Mail</b> und <b>Marktmanager</b> bzw. <b>Marktleitung</b>. Zeilen mit Bereich „SEH“ werden ausgelassen. Fehlt die Markt-E-Mail, nimmt die App die Adresse nach dem Muster 5865&lt;Marktnummer&gt;@rewe-markt.de.</p>
+            </div>
+
+            <form class="mk-form" id="mk-form" hidden novalidate>
+                <h3 class="mk-h3" id="mk-form-titel">Markt bearbeiten</h3>
+                <div class="mk-raster">
+                    <div class="s-field"><label for="mk-nr">Marktnummer</label><input type="text" id="mk-nr" inputmode="numeric" autocomplete="off" maxlength="12" required></div>
+                    <div class="s-field"><label for="mk-strasse">Straße und Hausnummer</label><input type="text" id="mk-strasse" autocomplete="off" maxlength="120"></div>
+                    <div class="s-field"><label for="mk-plz">PLZ</label><input type="text" id="mk-plz" inputmode="numeric" autocomplete="off" maxlength="10"></div>
+                    <div class="s-field"><label for="mk-ort">Ort</label><input type="text" id="mk-ort" autocomplete="off" maxlength="80"></div>
+                    <div class="s-field"><label for="mk-email">Markt-E-Mail</label><input type="email" id="mk-email" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="120"></div>
+                    <div class="s-field"><label for="mk-leitung">Marktleitung</label><input type="text" id="mk-leitung" autocomplete="off" maxlength="80" placeholder="z. B. Herr Muster"></div>
+                </div>
+                <div class="s-actions">
+                    <button class="btn btn-primary" type="submit">Speichern</button>
+                    <button class="btn btn-secondary" id="btn-mk-abbrechen" type="button">Abbrechen</button>
+                </div>
+            </form>
         </div>
     </section>
 
@@ -311,7 +361,7 @@
         <details class="h-item">
             <summary>Wo werden diese Einstellungen gespeichert?</summary>
             <div class="h-body">
-                <p class="h-short">Nur im Browser-Speicher dieses Geräts. Auf einem anderen iPad oder in einem anderen Browser müssen sie neu eingetragen werden.</p>
+                <p class="h-short">Nur im Browser-Speicher dieses Geräts. Auf einem anderen iPad oder in einem anderen Browser müssen sie neu eingetragen werden. Ausnahme: Die Marktliste liegt zentral auf dem Server; das Gerät hält nur eine Kopie.</p>
                 <details class="h-more">
                     <summary>Mehr Details</summary>
                     <div>
@@ -387,17 +437,17 @@
 </footer>
 
 
-<script src="js/audit-data.js?v=1.55-24"></script>
+<script src="js/audit-data.js?v=1.55-27"></script>
 
-<script src="js/text.js?v=1.55-24"></script>
+<script src="js/text.js?v=1.55-27"></script>
 
-<script src="js/photos-store.js?v=1.55-24"></script>
+<script src="js/photos-store.js?v=1.55-27"></script>
 
-<script src="js/archive-store.js?v=1.55-24"></script>
+<script src="js/archive-store.js?v=1.55-27"></script>
 
-<script src="js/app.js?v=1.55-24&amp;r=2"></script>
+<script src="js/app.js?v=1.55-27"></script>
 
-<script src="js/einstellungen.js?v=1.55-24"></script>
+<script src="js/einstellungen.js?v=1.55-27"></script>
 
 
 </body>

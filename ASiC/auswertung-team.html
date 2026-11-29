@@ -4,7 +4,6 @@
 <head>
 
 <meta charset="UTF-8">
-<meta name="robots" content="noindex, nofollow">
 
 <!-- Sicherheitsrichtlinie (ab Rev. 1.54-5): nur eigene Skripte, keine eingebetteten
      Skripte oder Inline-Handler. connect-src erlaubt https:, damit ein Team-Archiv
@@ -23,10 +22,10 @@
 
 <link
     rel="stylesheet"
-    href="css/styles.css?v=1.55-24"
+    href="css/styles.css?v=1.55-27"
 >
 
-<script src="js/anmeldung-pruefen.js?v=1.55-24"></script>
+<script src="js/anmeldung-pruefen.js?v=1.55-27"></script>
 
 <link
     rel="manifest"
@@ -48,7 +47,7 @@
     content="#1c2226"
 >
 
-<script src="js/jspdf.umd.min.js?v=1.55-24" defer></script>
+<script src="js/jspdf.umd.min.js?v=1.55-27" defer></script>
 
 
 <style>
@@ -812,6 +811,66 @@
     </section>
 
 
+    <!-- ================================================================== -->
+    <!-- 5. ASA-BERICHT (ab Ausgabestand 1.55-26, nur Administratoren)       -->
+    <!-- ================================================================== -->
+
+    <section class="doku-section" id="asa-bereich" hidden>
+
+        <h2>
+            ASA-Bericht (Arbeitsschutzausschuss)
+        </h2>
+
+        <div class="card doku-card">
+
+            <p>
+                Kennzahlen für die ASA-Sitzung aus dem Team-Archiv: Begehungen
+                je Prüfer und Monat, Mängel (häufigste Prüfpunkte, Kategorien),
+                Stand der Maßnahmen nach Zuständigkeit und auffällige Märkte.
+                Als PDF zum Zeigen und als Excel-Datei zum Weiterrechnen.
+            </p>
+
+            <div class="asa-steuerung">
+                <label>Zeitraum
+                    <select id="asa-zeitraum">
+                        <option value="q">Aktuelles Quartal</option>
+                        <option value="qv">Vorquartal</option>
+                        <option value="h">Aktuelles Halbjahr</option>
+                        <option value="hv">Vorhalbjahr</option>
+                        <option value="j" selected>Aktuelles Jahr</option>
+                        <option value="jv">Vorjahr</option>
+                        <option value="frei">Frei wählen …</option>
+                    </select>
+                </label>
+                <span class="asa-frei" id="asa-frei" hidden>
+                    <label>von <input type="date" id="asa-von"></label>
+                    <label>bis <input type="date" id="asa-bis"></label>
+                </span>
+                <label>Prüfer
+                    <select id="asa-pruefer"><option value="">Alle Prüfer</option></select>
+                </label>
+            </div>
+
+            <p class="asa-info" id="asa-info">–</p>
+
+            <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+                <button class="btn btn-primary btn-small" id="asa-pdf" type="button">📄 ASA-Bericht als PDF</button>
+                <button class="btn btn-secondary btn-small" id="asa-xlsx" type="button">📊 Als Excel herunterladen</button>
+            </div>
+
+            <p class="s-status" id="asa-status" role="status"></p>
+
+            <p class="export-hinweis">
+                Mängel zählen über alle Begehungen im Zeitraum; Maßnahmen nach
+                dem Stand der jeweils jüngsten Begehung je Markt. Das PDF liegt
+                danach auch im PDF-Archiv unter „Jahresberichte und
+                Auswertungen“ (wenn eingeschaltet).
+            </p>
+
+        </div>
+
+    </section>
+
 </main>
 
 
@@ -870,22 +929,23 @@
 <!-- JAVASCRIPT                                                             -->
 <!-- ====================================================================== -->
 
-<script src="js/audit-data.js?v=1.55-24"></script>
+<script src="js/audit-data.js?v=1.55-27"></script>
 
-<script src="js/text.js?v=1.55-24"></script>
+<script src="js/text.js?v=1.55-27"></script>
 
-<script src="js/photos-store.js?v=1.55-24"></script>
+<script src="js/photos-store.js?v=1.55-27"></script>
 
-<script src="js/archive-store.js?v=1.55-24"></script>
+<script src="js/archive-store.js?v=1.55-27"></script>
 
-<script src="js/app.js?v=1.55-24&amp;r=2"></script>
+<script src="js/app.js?v=1.55-27"></script>
 
-<script src="js/auswertung-logik.js?v=1.55-24"></script>
+<script src="js/auswertung-logik.js?v=1.55-27"></script>
 
-<script src="js/auswertung.js?v=1.55-24"></script>
+<script src="js/auswertung.js?v=1.55-27"></script>
 
-<script src="js/auswertung-team.js?v=1.55-24"></script>
-<script src="js/auswertung-team-pruefung.js?v=1.55-24"></script>
+<script src="js/auswertung-team.js?v=1.55-27"></script>
+<script src="js/auswertung-team-pruefung.js?v=1.55-27"></script>
+<script src="js/asa-bericht.js?v=1.55-27"></script>
 
 
 </body>

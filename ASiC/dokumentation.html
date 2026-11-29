@@ -2,7 +2,6 @@
 <html lang="de">
 <head>
 <meta charset="UTF-8">
-<meta name="robots" content="noindex, nofollow">
 
 <!-- Sicherheitsrichtlinie: nur eigene Skripte, keine eingebetteten
      Skripte oder Inline-Handler. connect-src erlaubt https:, damit ein Team-Archiv
@@ -11,8 +10,8 @@
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Technische Dokumentation – ASiC Handel</title>
-<link rel="stylesheet" href="css/styles.css?v=1.55-24">
-<script src="js/anmeldung-pruefen.js?v=1.55-24"></script>
+<link rel="stylesheet" href="css/styles.css?v=1.55-27">
+<script src="js/anmeldung-pruefen.js?v=1.55-27"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -326,7 +325,7 @@
         <h1>ASiC Handel</h1>
 
         <p>
-            Architektur, Funktionsumfang und Codeübersicht der App
+            Architektur, Sicherheit und Betrieb der App
         </p>
 
         <div class="doku-meta-grid">
@@ -335,7 +334,7 @@
                 <div class="doku-meta-label">
                     Dokumentstand
                 </div>
-                <div class="doku-meta-value"> <span data-zahl="stand">09.11.2026</span> </div>
+                <div class="doku-meta-value"> <span data-zahl="stand">29.11.2026</span> </div>
             </div>
 
             <div class="doku-meta-item">
@@ -349,7 +348,7 @@
                 <div class="doku-meta-label">
                     Service Worker
                 </div>
-                <div class="doku-meta-value"> <span data-zahl="cache_version">v1.55-24</span> </div>
+                <div class="doku-meta-value"> <span data-zahl="cache_version">v1.55-27</span> </div>
             </div>
 
             <div class="doku-meta-item">
@@ -377,46 +376,22 @@
     <!-- ================================================================ -->
 
     <div class="doku-toc">
-
-        <a href="#architektur">
-            1. Technische Architektur
-        </a>
-
-        <a href="#seiten">
-            2. Seitenstruktur
-        </a>
-
-        <a href="#funktionsumfang">
-            3. Fachlicher Funktionsumfang
-        </a>
-
-        <a href="#fotos">
-            4. Fotodokumentation
-        </a>
-
-        <a href="#pdf">
-            5. PDF und Export
-        </a>
-
-        <a href="#design"> 6. Design und Schrift </a>
-
-        <a href="#recht">
-            7. Rechtliche Bestandteile
-        </a>
-
-        <a href="#einschraenkungen">
-            8. Datenhaltung, Team-Archiv und Auswertung
-        </a>
-
-        <a href="#sicherheit"> 9. Sicherheit im Code </a>
-
-        <a href="#cybersicherheit"> 10. App-Sicherheitsanalyse </a>
-
-        <a href="#betrieb"> 11. Betrieb und Updates </a>
-        <a href="#pflege"> 12. Pflege von Fragen, Antworten und Quellen </a>
-        <a href="#dateien"> 13. Dateiübersicht </a>
-
+        <a href="#architektur">1. Architektur</a>
+        <a href="#seiten">2. Seiten</a>
+        <a href="#funktionsumfang">3. Funktionsumfang</a>
+        <a href="#daten">4. Datenhaltung, Team-Archiv und Auswertung</a>
+        <a href="#anmeldung">5. Anmeldung und Zugriffsschutz</a>
+        <a href="#sicherheit">6. Sicherheit</a>
+        <a href="#betrieb">7. Betrieb und Updates</a>
+        <a href="#pflege">8. Pflege von Fragen und Quellen</a>
+        <a href="#dateien">9. Dateiübersicht</a>
     </div>
+
+    <p class="hinweis" style="margin:0 0 1.25rem;">
+        Diese Seite beschreibt, <strong>wie die App technisch arbeitet</strong>. Die Bedienung
+        steht in <a href="hilfe.html">Hilfe &amp; FAQ</a> und den bebilderten Anleitungen, die
+        Einrichtung des Servers in <code>INSTALLATION.txt</code>.
+    </p>
 
 
     <!-- ================================================================ -->
@@ -425,507 +400,114 @@
 
     <section class="doku-section" id="architektur">
 
-        <div class="section-title">
-            Abschnitt 1
-        </div>
-
-        <h2>
-            Technische Architektur
-        </h2>
-
-
-        <h3>
-            Grundprinzip
-        </h3>
+        <div class="section-title">Abschnitt 1</div>
+        <h2>Architektur</h2>
 
         <div class="card doku-card">
-
             <p>
-                Reine <strong>clientseitige Web-App</strong> (HTML/CSS/JavaScript,
-                „Vanilla JS“, keine Frameworks wie React oder Vue). Die App benötigt
-                keine eigene Backend-Anwendung und keine klassische serverseitige
-                Datenbank.
+                Statische Web-App aus HTML, CSS und JavaScript ohne Framework, ohne Build-Schritt
+                und ohne Bibliotheken oder Schriften von fremden Servern. Erfassen, Bewerten,
+                Fotos und PDFs laufen vollständig im Browser, auch ohne Verbindung. Einzige
+                Fremdbibliothek ist <strong>jsPDF</strong> (<code>js/jspdf.umd.min.js</code>, lokal).
+                Die Schrift ist die Systemschrift des Geräts.
             </p>
-
             <p>
-                Die wesentlichen Funktionen laufen vollständig im Browser.
-                Zur Laufzeit ist für die Grundfunktionen keine Internetverbindung
-                erforderlich, da die benötigten HTML-, CSS- und JavaScript-Dateien
-                lokal über den Service Worker verfügbar gemacht werden.
+                Für Team-Archiv, Anmeldung, Marktliste und PDF-Archiv gibt es kleine PHP-Skripte
+                ohne Datenbank: Sie legen JSON-Dateien in einem Datenordner ab. App und Skripte
+                liegen im Regelfall im selben Ordner.
             </p>
-
         </div>
 
+        <h3>Speicherorte auf dem Gerät</h3>
 
-        <h3>
-            Speicherarchitektur
-        </h3>
-
-        <div class="card doku-card">
-
-            <p>
-                Die App verwendet mehrere getrennte lokale Speicherorte im Browser.
-                Die Daten bleiben grundsätzlich geräte- und browsergebunden.
-            </p>
-
+        <div class="doku-table-wrap">
             <table class="doku-table">
-
-                <tr>
-                    <th>Speicher</th>
-                    <th>Inhalt</th>
-                    <th>Warum dort</th>
-                </tr>
-
-                <tr>
-                    <td>
-                        localStorage<br>
-                        <code>begehungState</code>
-                    </td>
-
-                    <td>
-                        Aktuelle Begehung:
-                        Betriebsdaten, Bewertungen, Kommentare,
-                        Maßnahmen, Unterschriften und
-                        „Nicht vorhanden“-Schalter
-                    </td>
-
-                    <td>
-                        Kleine strukturierte Textdaten der
-                        aktuell laufenden Begehung
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>
-                        IndexedDB<br>
-                        <code>asicHandelPhotos</code>
-                    </td>
-
-                    <td>
-                        Fotodokumentation:
-                        Bilddaten als Blobs sowie
-                        Kommentare und Zuordnungen
-                    </td>
-
-                    <td>
-                        Geeignet für größere Binärdaten wie
-                        komprimierte JPEG-Fotos
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>
-                        IndexedDB<br>
-                        <code>asicHandelArchiv</code>
-                    </td>
-
-                    <td>
-                        Archivierte Begehungen mit Betriebsdaten,
-                        Bewertungen, Maßnahmen, Unterschriften
-                        und den zum Archivzeitpunkt vorhandenen Fotos
-                    </td>
-
-                    <td>
-                        Vollständige, getrennte Schnappschüsse
-                        abgeschlossener Begehungen
-                    </td>
-                </tr>
-
+                <tr><th>Speicher</th><th>Inhalt</th></tr>
+                <tr><td>localStorage <code>begehungState</code></td><td>Laufende Begehung: Betriebsdaten, Bewertungen, Kommentare, Maßnahmen, Unterschriften, Schalter „nicht vorhanden“</td></tr>
+                <tr><td>IndexedDB <code>asicHandelPhotos</code></td><td>Fotos (verkleinerte JPEGs als Blob) mit Kommentar und Zuordnung zur Maßnahme</td></tr>
+                <tr><td>IndexedDB <code>asicHandelArchiv</code></td><td>„Mein Verlauf“: abgeschlossene Begehungen samt Fotos</td></tr>
+                <tr><td>IndexedDB <code>asic-sicherheit</code></td><td>Zugriffsschlüssel als nicht auslesbarer Krypto-Schlüssel (Web Crypto)</td></tr>
+                <tr><td>IndexedDB <code>asic-pdf-ablage</code></td><td>Warteschlange für PDFs, die ohne Verbindung erstellt wurden</td></tr>
+                <tr><td>localStorage <code>asicMaerkte</code></td><td>Kopie der Marktliste, damit die Betriebsdaten auch ohne Verbindung ausgefüllt werden</td></tr>
+                <tr><td>localStorage (sonstige)</td><td>Server-Adresse <code>nasBaseUrl</code>, Gerätename, Sprachstil, zuletzt gewählte Einstellungen</td></tr>
             </table>
-
         </div>
 
+        <p>
+            Die Daten sind an Gerät und Browser gebunden. Löscht man die Website-Daten, ist der
+            lokale Bestand weg; gesichert wird über das Team-Archiv oder den JSON-Export.
+            IndexedDB-Zugriffe haben Zeitgrenzen gegen bekannte Safari-Hänger.
+        </p>
 
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Hinweis zur Robustheit
-            </div>
-
-            IndexedDB-Zugriffe sind gegen bekannte Safari/WebKit-Probleme
-            abgesichert. Insbesondere bei <code>indexedDB.open()</code> können
-            in seltenen Fällen Anfragen hängen bleiben; hierfür bestehen
-            Zeitüberschreitungen bzw. Fehlerbehandlungen, damit die App nicht
-            dauerhaft blockiert.
-
-        </div>
-
-
-        <h3>
-            Verwendete Bibliotheken
-        </h3>
+        <h3>Service Worker und Updates</h3>
 
         <div class="card doku-card">
-
-            <ul>
-
-                <li>
-                    <strong>jsPDF</strong>
-                    (<code>js/jspdf.umd.min.js</code>) –
-                    lokale Bibliothek zur PDF-Erzeugung
-                </li>
-
-                <li>
-                    Keine Framework-Abhängigkeit wie React, Vue oder Angular
-                </li>
-
-                <li> Keine CDN- oder Fremdserver-Abhängigkeit: Bibliotheken und Schrift liegen lokal im Projekt, es werden keine Daten an Dritte übertragen </li>
-
-                <li>
-                    Kein Build-Prozess und kein npm/Bundler erforderlich;
-                    die App läuft direkt aus den bereitgestellten Dateien
-                </li>
-
-            </ul>
-
-        </div>
-
-
-        <h3>
-            Offline-Fähigkeit / Service Worker
-        </h3>
-
-        <div class="card doku-card">
-
             <p>
-                Der Service Worker <code>sw.js</code> stellt die Offline-Fähigkeit
-                der App bereit. Er wird über <code>js/app.js</code> registriert.
+                <code>sw.js</code> hält alle Programmdateien für den Offline-Betrieb vor
+                (Cache-Name <code>asic-handel-v1.55-27</code>).
+                Programmdateien (<code>js/</code>, <code>css/</code>, Schriften) kommen sofort aus
+                dem Cache; jede Einbindung trägt den Ausgabestand als <code>?v=</code>, so dass
+                ein Update neue Adressen erzeugt. HTML-Seiten, Manifest und Icons werden zuerst
+                beim Server angefragt, offline aus dem Cache. <code>*.php</code>-Antworten,
+                umgeleitete Antworten und fremde Adressen werden nie zwischengespeichert.
             </p>
-
             <p>
-                Die aktuelle technische Cache-Version lautet:
-                <strong><code><span data-zahl="cache">asic-handel-v1.55-24</span></code></strong>.
+                Registrierung mit <code>updateViaCache: 'none'</code> und sofortigem
+                <code>registration.update()</code>; <code>skipWaiting()</code> und
+                <code>clients.claim()</code> aktivieren eine neue Fassung ohne Neustart, alte
+                Caches werden beim Aktivieren gelöscht. Lokale Daten bleiben dabei erhalten.
             </p>
-
-            <ul>
-
-                <li>
-                    Beim Installieren einer neuen Version werden die
-                    hinterlegten App-Dateien ausdrücklich mit einer
-                    <code>cache: 'reload'</code>-Anforderung neu geladen.
-                </li>
-
-                <li>
-                    HTML-, CSS-, JavaScript-, Icon-, Manifest-, Schrift- und jsPDF-Dateien werden anschließend für den Offline-Betrieb
-                    im neuen Cache gespeichert.
-                </li>
-
-                <li>
-                    Der Service Worker verwendet online grundsätzlich
-                    <strong>„Netzwerk zuerst“</strong>.
-                    Eine erfolgreiche Netzwerkantwort wird anschließend
-                    im aktuellen Cache aktualisiert.
-                </li>
-
-                <li>
-                    Nicht zwischengespeichert werden die
-                    Server-Endpunkte (<code>*.php</code>) sowie Anfragen
-                    an fremde Adressen. Dadurch erscheinen offline keine
-                    veralteten Dateilisten oder Begehungsdaten aus dem Cache.
-                </li>
-
-                <li>
-                    Ist kein Netzwerk verfügbar, wird auf die bereits
-                    vorhandene Cache-Version zurückgegriffen.
-                </li>
-
-                <li>
-                    Beim <code>activate</code>-Ereignis werden ältere
-                    ASiC-Handel-Caches automatisch gelöscht.
-                </li>
-
-                <li>
-                    <code>self.skipWaiting()</code> sorgt dafür, dass eine
-                    neue Version nicht erst beim nächsten Browserstart
-                    installiert werden muss.
-                </li>
-
-                <li>
-                    <code>self.clients.claim()</code> übernimmt vorhandene
-                    offene Tabs möglichst unmittelbar durch den neuen
-                    Service Worker.
-                </li>
-
-                <li>
-                    Registrierung erfolgt mit
-                    <code>{ updateViaCache: 'none' }</code> — verhindert,
-                    dass der Browser <code>sw.js</code> selbst aus seinem
-                    eigenen HTTP-Cache liest und dadurch eine neue Version
-                    (neuer <code>CACHE_NAME</code>) gar nicht erst erkennt.
-                    Zusätzlich wird nach der Registrierung sofort
-                    <code>registration.update()</code> aufgerufen, statt nur
-                    auf den nächsten browserinternen periodischen Check zu
-                    warten.
-                </li>
-
-            </ul>
-
         </div>
-
-
-        <div class="doku-box ok">
-
-            <div class="doku-box-title">
-                Verhalten bei einem App-Update
-            </div>
-
-            Ein neuer technischer Versionsstand des Service Workers erzeugt
-            einen neuen Cache. Bei einer Umstellung des <code>CACHE_NAME</code>
-            werden die vorgesehenen App-Dateien erneut geladen und der
-            bisherige ASiC-Handel-Cache entfernt.
-
-            <strong>
-                Lokale Benutzerdaten in localStorage und IndexedDB werden
-                dabei nicht gelöscht.
-            </strong>
-
-        </div>
-
 
         <div class="doku-box">
-
-            <div class="doku-box-title">
-                Falls ein Update nicht ankommt
-            </div>
-
-            Trotz <code>updateViaCache: 'none'</code> und sofortigem
-            <code>registration.update()</code>-Aufruf kann es einzelne
-            Geräte/Browser geben, die eine neue Version nicht sofort
-            erkennen (insbesondere iOS Safari kann hier hartnäckig sein).
-            In diesem Fall der Reihe nach:
-
-            <ul>
-                <li>Seite mit einer echten Aktualisierung neu laden (nicht
-                    nur zwischen Tabs wechseln)</li>
-                <li>Falls als Home-Bildschirm-Symbol installiert: Symbol
-                    löschen und über Safari neu hinzufügen</li>
-                <li>Als letzte Möglichkeit: Einstellungen → Safari →
-                    Verlauf und Websitedaten löschen (betrifft dann
-                    allerdings auch andere Websites)</li>
-            </ul>
-
+            <div class="doku-box-title">Kommt ein Update auf einem iPad nicht an</div>
+            Seite neu laden; hilft das nicht, das Symbol auf dem Home-Bildschirm löschen und über
+            Safari neu hinzufügen. Letzter Ausweg: Einstellungen → Safari → Verlauf und
+            Websitedaten löschen (vorher sichern – betrifft alle lokalen Daten).
         </div>
 
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Wichtig bei zukünftigen Änderungen
-            </div>
-
-            Wenn sich ausgelieferte App-Dateien technisch ändern, sollte
-            <code>CACHE_NAME</code> in <code>sw.js</code> auf eine neue Version
-            gesetzt werden, beispielsweise von
-            <code>asic-handel-vX.Y</code> auf
-            <code>asic-handel-vX.Y+1</code> (jeweils die auf 1 erhöhte
-            Zahl nach dem Punkt).
-            Dadurch wird ein neuer App-Cache aufgebaut.
-
-        </div>
-
-
-        <h3>
-            PWA-Grundgerüst &amp; Installation als Desktop-App
-        </h3>
-
-        <div class="card doku-card">
-
-            <ul>
-
-                <li>
-                    <code>manifest.json</code> und Icons
-                    (<code>icon-192.png</code>,
-                    <code>icon-512.png</code>) sind vorhanden.
-                </li>
-
-                <li>
-                    Die App kann auf unterstützten Geräten zum
-                    Home-Bildschirm hinzugefügt bzw. als installierbare
-                    Web-App verwendet werden.
-                </li>
-
-                <li>
-                    Auf Firmenrechnern lässt sich die HTTPS-Adresse der App
-                    beispielsweise in Edge oder Chrome als App installieren.
-                </li>
-
-                <li>
-                    Die HTTPS-Bereitstellung ist Voraussetzung für
-                    Service Worker und PWA-Funktionen.
-                </li>
-
-            </ul>
-
-        </div>
-
-
-        <h3>
-            Zugriffsschutz
-        </h3>
-
-        <div class="card doku-card">
-
-            <p>
-                Die App wird ausschließlich über die <strong>Anmeldung mit
-                Anmeldename und Passwort</strong> geschützt (Einzelheiten
-                im Abschnitt Anmeldung). Der Server prüft sie
-                selbst: <code>tor.php</code> liefert die Seiten und
-                Programmdateien nur mit gültiger Sitzung aus, und
-                <code>save.php</code>, <code>list.php</code>, <code>load.php</code>,
-                <code>offen.php</code> sowie <code>pdf.php</code> verlangen sie
-                ebenfalls. <code>js/anmeldung-pruefen.js</code> leitet beim
-                Öffnen einer Seite nur sichtbar zur Anmeldeseite weiter.
-            </p>
-
-        </div>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Ohne eingeschaltete Anmeldung
-            </div>
-
-            Ist in <code>config.php</code> <code>'anmeldung'</code> nicht
-            eingeschaltet (oder läuft die App ohne PHP),
-            sind die Seiten der App für jeden erreichbar, der die Adresse kennt.
-            Das Team-Archiv bleibt dann nur durch den Zugriffsschlüssel geschützt,
-            die Begehungen auf den Geräten bleiben auf dem jeweiligen Gerät.
-            Für den Betrieb im Internet deshalb immer die Anmeldung einschalten.
-
-        </div>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                App unter anderer Adresse
-            </div>
-
-            Eine App unter einer anderen Adresse als der Server (z. B. die
-            Desktop-App) kann sich nicht anmelden. Steht ihre Adresse in
-            <code>config.php</code> unter <code>'ohneAnmeldung'</code> (und in der
-            CORS-Liste), darf sie mit gültig unterschriebenem Zugriffsschlüssel
-            ins Team-Archiv speichern, laden und PDFs ablegen. PDFs ansehen,
-            Löschen und Benutzerverwaltung bleiben bei der Anmeldung. Da sich die
-            Herkunftsangabe außerhalb eines Browsers vortäuschen lässt, schützt
-            hier praktisch allein der Zugriffsschlüssel. Voreinstellung: keine
-            Ausnahme.
-
-        </div>
+        <h3>Installation als App</h3>
+        <p>
+            <code>manifest.json</code> und Icons sind vorhanden. Auf dem iPad über „Zum
+            Home-Bildschirm“, am PC in Edge oder Chrome über „App installieren“. Voraussetzung ist
+            HTTPS. Für Windows gibt es zusätzlich eine Desktop-Hülle (Tauri, WebView2): Dort ersetzt
+            ein Druckrahmen das Teilen-Menü, Exporte landen unter Downloads\ASiC Handel, und der
+            Service Worker ist abgeschaltet.
+        </p>
 
     </section>
 
 
     <!-- ================================================================ -->
-    <!-- 2. SEITENSTRUKTUR                                                -->
+    <!-- 2. SEITEN                                                        -->
     <!-- ================================================================ -->
 
     <section class="doku-section" id="seiten">
 
-        <div class="section-title">
-            Abschnitt 2
-        </div>
+        <div class="section-title">Abschnitt 2</div>
+        <h2>Seiten</h2>
 
-        <h2>
-            Seitenstruktur
-        </h2>
-
-        <div class="card doku-card">
-
-            <p>
-                Die App besteht aus mehreren eigenständigen HTML-Seiten,
-                die gemeinsame CSS-, Daten- und Logikdateien verwenden.
-            </p>
-
-            <div class="doku-table-wrap">
+        <div class="doku-table-wrap">
             <table class="doku-table">
-
-                <tr>
-                    <th>Seite</th>
-                    <th>Zweck</th>
-                </tr>
-
-                <tr>
-                    <td>index.html</td>
-                    <td>Prüfkatalog und Eingabe der Begehungsdaten</td>
-                </tr>
-
-                <tr>
-                    <td>massnahmen.html</td>
-                    <td>Aktionsplan: Maßnahmen, Status, Fotos und Unterschriften</td>
-                </tr>
-
-                <tr>
-                    <td>fotos.html</td>
-                    <td>Allgemeine Fotodokumentation</td>
-                </tr>
-
-                <tr>
-                    <td>verlauf.html</td>
-                    <td>Mein Verlauf (lokales Archiv) und Team-Archiv (Server)</td>
-                </tr>
-
-                <tr>
-                    <td>auswertung.html</td>
-                    <td>Auswertung der lokal archivierten Begehungen</td>
-                </tr>
-
-                <tr>
-                    <td>auswertung-team.html</td>
-                    <td>Auswertung aller Begehungen im Team-Archiv</td>
-                </tr>
-
-                <tr>
-                    <td>einstellungen.html</td>
-                    <td>Server-Adresse und Zugriffsschlüssel</td>
-                </tr>
-
-                <tr>
-                    <td>hilfe.html</td>
-                    <td>Bedienungsanleitung und FAQ</td>
-                </tr>
-
-                <tr>
-                    <td>kurzanleitung.html</td>
-                    <td>Bebilderte Kurzanleitung mit Bildschirmfotos, aus „Hilfe &amp; FAQ“ verlinkt</td>
-                </tr>
-
-                <tr>
-                    <td>erster-start.html</td>
-                    <td>Bebilderte Anleitung „Erster Start“ für neue Mitarbeiter (ohne Anmeldung erreichbar, auf der Anmeldeseite verlinkt)</td>
-                </tr>
-
-                <tr>
-                    <td>admin-anleitung.html</td>
-                    <td>Bebilderte Anleitung für Administratoren, aus Einstellungen und Benutzerverwaltung verlinkt; nur für Administratoren abrufbar</td>
-                </tr>
-
-                <tr>
-                    <td>dokumentation.html</td>
-                    <td>Technische Dokumentation</td>
-                </tr>
-
-                <tr>
-                    <td>impressum.html</td>
-                    <td>Impressum</td>
-                </tr>
-
-                <tr>
-                    <td>datenschutz.html</td>
-                    <td>Datenschutzerklärung</td>
-                </tr>
-
+                <tr><th>Seite</th><th>Zweck</th></tr>
+                <tr><td>index.html</td><td>Prüfkatalog und Betriebsdaten</td></tr>
+                <tr><td>massnahmen.html</td><td>Aktionsplan: Maßnahmen, Status, Fotos, Unterschriften</td></tr>
+                <tr><td>fotos.html</td><td>Fotodokumentation</td></tr>
+                <tr><td>verlauf.html</td><td>Mein Verlauf (Gerät) und Team-Archiv (Server)</td></tr>
+                <tr><td>auswertung.html / auswertung-team.html</td><td>Auswertung des eigenen Verlaufs bzw. des Team-Archivs; Jahresbericht und ASA-Bericht für Administratoren</td></tr>
+                <tr><td>einstellungen.html</td><td>Server-Adresse, Zugriffsschlüssel, Anmeldung, Marktliste, Diagnose</td></tr>
+                <tr><td>anmeldung.html</td><td>Anmelden und Passwort ändern</td></tr>
+                <tr><td>benutzer.html</td><td>Benutzerverwaltung (nur Administratoren)</td></tr>
+                <tr><td>pdf-archiv.html</td><td>Abgelegte PDFs ansehen (nur mit Berechtigung)</td></tr>
+                <tr><td>hilfe.html, kurzanleitung.html, admin-anleitung.html</td><td>Hilfe &amp; FAQ, bebilderte Kurzanleitung, bebilderte Admin-Anleitung (nur Administratoren)</td></tr>
+                <tr><td>dokumentation.html, impressum.html, datenschutz.html</td><td>Diese Dokumentation, Impressum, Datenschutzerklärung</td></tr>
             </table>
-            </div>
-
-            <p>
-                Die Hauptseiten teilen sich den gemeinsamen Header,
-                das Branding, die Navigation und die Fußzeile mit
-                Versionsangabe und rechtlichen Links.
-            </p>
-
         </div>
+
+        <p>
+            Alle Seiten teilen Kopfzeile, Navigation und Fußzeile mit Revisionsangabe. Die
+            Revision steht auch auf jedem PDF.
+        </p>
 
     </section>
 
@@ -936,14 +518,8 @@
 
     <section class="doku-section" id="funktionsumfang">
 
-        <div class="section-title">
-            Abschnitt 3
-        </div>
-
-        <h2>
-            Fachlicher Funktionsumfang
-        </h2>
-
+        <div class="section-title">Abschnitt 3</div>
+        <h2>Funktionsumfang</h2>
 
         <h3>
             Prüfkatalog – <span data-zahl="kategorien">25</span> Kategorien, <span data-zahl="fragen">201</span> Einzelfragen
@@ -952,7 +528,6 @@
         <div class="card doku-card">
 
             <div class="doku-pills">
-
                 <span class="doku-pill">Gesamtmarkt</span>
                 <span class="doku-pill">Brandschutz</span>
                 <span class="doku-pill">Sozialräume</span>
@@ -978,151 +553,29 @@
                 <span class="doku-pill">Flüssiggasflaschen (24 · 5 Unterbereiche)</span>
                 <span class="doku-pill">Beleuchtung (3 · 3 Unterbereiche)</span>
                 <span class="doku-pill">Sonstiges (2 freie Prüfpunkte)</span>
-
             </div>
 
-            <p>
-                Die Kategorie <strong>Beleuchtung</strong> ist bewusst auf eine
-                kompakte Begehungsprüfung begrenzt und in die drei separat
-                aufklappbaren Unterbereiche <strong>Verkaufsraum</strong>,
-                <strong>Lager</strong> und <strong>Servicebereich</strong> gegliedert.
-                Jeder Unterbereich besitzt – wie bei den Flüssiggasflaschen –
-                einen eigenen N.V.-Schalter. Im Verkaufsbereich wird der
-                Referenzwert von mindestens 300 lx nach ASR A3.4 genannt.
-                Im Lager und Servicebereich richtet sich die erforderliche
-                Beleuchtung nach der tatsächlichen Tätigkeit und Sehaufgabe;
-                die Begehung ersetzt keine vollständige lichttechnische
-                Gefährdungsbeurteilung.
-            </p>
-
-            <p>
-                Die Kategorie <strong>Sonstiges</strong> steht am Ende des
-                Katalogs und enthält zwei freie Prüfpunkte (25.1, 25.2). Den
-                Prüfpunkt-Text trägt der Prüfer selbst ein (gespeichert in
-                <code>state.freieTexte</code>); bewertbar ist ein Punkt erst
-                mit Text. Leere Felder zählen weder als offen noch erscheinen
-                sie im PDF. Bei einem Mangel entsteht die Maßnahme ohne
-                Textvorschlag und ohne Quellenangabe; der Maßnahmentext wird
-                im Aktionsplan frei eingetragen. Der Schalter „Keine sonstigen
-                Feststellungen“ setzt beide Punkte auf N.V. Bei einer
-                Wiederholungsbegehung werden die Texte übernommen. In der
-                Auswertung werden freie Prüfpunkte als „Freie Prüfpunkte
-                (Sonstiges)“ zusammengefasst, weil sie je Begehung etwas
-                anderes bedeuten.
-            </p>
-
-            <p>
-                Die Kategorie <strong>Flüssiggasflaschen</strong> ist zur
-                besseren Übersicht in fünf innerhalb der Hauptkategorie
-                separat aufklappbare Unterbereiche gegliedert:
-                „Lagerung und Lagerbereich“, „Flaschenzustand und Dichtheit“,
-                „Ausgabe, Rücknahme und Transport“, „Brand- und
-                Explosionsschutz“ sowie „Organisation, Unterweisung und PSA“.
-                Die 24 enthaltenen Unterfragen bleiben eigenständige
-                Prüfpunkte und können einzeln mit OK, Mangel oder N.V.
-                bewertet werden.
-            </p>
-
-            <p>
-                In der Bedienung wird zunächst die Hauptkategorie
-                „Flüssiggasflaschen“ geöffnet. Darunter erscheinen die fünf
-                Unterbereiche als aufklappbare Menüzeilen. Ein Unterbereich
-                kann unabhängig von den anderen geöffnet oder geschlossen
-                werden. Das Auf- und Zuklappen dient ausschließlich der
-                Übersicht und verändert keine bereits gespeicherten
-                Bewertungen, Kommentare oder Maßnahmen.
-            </p>
-
-            <p>
-                Wird eine der 24 Flüssiggasfragen mit
-                <strong>Mangel</strong> bewertet, gelten dieselben Funktionen
-                wie bei allen anderen Prüfpunkten: Die optionale
-                Mangelbeschreibung kann erfasst werden und die zugehörige
-                Maßnahme wird in den Aktionsplan übernommen.
-            </p>
-
-            <p>
-                Jeder der fünf Unterbereiche besitzt zusätzlich einen eigenen
-                Schalter <strong>„Unterbereich nicht vorhanden / nicht
-                anwendbar“</strong>. Der Schalter wirkt nur auf die Fragen
-                dieses Unterbereichs und markiert sie automatisch als N.V.:
-                Lagerung und Lagerbereich 6 Fragen, Flaschenzustand und
-                Dichtheit 4 Fragen, Ausgabe/Rücknahme/Transport 5 Fragen,
-                Brand- und Explosionsschutz 4 Fragen sowie Organisation,
-                Unterweisung und PSA 5 Fragen.
-            </p>
-
-            <p>
-                Für die gesamte Kategorie steht darüber hinaus der Schalter
-                <strong>„Keine Flüssiggasflaschen im Markt vorhanden“</strong>
-                zur Verfügung. Wird dieser aktiviert, werden alle 24
-                Flüssiggasfragen in allen fünf Unterbereichen automatisch
-                als N.V. markiert und für die manuelle Bearbeitung gesperrt.
-                Nach dem Ausschalten können die einzelnen Unterbereiche und
-                Fragen wieder bearbeitet werden.
-            </p>
-
-            <p>
-                Jede Frage kann mit
-                <strong>OK</strong>,
-                <strong>Mangel</strong> oder
-                <strong>Nicht vorhanden / nicht anwendbar (N.V.)</strong>
-                bewertet werden.
-            </p>
-
-            <p>
-                Bei einem Mangel kann zusätzlich ein individueller
-                Freitext-Kommentar erfasst werden. Gleichzeitig wird
-                die zugehörige Maßnahme angelegt.
-            </p>
-
-            <p>
-                Für bestimmte ausstattungsabhängige Kategorien gibt es
-                einen „Nicht vorhanden“-Schalter. Dieser markiert die
-                enthaltenen Prüfpunkte automatisch als N.V. und sperrt
-                die manuelle Bewertung.
-            </p>
-
+            <ul>
+                <li>Jede Frage wird mit <strong>OK</strong>, <strong>Mangel</strong> oder <strong>N.V.</strong> (nicht vorhanden / nicht anwendbar) bewertet. Ein Mangel legt die Maßnahme an; eine Mangelbeschreibung ist optional.</li>
+                <li>Ausstattungsabhängige Kategorien (<code>OPTIONAL_CATEGORIES</code> in <code>js/app.js</code>) haben einen Schalter „nicht vorhanden“, der alle Fragen auf N.V. setzt und sperrt.</li>
+                <li><strong>Unterbereiche</strong> (Feld <code>group</code>): Flüssiggasflaschen in fünf, Beleuchtung in drei aufklappbaren Bereichen, jeder mit eigenem N.V.-Schalter. Aufklappen ändert keine Daten. Beleuchtung ist bewusst knapp (Verkaufsraum mind. 300 lx nach ASR A3.4) und ersetzt keine lichttechnische Gefährdungsbeurteilung.</li>
+                <li><strong>Sonstiges</strong>: zwei freie Prüfpunkte, deren Text der Prüfer einträgt (<code>state.freieTexte</code>); bewertbar erst mit Text, Maßnahme ohne Vorschlag und Quelle. Die Auswertung fasst sie als „Freie Prüfpunkte“ zusammen.</li>
+            </ul>
         </div>
 
-
-        <h3>
-            Maßnahmentexte in drei Sprachstilen
-        </h3>
+        <h3>Maßnahmentexte in drei Sprachstilen</h3>
 
         <div class="card doku-card">
-
             <p>
-                Zu den Prüffragen sind vorformulierte Maßnahmentexte
-                hinterlegt. Der gewählte Sprachstil kann jederzeit
-                umgeschaltet werden.
+                Zu jeder Frage liegen in <code>js/text.js</code> (<code>MEASURES_TEXT</code>)
+                Maßnahmentexte in drei Stilen vor, jederzeit umschaltbar:
+                <strong>Einfach</strong> (Alltagssprache), <strong>BGHW</strong> (mit Bezug auf
+                DGUV-/BGHW-Regelwerk) und <strong>Rechtlich</strong> (mit Gesetzes-, Verordnungs-
+                und Normverweisen).
             </p>
-
-            <ul>
-
-                <li>
-                    <strong>Einfach</strong> –
-                    verständliche Alltagssprache
-                </li>
-
-                <li>
-                    <strong>BGHW</strong> –
-                    Formulierungen mit Bezug auf relevante
-                    Arbeitsschutzregeln und Regelwerke
-                </li>
-
-                <li>
-                    <strong>Rechtlich</strong> –
-                    Formulierungen mit einschlägigen
-                    Gesetzes-, Verordnungs- und Normverweisen
-                </li>
-
-            </ul>
-
         </div>
 
-
-        <h3>
+<h3>
             Quellenverzeichnis der Maßnahmentexte
         </h3>
 
@@ -1264,1867 +717,429 @@
 
         </div>
 
-        <h3>
-            Aktionsplan
-        </h3>
+        
+        <h3>Aktionsplan, Fotos und Unterschriften</h3>
 
         <div class="card doku-card">
+            <ul>
+                <li>Maßnahmen tragen Text, Zuständigkeit, Frist, Status (offen, in Bearbeitung, erledigt) und Fotos. Die Mangelbeschreibung wird direkt aus <code>state.comments</code> gelesen, Bildschirm und PDF zeigen daher immer denselben Stand. Die Gesamtverantwortung der Marktleitung steht auch im PDF.</li>
+                <li>Fotos werden beim Speichern verkleinert (JPEG) und liegen nur auf dem Gerät. Zu jedem Maßnahmenfoto speichert die App zusätzlich ein Vorschaubild (220 px, wenige KB) im JSON der Begehung; auf einem anderen Gerät ist es als „Vorschau“ gekennzeichnet und nicht löschbar. Fehlende Vorschaubilder werden beim Öffnen der Maßnahmenseite nachträglich erzeugt.</li>
+                <li>Unterschriften von Prüfer und Marktleitung werden als Bild in der Begehung gespeichert und in die PDFs übernommen.</li>
+                <li>Zurücksetzen löscht auch die Fotos der Begehung; Archivieren nimmt sie mit.</li>
+            </ul>
+        </div>
 
+        <h3>PDF, Teilen und Prüfung vor dem Versand</h3>
+
+        <div class="card doku-card">
             <p>
-                Für festgestellte Mängel wird ein eigener Maßnahmenbereich
-                geführt. Neben dem Maßnahmentext können insbesondere
-                zugehörige Fotos und der Bearbeitungsstatus gepflegt
-                werden. Wird im Prüfkatalog bei einer mit „Mangel"
-                bewerteten Frage das optionale Feld „Beschreibung des
-                Mangels" ausgefüllt, erscheint dieser Text zusätzlich zum
-                Maßnahmentext im Aktionsplan (Bildschirm und PDF), direkt
-                unter der jeweiligen Maßnahme – gelesen wird dafür
-                unmittelbar aus <code>state.comments</code>, sodass
-                Bildschirmanzeige und PDF-Export stets denselben,
-                aktuellen Stand zeigen. Die Gesamtverantwortung für
-                Durchführung und Mängelbeseitigung liegt bei der
-                Marktleitung; ein entsprechender Hinweis wird auch in den
-                erzeugten PDFs ausgegeben.
+                PDFs entstehen im Browser mit jsPDF (DIN A4, Deckblatt mit Betriebsdaten und Status,
+                Seitenzahlen, automatische Umbrüche). Umfang: <strong>Checkliste</strong>,
+                <strong>Maßnahmen</strong> (mit Fotos und Unterschriften),
+                <strong>Fotos</strong> (bis zu vier je Seite) oder <strong>Gesamtbericht</strong>.
+                Bei „BGHW“ und „Rechtlich“ folgt das Quellenverzeichnis, bei „Einfach“ die Seite
+                „Quellen zu den Maßnahmen“ (siehe oben).
             </p>
+            <ul>
+                <li><strong>PDF teilen</strong> nutzt das Teilen-Menü des Geräts. Es kennt weder Betreff noch Empfänger: Die erste Textzeile wird in Outlook zum Betreff, die Markt-E-Mail kopiert die App vorher in die Zwischenablage. Deshalb im Teilen-Menü Outlook wählen.</li>
+                <li><strong>Mail vorbereiten</strong> öffnet <code>mailto:</code> mit Empfänger, Betreff und Text. Einen Anhang kann <code>mailto:</code> nicht mitgeben.</li>
+                <li><strong>Drucken</strong> öffnet das PDF im Druckdialog; ohne Teilen-Funktion wird heruntergeladen.</li>
+                <li><strong>Prüfung vor dem Versand</strong> (<code>versandPruefen()</code>): Vor Teilen, Drucken und Mail listet die App Lücken je nach Umfang – Betriebsdaten, offene Prüfpunkte, Mängel ohne Beschreibung, Maßnahmen ohne Zuständigkeit, fehlende Unterschriften. Ein Tipp springt an die Stelle (auf der Maßnahmenseite über <code>#ziel=…</code>); „Trotzdem erstellen“ geht immer.</li>
+                <li>Jedes erstellte PDF wird zusätzlich im PDF-Archiv auf dem Server abgelegt (Abschnitt 4).</li>
+            </ul>
+        </div>
 
+        <h3>Marktliste</h3>
+
+        <div class="card doku-card">
             <p>
-                Für Prüfer und Marktleitung stehen Unterschriftenfelder
-                zur Verfügung. Die Signaturen werden lokal gespeichert und
-                können in die erzeugten PDFs übernommen werden.
+                Administratoren pflegen unter Einstellungen → Märkte eine Liste mit Marktnummer,
+                Straße, PLZ, Ort, Markt-E-Mail und Marktleitung. Import aus Excel (.xlsx, gelesen
+                ohne Zusatzbibliothek über <code>DecompressionStream</code>), CSV oder JSON; Zeilen
+                mit Bereich „SEH“ entfallen. Gespeichert wird die ganze Liste über
+                <code>maerkte.php</code> in <code>_benutzer/maerkte.json</code>.
             </p>
-
+            <ul>
+                <li>Nach Eingabe der Marktnummer füllt die App Straße, PLZ/Ort und Marktleitung aus; weichen vorhandene Angaben ab, fragt sie vorher.</li>
+                <li>Jedes Gerät hält eine Kopie und gleicht sie höchstens alle 10 Minuten im Hintergrund ab – nur mit gespeichertem Zugriffsschlüssel (sonst würden Fehlversuche gezählt).</li>
+                <li>Ohne eingetragene Markt-E-Mail gilt das Muster <code>5865</code> + vierstellige Marktnummer <code>@rewe-markt.de</code>.</li>
+            </ul>
         </div>
 
     </section>
 
 
     <!-- ================================================================ -->
-    <!-- 4. FOTODOKUMENTATION                                             -->
+    <!-- 4. DATENHALTUNG                                                  -->
     <!-- ================================================================ -->
 
-    <section class="doku-section" id="fotos">
+    <section class="doku-section" id="daten">
 
-        <div class="section-title">
-            Abschnitt 4
-        </div>
+        <div class="section-title">Abschnitt 4</div>
+        <h2>Datenhaltung, Team-Archiv und Auswertung</h2>
 
-        <h2>
-            Fotodokumentation
-        </h2>
-
+        <h3>Team-Archiv</h3>
 
         <div class="card doku-card">
-
             <p>
-                Die App bietet eine vollständige lokale Fotodokumentation. Fotos können direkt mit dem iPad
-                aufgenommen bzw. über die Gerätefunktionen eingefügt
-                werden.
+                Gespeichert wird als <code>Begehung_&lt;Datum&gt;_Markt&lt;Nr&gt;.json</code> im
+                Datenordner (<code>save.php</code>); <code>list.php</code> liefert die Liste,
+                <code>load.php</code> eine einzelne Datei. Voraussetzung sind Datum und Marktnummer.
+                Fotos gehen nicht auf den Server, Vorschaubilder und Unterschriften schon.
             </p>
-
             <ul>
-
-                <li>
-                    Fotoaufnahme bzw. Fotoauswahl direkt über die
-                    Fotoseite der App
-                </li>
-
-                <li>
-                    Fotos werden lokal in
-                    <strong>IndexedDB</strong> gespeichert
-                </li>
-
-                <li>
-                    Bilddaten werden für die Speicherung automatisch
-                    verkleinert und als JPEG verarbeitet, um den
-                    benötigten Speicherplatz zu reduzieren
-                </li>
-
-                <li>
-                    Zu jedem Foto kann ein Kommentar erfasst werden
-                </li>
-
-                <li>
-                    Einzelne Fotos können wieder gelöscht werden
-                </li>
-
-                <li>
-                    Fotos können als allgemeine Fotodokumentation
-                    gespeichert werden
-                </li>
-
-                <li>
-                    Fotos können zusätzlich direkt einer
-                    <strong>konkreten Maßnahme</strong> zugeordnet werden
-                </li>
-
-                <li>
-                    Von jedem einer Maßnahme zugeordneten Foto wird
-                    zusätzlich ein kleines Vorschaubild (220px, stark
-                    komprimiert, wenige KB) direkt im JSON der Begehung
-                    gespeichert. Das eigentliche Foto bleibt geräte-
-                    gebunden in IndexedDB — wird eine Begehung z. B. über
-                    das Team-Archiv auf einem anderen Gerät geladen, sind
-                    dort keine echten Fotos vorhanden. Das Vorschaubild
-                    dient dann als reine Anzeige-Referenz in der
-                    Maßnahmenliste (erkennbar an gestricheltem Rahmen und
-                    „Vorschau"-Kennzeichnung), kann dort aber nicht
-                    gelöscht werden.
-                </li>
-
-                <li>
-                    Fotos, die zu einem Zeitpunkt aufgenommen wurden, als
-                    diese Vorschaubild-Funktion noch nicht existierte
-                    (z. B. eine bereits laufende Begehung während eines
-                    App-Updates), bekommen das Vorschaubild automatisch
-                    beim nächsten Öffnen der Maßnahmenseite nachträglich
-                    erzeugt — kein manuelles Neu-Fotografieren nötig.
-                </li>
-
+                <li><strong>Ältere Stände:</strong> Vor jedem Überschreiben sichert <code>save.php</code> den bisherigen Stand in <code>versionen/</code> (20 je Begehung), ältere komprimiert in <code>versionen/archiv/</code>.</li>
+                <li><strong>Gleichzeitiges Arbeiten:</strong> Die App schickt mit, welchen Stand sie zuletzt vom Server hatte; <code>save.php</code> prüft das unter einer Dateisperre und meldet einen neueren Stand mit HTTP 409. Dann: „Als eigene Fassung speichern“ (<code>…_Fassung-&lt;n&gt;.json</code>), „Trotzdem überschreiben“ oder „Abbrechen“. Auswertungen zählen je Markt und Datum nur die jüngste Fassung.</li>
+                <li><strong>„geöffnet auf …“:</strong> <code>offen.php</code> merkt sich, welches Gerät eine Begehung gerade geöffnet hat (Dateiname, Gerätename, Zeitpunkt; nach 4 Stunden verfallen). Andere Geräte sehen nur einen Hinweis, es gibt keine Sperre.</li>
+                <li><strong>Automatisch ins Team-Archiv:</strong> Speichern und Archivieren legen die Begehung zusätzlich im Team-Archiv ab; ohne Verbindung holt die App das nach. Den Schalter setzt ein Administrator für alle Geräte.</li>
+                <li><strong>Löschen</strong> (<code>loeschen.php</code>, <code>pdf.php</code>) nur für Administratoren und nur mit eingeschaltetem Schalter „Löschen im Archiv“; jedes Löschen steht im Protokoll.</li>
+                <li>Version 1.55 und Version 2 können denselben Datenordner nutzen; die Gefährdungsbeurteilung eines Datensatzes der Version 2 bleibt beim Zurückspeichern erhalten.</li>
             </ul>
-
         </div>
 
-
-        <div class="doku-box ok">
-
-            <div class="doku-box-title">
-                Fotos und Maßnahmen sind miteinander verknüpft
-            </div>
-
-            Wird ein Foto einer Maßnahme zugeordnet, bleibt der Bezug
-            zur entsprechenden Maßnahme erhalten. Dadurch kann im PDF
-            direkt neben der Feststellung bzw. Maßnahme eine
-            Foto-Vorschau ausgegeben werden.
-
-        </div>
-
-
-        <h3>
-            Speicherung und Löschung
-        </h3>
+        <h3>Verlauf und Wiederholungsbegehung</h3>
 
         <div class="card doku-card">
-
             <p>
-                Fotos gehören funktional zur jeweiligen Begehung.
-                Sie werden getrennt von den Textdaten im
-                IndexedDB-Speicher verwaltet.
+                <code>verlauf.html</code> zeigt „Mein Verlauf“ (Gerät) und das Team-Archiv. „In App
+                anzeigen“ fragt vorher und bietet an, eine offene Begehung zuerst zu archivieren.
+                Die <strong>Wiederholungsbegehung</strong> (<code>buildFollowUpState()</code>)
+                übernimmt Betriebsdaten und Schalter, setzt das Datum auf heute und übernimmt jede
+                nicht erledigte Maßnahme mit dem Vermerk „Offen aus Vorbegehung vom …“ – ohne
+                Unterschriften und Fotos.
             </p>
+        </div>
 
+        <h3>PDF-Archiv</h3>
+
+        <div class="card doku-card">
             <p>
-                Beim vollständigen Zurücksetzen der aktuellen Begehung
-                werden deshalb neben den normalen Begehungsdaten auch
-                die zugehörigen Fotos gelöscht.
+                Jedes PDF geht zusätzlich an <code>pdf.php</code> und liegt dann unter
+                <code>&lt;pdfOrdner&gt;/Markt_&lt;Nr&gt;/&lt;Datum&gt;_&lt;Art&gt;_&lt;HHMMSS&gt;.pdf</code>
+                (gleiche Prüfsumme nicht doppelt; ohne Verbindung in der Warteschlange). Nur mit
+                Anmeldung. Ansehen über <code>pdf-archiv.html</code> nur mit dem Recht „PDF-Archiv“
+                oder als Administrator; jeder Abruf wird protokolliert.
             </p>
+        </div>
 
-            <p>
-                Beim Archivieren einer Begehung werden die zu diesem
-                Zeitpunkt vorhandenen Fotos zusammen mit dem
-                Archivdatensatz gespeichert.
-            </p>
+        <h3>Auswertungen und Berichte</h3>
 
+        <div class="card doku-card">
+            <ul>
+                <li><code>auswertung.html</code> (Gerät) und <code>auswertung-team.html</code> (Team-Archiv) berechnen alles in <code>js/auswertung-logik.js</code>: Filter nach Zeitraum und Markt, Verteilung, Schwachstellen je Kategorie und Frage, Mängelquote je Monat, auffällige Märkte, wiederkehrende Mängel, offene Maßnahmen – als SVG am Bildschirm, als PDF und als CSV. Bewertungen werden über die gespeicherten Frage-IDs gelesen; nicht mehr vorhandene Fragen erscheinen als „nicht mehr im aktuellen Katalog“.</li>
+                <li><strong>Jahresbericht</strong> (<code>js/jahresbericht.js</code>, Administratoren): Jahresliste als PDF mit Briefkopf oder CSV, wahlweise mit Team-Gesamtauswertung. Briefkopf aus <code>config.php</code>, in der App änderbar; liegt <code>briefkopf-logo.png</code> im App-Ordner, erscheint das Logo im Briefkopf, auf der Anmeldeseite und dem PDF-Deckblatt.</li>
+                <li><strong>ASA-Bericht</strong> (<code>js/asa-bericht.js</code>, Administratoren): Kennzahlen für Quartal, Halbjahr, Jahr oder freien Zeitraum, wahlweise je Prüfer. PDF (Ablage im PDF-Archiv unter „Jahresberichte“) und Excel-Datei; die .xlsx wird ohne Zusatzbibliothek erzeugt (ZIP ohne Kompression, CRC-32). Maßnahmen nach dem Stand der jüngsten Begehung je Markt.</li>
+            </ul>
+        </div>
+
+        <h3>Sicherung und Diagnose</h3>
+
+        <div class="card doku-card">
+            <ul>
+                <li>Einen automatischen Abgleich zwischen Geräten gibt es nicht – das Team-Archiv ist eine Ablage. Lokal sichert man über Datei → JSON-Datei → Exportieren (ohne Fotos) oder über das Archiv (mit Fotos, nur auf dem Gerät).</li>
+                <li>Auf der Maßnahmenseite erscheint „Jetzt sichern“, wenn der Stand vom zuletzt im Team-Archiv gesicherten abweicht.</li>
+                <li>Die <strong>Diagnose</strong> in den Einstellungen (<code>erstelleDiagnoseText()</code>) zeigt Ausgabestand, Cache, Adressen, ob ein Schlüssel hinterlegt ist (nie den Inhalt), Verbindungstest, Speicher und die letzten Fehler – zum Kopieren oder Mailen.</li>
+            </ul>
         </div>
 
     </section>
 
 
     <!-- ================================================================ -->
-    <!-- 5. PDF UND EXPORT                                                -->
+    <!-- 5. ANMELDUNG                                                     -->
     <!-- ================================================================ -->
 
-    <section class="doku-section" id="pdf">
+    <section class="doku-section" id="anmeldung">
 
-        <div class="section-title">
-            Abschnitt 5
-        </div>
-
-        <h2>
-            PDF-Erzeugung und Export
-        </h2>
-
+        <div class="section-title">Abschnitt 5</div>
+        <h2>Anmeldung und Zugriffsschutz</h2>
 
         <div class="card doku-card">
-
             <p>
-                Die PDF-Dokumente werden direkt im Browser mit
-                <strong>jsPDF</strong> erzeugt. Es ist keine externe
-                PDF-Serververarbeitung erforderlich.
+                Mit <code>'anmeldung' =&gt; true</code> in <code>config.php</code> ist die App nur
+                nach Anmeldung nutzbar, mit Anmeldename und Passwort oder mit dem
+                Microsoft-Firmenkonto. Die Server-Skripte prüfen das selbst; die App leitet
+                über <code>js/anmeldung-pruefen.js</code> nur sichtbar zur Anmeldeseite.
             </p>
-
-            <p>
-                Die Dokumente werden im DIN-A4-Format aufgebaut und
-                enthalten ein Deckblatt mit Betriebsdaten und einer
-                Übersicht des Begehungsstatus.
-            </p>
-
-            <p>
-                Die App verwendet automatische Seitenumbrüche,
-                Seitenzahlen und für längere Texte automatische
-                Zeilenumbrüche.
-            </p>
-
         </div>
 
-
-        <h3>
-            Export-Modi
-        </h3>
-
-        <div class="card doku-card">
-
-            <ul>
-
-                <li>
-                    <strong>Checkliste</strong> –
-                    Prüffragen inklusive Bewertungen und ggf.
-                    Mangelkommentaren
-                </li>
-
-                <li>
-                    <strong>Maßnahmen</strong> –
-                    Aktionsplan mit Maßnahmen, Fotos,
-                    Status und Unterschriften
-                </li>
-
-                <li>
-                    <strong>Fotos</strong> –
-                    eigenständiges Fotoprotokoll mit mehreren Fotos
-                    pro Seite und Kommentaren
-                </li>
-
-                <li>
-                    <strong>Alles / Gesamtbericht</strong> –
-                    kombinierter Bericht aus Checkliste,
-                    Maßnahmen und Fotodokumentation
-                </li>
-
-            </ul>
-
+        <div class="doku-table-wrap">
+            <table class="doku-table">
+                <tr><th>Baustein</th><th>Umsetzung</th></tr>
+                <tr><td>Konten</td><td><code>konto.php</code>, gespeichert in <code>_benutzer/benutzer.json</code>. Passwörter nur als Hash (Argon2id, sonst bcrypt). Rollen Administrator und Prüfer, Recht „PDF-Archiv“. Startpasswort muss geändert werden.</td></tr>
+                <tr><td>Anmelden</td><td><code>anmeldung.php</code>. Gleiche Meldung und Rechenzeit für unbekannte Namen; 5 Fehlversuche in 15 Minuten sperren das Konto 15 Minuten, dazu die Sperre je Absender aus <code>schutz.php</code>.</td></tr>
+                <tr><td>Sitzung</td><td>Cookie <code>asic_sitzung</code> (32 Byte Zufall, <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code>), 10 Stunden. Auf dem Server nur der SHA-256-Prüfwert. Sperren, Zurücksetzen oder Passwortänderung beenden die übrigen Sitzungen. Schreibende Anfragen brauchen die Kopfzeile <code>X-ASiC: 1</code>.</td></tr>
+                <tr><td>Daten-Endpunkte</td><td>Prüfen erst den Zugriffsschlüssel, dann die Sitzung (401 bzw. 403 bei Startpasswort). <code>nasFetch()</code> zeigt dann ein Anmeldefenster und wiederholt die Anfrage; Eingaben bleiben erhalten.</td></tr>
+                <tr><td>Torwächter</td><td>Eine Umleitungsregel (<code>.htaccess</code>; IIS/nginx laut Installationsanleitung) schickt alle Aufrufe außer Anmeldeseite, Impressum, Datenschutz, Manifest, Icons, <code>css/</code>, <code>fonts/</code> und PHP über <code>tor.php</code>. Es liefert nur bekannte Dateiarten aus dem App-Ordner, keine versteckten Pfade, nicht <code>daten/</code> und <code>tools/</code>; ohne Sitzung Umleitung zur Anmeldung (Seiten) bzw. 401. Die Admin-Anleitung nur an Administratoren.</td></tr>
+                <tr><td>Benutzerverwaltung</td><td><code>benutzer.php</code> (nur Administratoren): anlegen mit Startpasswort (einmal angezeigt), zurücksetzen, sperren, Rolle ändern, löschen, Schalter für alle Geräte, Protokoll. Mindestens ein aktiver Administrator bleibt; das eigene Konto ist geschützt. Den ersten Administrator legt <code>pruefen.php</code> an.</td></tr>
+                <tr><td>Protokoll</td><td>Anmeldungen, Kontoänderungen, Löschungen, PDF-Abrufe und Änderungen der Marktliste mit Zeit, Konto und IP in <code>_benutzer/protokoll-JJJJ-MM.log</code>; ältere Monate als <code>protokollMonate</code> werden gelöscht.</td></tr>
+                <tr><td>Firmenkonto (Entra ID)</td><td><code>entra.php</code>: OpenID Connect mit Autorisierungscode und PKCE, <code>state</code> und <code>nonce</code>, an ein eigenes Cookie gebunden (10 Minuten, einmal verwendbar). Das ID-Token prüft der Server selbst (RS256 mit den Schlüsseln des Mandanten, Aussteller, Empfänger, Gültigkeit). Zugang nur mit App-Rolle <code>ASiC.Admin</code> oder <code>ASiC.Pruefer</code>; Zuordnung über die Objekt-ID. Das Client-Geheimnis bleibt auf dem Server. Firmenkonten haben kein ASiC-Passwort, außer einem <strong>Notfall-Passwort</strong>, das ein Administrator für Ausfälle bei Microsoft vergeben kann (muss nach der ersten Anmeldung geändert werden). Mit <code>nurFirmenkonto</code> gelten Passwörter nur noch für Notfall-Konten. Fehler stehen im Protokoll (<code>entra-fehl</code>).</td></tr>
+                <tr><td>Fremde App-Adresse</td><td>Eine App unter anderer Adresse (z. B. die Desktop-App) kann sich nicht anmelden. Steht sie unter <code>ohneAnmeldung</code> (und in der CORS-Liste), darf sie mit unterschriebenem Schlüssel speichern, laden und PDFs ablegen – sonst nichts. Voreinstellung: keine Ausnahme.</td></tr>
+            </table>
         </div>
 
-
-        <h3>
-            Fotos im PDF
-        </h3>
-
-        <div class="card doku-card">
-
-            <p>
-                Fotos können an mehreren Stellen in die PDF-Ausgabe
-                einfließen:
-            </p>
-
-            <ul>
-
-                <li>
-                    Allgemeine Fotos werden als
-                    Fotodokumentation ausgegeben.
-                </li>
-
-                <li>
-                    Fotos einer Maßnahme werden direkt im
-                    Maßnahmenbereich als Vorschaubilder dargestellt.
-                </li>
-
-                <li>
-                    Zusätzlich kann für Maßnahmen mit zugehörigen Fotos
-                    ein eigener Fotoanhang erzeugt werden.
-                </li>
-
-                <li>
-                    Die eigenständige Fotodokumentation verwendet ein
-                    kompaktes Raster mit bis zu vier Fotos pro DIN-A4-Seite.
-                </li>
-
-            </ul>
-
-        </div>
-
-
-        <h3>
-            Teilen und Drucken
-        </h3>
-
-        <div class="card doku-card">
-
-            <ul>
-
-                <li>
-                    <strong>Drucken</strong> –
-                    erzeugt das PDF und öffnet es zum Drucken über den
-                    PDF-Betrachter des Geräts
-                </li>
-
-                <li>
-                    <strong>PDF teilen</strong> –
-                    verwendet, sofern verfügbar, die native
-                    Teilen-Funktion des Geräts. Das Teilen-Menü kennt kein
-                    Betreff-Feld; die erste Zeile des geteilten Textes ist
-                    deshalb der Betreff (z. B. „Begehung Markt 1234“), den
-                    Outlook als Betreff übernimmt, danach folgt der Mail-Text.
-                    Für den Versand ist deshalb im Teilen-Menü zwingend
-                    Outlook zu wählen; andere Apps (z. B. Apple Mail)
-                    übernehmen den Betreff nicht
-                </li>
-
-                <li>
-                    <strong>Mail vorbereiten</strong> –
-                    erzeugt einen vorausgefüllten Mailtext mit Markt,
-                    Prüfer und Betreff
-                </li>
-
-                <li>
-                    Bei nicht unterstützten Teilen-Funktionen erfolgt
-                    ein Fallback auf den normalen PDF-Download.
-                </li>
-
-            </ul>
-
+        <div class="doku-box">
+            <div class="doku-box-title">Ohne eingeschaltete Anmeldung</div>
+            sind die App-Seiten für jeden erreichbar, der die Adresse kennt; das Team-Archiv schützt
+            dann nur der Zugriffsschlüssel. Für einen aus dem Internet erreichbaren Server deshalb
+            immer die Anmeldung einschalten.
         </div>
 
     </section>
 
 
     <!-- ================================================================ -->
-    <!-- 6. DESIGN                                                        -->
-    <!-- ================================================================ -->
-
-    <section class="doku-section" id="design">
-
-        <div class="section-title">
-            Abschnitt 6
-        </div>
-
-        <h2>
-            Design und Schrift
-        </h2>
-
-        <div class="card doku-card">
-
-            <ul>
-
-                <li>
-                    <strong>Farbschema:</strong>
-                    roter Markenakzent
-                    (<code>#cc071e</code> bzw. dunkler
-                    <code>#a30517</code>)
-                </li>
-
-                <li>
-                    Verwendung eines neutralen Brandings
-                    „ASiC Handel / Märkte“
-                </li>
-
-                <li>
-                    Durchgängige Karten-, Rundungs- und
-                    Pillen-Optik
-                </li>
-
-                <li>
-                    Responsive Darstellung,
-                    insbesondere für die Bedienung auf dem iPad
-                </li>
-
-                <li>
-                    Touch-orientierte Bedienelemente für
-                    die praktische Verwendung während einer Begehung
-                </li>
-
-                <li>
-                    <strong>Schrift:</strong> Die App verwendet durchgehend die Systemschrift
-                    des Geräts (San Francisco auf iPad und iPhone, Segoe UI unter
-                    Windows). Es werden keine Schriftdateien geladen – auch nicht
-                    von Google oder einem anderen Fremdserver.
-                </li>
-
-            </ul>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================================================================ -->
-    <!-- 7. RECHTLICHE BESTANDTEILE                                       -->
-    <!-- ================================================================ -->
-
-    <section class="doku-section" id="recht">
-
-        <div class="section-title">
-            Abschnitt 7
-        </div>
-
-        <h2>
-            Rechtliche Bestandteile
-        </h2>
-
-        <div class="card doku-card">
-
-            <p>
-                Impressum und Datenschutzerklärung sind als eigene
-                HTML-Seiten vorhanden und über die Fußzeile der App
-                erreichbar.
-            </p>
-
-            <p>
-                Die Anwendung dokumentiert ihren aktuellen technischen
-                Revisionsstand in der Fußzeile und auf den erzeugten
-                PDF-Dokumenten.
-            </p>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================================================================ -->
-    <!-- 8. EINSCHRÄNKUNGEN                                              -->
-    <!-- ================================================================ -->
-
-    <section class="doku-section" id="einschraenkungen">
-
-        <div class="section-title">
-            Abschnitt 8
-        </div>
-
-        <h2>
-            Datenhaltung, Team-Archiv und Auswertung
-        </h2>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Lokale Speicherung und Sicherung
-            </div>
-
-            Laufende Begehung, Fotos und „Mein Verlauf“ liegen nur auf dem
-            jeweiligen Gerät (localStorage bzw. IndexedDB). Einen automatischen
-            Abgleich zwischen Geräten gibt es nicht. Werden die Website-Daten des
-            Browsers gelöscht, ist der lokale Bestand verloren; gesichert wird über
-            „Datei ▾ → JSON-Datei › → Exportieren“ (verlustfrei: Begehung mit
-            Maßnahmen, Status und Unterschriften, ohne Fotos), über das Archiv
-            (mit Fotos, aber ebenfalls nur auf dem Gerät) und über das Team-Archiv.
-            Die Auswertung bietet zusätzlich einen CSV-Export der Bewertungen.
-
-        </div>
-
-
-        <div class="doku-box ok">
-
-            <div class="doku-box-title">
-                Team-Archiv auf dem Server (save.php / list.php / load.php)
-            </div>
-
-            „Datei ▾ → Team-Archiv › → Auf Server speichern“ legt die Begehung als
-            <code>Begehung_&lt;Datum&gt;_Markt&lt;Nr&gt;.json</code> im Datenordner ab;
-            „Vom Server laden“ (<code>openServerLoadDialog()</code>) zeigt alle Begehungen
-            mit Suche. <code>list.php</code> liefert je Datei Datum, Marktnummer, Firma,
-            PLZ/Ort und Speicherzeit und erkennt auch manuell in den Datenordner gelegte
-            JSON-Exporte.
-
-            <ul>
-                <li>Voraussetzung zum Speichern: Datum und Marktnummer in den Betriebsdaten.</li>
-                <li>Vor jedem Überschreiben sichert <code>save.php</code> den bisherigen Stand
-                    in <code>versionen/</code>; je Begehung bleiben die letzten 20 Stände,
-                    ältere werden komprimiert nach <code>versionen/archiv/</code> verschoben
-                    (Grenzen in <code>config.php</code>, siehe Abschnitt 11).</li>
-                <li>Standard ist eine relative Adresse neben der App; unter „Einstellungen“
-                    lässt sich eine andere Server-Adresse (dann CORS auf dem Server nötig) und
-                    ein Zugriffsschlüssel hinterlegen. Die App legt ihn geschützt ab und
-                    unterschreibt damit jede Anfrage; die Skripte prüfen die Unterschrift
-                    (Abschnitt 10).</li>
-                <li>Server-Daten enthalten keine Fotos. Fehler beim Server-Zugriff berühren
-                    die lokalen Daten nicht.</li>
-                <li>Version 1.55 und Version 2 nutzen denselben Datenordner. Datensätze der
-                    Version 2 (Begehung und Gefährdungsbeurteilung gemeinsam) liest die 1.55
-                    als Begehung; speichert sie eine solche Begehung zurück, bleibt die
-                    Gefährdungsbeurteilung im Datensatz erhalten. Version 2 prüft die
-                    Anmeldung ab Rev. 2.3.0 ebenfalls; im selben Datenordner gelten
-                    dieselben Konten.</li>
-            </ul>
-
-        </div>
-
-
-        <div class="doku-box ok">
-
-            <div class="doku-box-title">
-                Gemeinsames Arbeiten am Team-Archiv
-            </div>
-
-            Mehrere Geräte können dieselbe Begehung öffnen; jedes arbeitet mit einer
-            eigenen Kopie. Damit nichts unbemerkt überschrieben wird:
-
-            <ul>
-                <li><strong>Rückfrage beim Speichern:</strong> <code>saveStateToServer()</code>
-                    schickt mit, welchen Stand das Gerät zuletzt vom Server hatte.
-                    <code>save.php</code> prüft das unter einer Dateisperre
-                    (<code>.speichern.lock</code>) und meldet einen neueren oder fremden Stand
-                    mit HTTP 409. Die App bietet dann „Als eigene Fassung speichern“
-                    (<code>…_Fassung-&lt;n&gt;.json</code>), „Trotzdem überschreiben“ oder
-                    „Abbrechen“ (<code>frageBeiKonflikt()</code>). Die Team-Auswertung zählt
-                    je Markt und Datum nur die zuletzt gespeicherte Fassung.</li>
-                <li><strong>Automatisch ins Team-Archiv:</strong> „Speichern“ und
-                    „Begehung archivieren“ legen die Begehung zusätzlich im Team-Archiv ab
-                    (<code>speichernMitTeamArchiv()</code>), sofern Datum und Marktnummer
-                    gesetzt sind und sich der Stand geändert hat. Ohne Verbindung holt die
-                    App das nach (<code>teamArchivNachholen()</code>). Den Schalter setzt ein
-                    Administrator in der Benutzerverwaltung
-                    (<code>_benutzer/einstellungen.json</code>); ohne Anmeldung gilt
-                    <code>autoTeamArchiv</code> aus <code>config.php</code>.</li>
-                <li><strong>Jahresbericht:</strong> <code>js/jahresbericht.js</code> erstellt für
-                    Administratoren aus dem Team-Archiv eine Jahresliste (Marktnummer, Ort,
-                    Datum, Prüfer, Anzahl Mängel) als PDF mit Briefkopf oder als CSV. Unter
-                    „Inhalt“ (Voreinstellung: beides in einem PDF, letzte Wahl je Gerät
-                    gemerkt) kommt die Team-Gesamtauswertung des Jahres dazu
-                    (<code>buildAuswertungPdf()</code> aus <code>js/auswertung.js</code>) – im
-                    selben PDF oder als zweites PDF (PDF-Art <code>teamauswertung</code>). Den
-                    Briefkopf liefert <code>config.php</code> (<code>'briefkopf'</code>); ein
-                    Administrator kann ihn in der App ändern. Liegt
-                    <code>briefkopf-logo.png</code> im App-Ordner, erscheint das Logo im
-                    Briefkopf, in der Team-Gesamtauswertung, auf der Anmeldeseite und auf dem
-                    PDF-Deckblatt. Die PDFs werden im
-                    PDF-Archiv unter <code>Jahresberichte</code> abgelegt.</li>
-                <li><strong>PDF-Archiv:</strong> Jedes erstellte PDF geht über
-                    <code>pdfArchivieren()</code> zusätzlich an <code>pdf.php</code> und wird als
-                    <code>&lt;pdfOrdner&gt;/Markt_&lt;Nr&gt;/&lt;Datum&gt;_&lt;Art&gt;_&lt;HHMMSS&gt;.pdf</code>
-                    abgelegt (gleiche Prüfsumme nicht doppelt). Ohne Verbindung wartet es in
-                    der IndexedDB-Warteschlange <code>asic-pdf-ablage</code>. Nur mit
-                    Anmeldung; Schalter <code>autoPdfArchiv</code> setzt ein Administrator.
-                    Einsehen über <code>pdf-archiv.html</code> nur mit dem Recht
-                    <code>pdfLesen</code> oder als Administrator; jeder Abruf wird
-                    protokolliert.</li>
-                <li><strong>Löschen im Archiv:</strong> Mit dem Schalter
-                    <code>archivLoeschen</code> (Voreinstellung aus) dürfen Administratoren
-                    Begehungen im Team-Archiv (<code>loeschen.php</code>, samt gespeicherter
-                    Stände) und PDFs im PDF-Archiv (<code>pdf.php</code>) löschen. Der Server
-                    prüft Rolle und Schalter selbst; jedes Löschen steht im Protokoll.</li>
-                <li><strong>„kürzlich gespeichert“:</strong> Team-Archiv und Ladedialog zeigen
-                    das Alter der Speicherung und kennzeichnen Stände der letzten zwei Stunden.</li>
-                <li><strong>„geöffnet auf …“:</strong> Wer eine Begehung aus dem Team-Archiv
-                    öffnet, meldet das an <code>offen.php</code> (Dateiname, Gerätename aus den
-                    Einstellungen, zufällige Gerätekennung, Zeitpunkt in
-                    <code>_offen/offen.json</code>). Andere Geräte sehen den Hinweis in der Liste
-                    und beim Öffnen. Keine Sperre; der Eintrag endet beim Speichern,
-                    Archivieren, Zurücksetzen oder Öffnen einer anderen Begehung, spätestens
-                    nach 4 Stunden. Ohne Verbindung oder ohne <code>offen.php</code> entfällt
-                    nur der Hinweis.</li>
-            </ul>
-
-        </div>
-
-
-        <div class="doku-box ok">
-
-            <div class="doku-box-title">
-                Verlauf und Wiederholungsbegehung
-            </div>
-
-            <code>verlauf.html</code> hat die Reiter „Mein Verlauf“ (lokales Archiv) und
-            „Team-Archiv (Server)“, jeweils mit „PDF exportieren“, „In App anzeigen“ und
-            „Wiederholungsbegehung“. Das Team-Archiv zeigt Ladestatus und Suche.
-
-            <ul>
-                <li><strong>In App anzeigen</strong> zeigt vorher ein Hinweisfenster mit Markt,
-                    Datum und Ort (<code>frageVorErsetzen()</code>); ist eine Begehung mit
-                    Eingaben offen, kann sie zuerst archiviert werden. Aus „Mein Verlauf“
-                    kommen die Fotos mit, aus dem Team-Archiv nicht – dort wird der lokale
-                    Fotobestand geleert. Das Archiv selbst bleibt unverändert.</li>
-                <li><strong>Wiederholungsbegehung</strong> (<code>buildFollowUpState()</code>)
-                    übernimmt Betriebsdaten und die Schalter „nicht vorhanden“, setzt das
-                    Datum auf heute und übernimmt jede nicht erledigte Maßnahme samt Mangel und
-                    Kommentar mit dem Vermerk „Offen aus Vorbegehung vom …“. Unterschriften
-                    und Fotos werden nicht übernommen.</li>
-            </ul>
-
-        </div>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Datei-Menü und Hinweisfenster
-            </div>
-
-            Das Datei-Menü auf <code>index.html</code> hat zwei Ebenen: Speichern,
-            „Team-Archiv ›“, „JSON-Datei ›“, Begehung archivieren und Zurücksetzen
-            (Umschalten in <code>initDropdownMenu()</code>). Archivieren, Zurücksetzen und
-            JSON laden fragen über <code>zeigeHinweisFenster()</code> im gleichen Stil wie
-            die übrigen Dialoge; Zurücksetzen und JSON laden bieten vorher „Erst im
-            Verlauf archivieren“ an. Beim JSON-Laden bleiben die Fotos nur bei derselben
-            Begehung (Markt und Datum) erhalten.
-
-        </div>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Desktop-App (Windows)
-            </div>
-
-            In der Tauri-Hülle (WebView2, erkannt über <code>laeuftInTauri()</code>) gibt es
-            weder neue Fenster noch das Teilen-Menü noch gespeicherte Downloads. Deshalb:
-            „Drucken“ öffnet das PDF in einem unsichtbaren Rahmen direkt im Druckdialog
-            (<code>druckePdfImRahmen()</code>); „PDF teilen“ und „JSON per Mail teilen“ sind
-            ausgeblendet; alle Exporte legt der Desktop-Befehl <code>datei_ablegen</code>
-            (<code>src-tauri/src/main.rs</code>) unter Downloads\ASiC Handel ab und zeigt sie
-            im Explorer (<code>tauriDateiAblegen()</code>); „Mail mit PDF vorbereiten“ öffnet
-            die Mail mit Betreff und Text, das PDF wird hineingezogen. Die Hülle schaltet den
-            Service Worker ab, damit nach einem Neubau sofort die neuen Dateien gelten. Die
-            Content-Security-Policy erlaubt dafür <code>frame-src 'self' blob:</code> und
-            <code>connect-src … ipc: http://ipc.localhost</code>.
-
-        </div>
-
-
-        <div class="doku-box ok">
-
-            <div class="doku-box-title">
-                Auswertungen
-            </div>
-
-            <code>auswertung.html</code> wertet das lokale Archiv aus,
-            <code>auswertung-team.html</code> alle Begehungen im Team-Archiv (jede Datei
-            einzeln geladen, mit Ladestatus und „Neu laden“; defekte Dateien werden
-            übersprungen). Beide bieten:
-
-            <ul>
-                <li>Filter nach Zeitraum und Markt; „Wiederkehrende Mängel“ und „Offene
-                    Maßnahmen“ ignorieren den Zeitraum bewusst.</li>
-                <li>Gesamtverteilung, Kategorien-Schwachstellen mit Aufklappen auf die
-                    einzelnen Fragen, Mängelquote je Monat und „Auffällige Märkte“ mit
-                    wählbarem Kriterium – als SVG am Bildschirm und gleich im PDF.</li>
-                <li>„Gesamtauswertung als PDF“ und CSV-Export.</li>
-            </ul>
-
-            Die Berechnung liegt zentral in <code>js/auswertung-logik.js</code>; Bildschirm
-            und PDF zeigen deshalb dieselben Zahlen. Die Bewertungen werden aus den in jeder
-            Begehung gespeicherten Schlüsseln gelesen, nicht über den aktuellen Katalog –
-            Fragen, die es nicht mehr gibt, erscheinen mit „(nicht mehr im aktuellen
-            Katalog)“.
-
-        </div>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Diagnose und Sicherungshinweis
-            </div>
-
-            <ul>
-                <li><strong>Diagnose</strong> (<code>einstellungen.html</code>,
-                    <code>erstelleDiagnoseText()</code>): Ausgabestand, Service-Worker-Cache,
-                    Aufruf- und Server-Adresse, ob ein Schlüssel hinterlegt ist (nie der
-                    Inhalt), Verbindungstest, Gerätename und Erreichbarkeit von
-                    <code>offen.php</code>, Sicherungsstand, Archiv, Fotos, Speicher, Gerät und
-                    die letzten Fehlermeldungen (<code>merkeFehler()</code>). Kopieren oder
-                    per Mail senden.</li>
-                <li><strong>Sicherungshinweis</strong> auf <code>massnahmen.html</code>
-                    unterhalb der Unterschriften: Weicht der Bearbeitungsstand vom zuletzt im
-                    Team-Archiv gesicherten ab, erscheinen „Jetzt sichern“ und „Später“
-                    (<code>aktualisiereSicherungsHinweis()</code>).</li>
-            </ul>
-
-        </div>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Programmdateien und Updates
-            </div>
-
-            Alle Einbindungen von <code>js/…</code> und <code>css/…</code> tragen den
-            Ausgabestand als Zusatz <code>?v=</code> (<code>BUILD</code> in
-            <code>sw.js</code>, derzeit <code><span data-zahl="cache_version">v1.55-24</span></code>).
-            Diese Dateien und die Schriften liefert der Service Worker sofort aus dem Cache;
-            nach einem Update ändert sich der Zusatz, und die Geräte laden sie neu.
-            HTML-Seiten, Manifest und Icons werden zuerst beim
-            Server nachgefragt, offline aus dem Cache. Bei jedem Update werden
-            <code>?v=</code> in allen Seiten sowie <code>BUILD</code>/<code>CACHE_NAME</code>
-            in <code>sw.js</code> gemeinsam erhöht (bei neuer Revision zusätzlich
-            <code>APP_VERSION</code> und <code>APP_REVISION</code>).
-
-        </div>
-
-
-        <div class="doku-box">
-
-            <div class="doku-box-title">
-                Grenzen
-            </div>
-
-            <ul>
-                <li>Kein automatischer Abgleich zwischen Geräten; das Team-Archiv ist eine
-                    Ablage, keine Synchronisation.</li>
-                <li>Fotos gibt es nur auf dem Gerät und im lokalen Archiv, nicht im
-                    Team-Archiv.</li>
-                <li>Ohne eingeschaltete Anmeldung sind die App-Seiten frei abrufbar; Zugriffsschutz
-                    gibt es nur über die Anmeldung am Server.</li>
-                <li>Eine Mail mit fertigem Anhang lässt sich aus der App nicht vorbereiten
-                    (<code>mailto:</code> kennt keine Anhänge; das neue Outlook für Windows nimmt
-                    von außen keine an). Auf dem iPad hängt „PDF teilen“ das PDF an.</li>
-            </ul>
-
-        </div>
-
-    </section>
-
-
-    <!-- ================================================================ -->
-    <!-- 9. DATEIÜBERSICHT                                                -->
+    <!-- 6. SICHERHEIT                                                    -->
     <!-- ================================================================ -->
 
     <section class="doku-section" id="sicherheit">
 
-        <div class="section-title">
-            Abschnitt 9
-        </div>
+        <div class="section-title">Abschnitt 6</div>
+        <h2>Sicherheit</h2>
 
-        <h2>
-            Sicherheit und Robustheit im Code
-        </h2>
-
-        <div class="card doku-card">
-
-            <div class="doku-table-wrap">
+        <div class="doku-table-wrap">
             <table class="doku-table">
-
-                <tr>
-                    <th>Thema</th>
-                    <th>Umsetzung</th>
-                </tr>
-
-                <tr>
-                    <td>Ausgabe von Texten</td>
-                    <td>
-                        Alle Nutzereingaben und von außen geladenen Werte
-                        (Foto-Kommentare, Mängelbeschreibung, Maßnahmentexte,
-                        Marktnummer, Server-Dateiliste, Fehlermeldungen) werden
-                        mit <code>escapeHtml()</code> aus <code>js/app.js</code>
-                        maskiert, bevor sie in <code>innerHTML</code> gelangen.
-                        Importierte JSON-Dateien und Server-Daten gelten als nicht
-                        vertrauenswürdig.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Ereignisse</td>
-                    <td>
-                        Erzeugte HTML-Bausteine enthalten keine Inline-Handler
-                        (<code>onclick="…"</code>) mehr. <code>aktionAttr()</code>
-                        in <code>js/app.js</code> schreibt
-                        <code>data-click</code>/<code>data-change</code>/<code>data-input</code>
-                        mit den Argumenten als JSON; eine zentrale Verteilung ruft
-                        nur Funktionen aus der Liste <code>AKTION_ERLAUBT</code>
-                        auf. Werte aus Dateien können so nie als Programmcode
-                        ausgeführt werden.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Content-Security-Policy</td>
-                    <td>
-                        Jede Seite setzt per <code>&lt;meta&gt;</code>
-                        <code>script-src 'self'</code>: nur Skriptdateien vom
-                        eigenen Server, keine eingebetteten Skripte, kein
-                        <code>eval</code>. Eingebettete Skripte wurden nach
-                        <code>js/hilfe-suche.js</code>, <code>js/seiten-jahr.js</code>
-                        und <code>js/auswertung-team-pruefung.js</code> ausgelagert.
-                        Zusätzliche Header (inkl. <code>frame-ancestors</code>) über
-                        <code>.htaccess</code> (Apache), <code>web.config</code> (IIS)
-                        bzw. für PHP-Antworten in <code>config.php</code>.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Werte aus Dateien</td>
-                    <td>
-                        Vorschaubilder werden nur als
-                        <code>data:image/…;base64</code> übernommen
-                        (<code>sicheresVorschaubild()</code>), der Maßnahmen-Status
-                        nur aus den drei bekannten Werten (<code>sichererStatus()</code>).
-                        <code>escapeHtml()</code> in <code>js/auswertung-logik.js</code>
-                        ist identisch mit der Fassung in <code>js/app.js</code>
-                        (maskiert auch Anführungszeichen).
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Missbrauchsschutz Server</td>
-                    <td>
-                        <code>schutz.php</code> (eingebunden von <code>save.php</code>,
-                        <code>list.php</code>, <code>load.php</code>, <code>pruefen.php</code>):
-                        nach zu vielen falschen Zugriffsschlüsseln je Absender
-                        HTTP 429 (Voreinstellung 20 in 15 Min.), Speicher-Bremse
-                        (60 Speichervorgänge in 10 Min.), Größengrenze je
-                        Begehung (20 MB) und höchstens 20 ältere Stände je
-                        Begehung in <code>versionen/</code>; noch ältere Stände wandern komprimiert (<code>.json.gz</code>) nach
-                        <code>versionen/archiv/</code> (Obergrenze
-                        <code>maxArchivMB</code>, Voreinstellung 500 MB – darüber
-                        fallen die ältesten Archivstände weg). Werte optional in
-                        <code>config.php</code> unter <code>grenzen</code>; Zähler im
-                        Unterordner <code>_schutz/</code> des Datenordners.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Prüfseite</td>
-                    <td>
-                        Schlüssel per Formular (POST) statt in der Adresse, mit
-                        derselben Fehlversuch-Bremse. Der Selbsttest des
-                        Datenordners ruft nur Adressen auf, die auf den eigenen
-                        Server zeigen (kein Missbrauch über einen gefälschten
-                        Host-Header).
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Team-Archiv</td>
-                    <td>
-                        Dateinamen stehen im <code>data-filename</code>-Attribut;
-                        die Schaltflächen lesen sie von dort
-                        (<code>'$closest-filename'</code>) und setzen sie nicht
-                        in Programmcode ein.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Datum</td>
-                    <td>
-                        <code>todayIsoLocal()</code> liefert das Tagesdatum in
-                        lokaler Zeit. <code>toISOString()</code> rechnet nach UTC
-                        und lieferte zwischen 0 und 2 Uhr deutscher Zeit das
-                        Datum des Vortags.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Downloads</td>
-                    <td>
-                        <code>URL.revokeObjectURL()</code> wird erst nach
-                        einer Sekunde aufgerufen, weil iOS-Safari den Download
-                        sonst abbrechen kann.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Offline-Cache</td>
-                    <td>
-                        Der Service Worker speichert keine <code>*.php</code>-Antworten
-                        und keine Anfragen an fremde Adressen.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Server-Dateien</td>
-                    <td>
-                        <code>load.php</code> akzeptiert nur Dateinamen, die einem der
-                        beiden bekannten Muster entsprechen, und entfernt
-                        Pfadanteile mit <code>basename()</code>. <code>save.php</code>
-                        schreibt über eine temporäre Datei und sichert den
-                        Vorgängerstand (siehe Abschnitt 8).
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Zugriffsschlüssel</td>
-                    <td>
-                        Optional. Die App speichert den Schlüssel als nicht
-                        auslesbaren Krypto-Schlüssel (Web Crypto, IndexedDB) und
-                        unterschreibt jede Anfrage (HMAC-SHA-256 über Methode,
-                        Endpunkt, Adresszusatz, Zeit, Zufallswert und Inhalt);
-                        der Schlüssel selbst geht nicht über das Netz. Der
-                        Server prüft die Unterschrift mit <code>hash_equals()</code>,
-                        lässt 5 Minuten Zeitabweichung zu und nimmt jeden
-                        Zufallswert nur einmal an.
-                        Der Schlüssel steht zentral in <code>config.php</code>
-                        (standardmäßig leer) und muss in den App-Einstellungen
-                        jedes Geräts identisch hinterlegt werden (siehe
-                        Abschnitt 11).
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Fremdserver</td>
-                    <td>
-                        Es werden weder Schriften noch Bibliotheken von Dritten
-                        geladen. Die einzigen Netzwerkzugriffe sind die
-                        konfigurierten Server-Endpunkte.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Anmeldung (ab Rev. 1.55)</td>
-                    <td>
-                        Mit <code>'anmeldung' =&gt; true</code> in <code>config.php</code>
-                        ist die App nur nach Anmeldung mit Anmeldename und Passwort
-                        nutzbar. <code>konto.php</code> verwaltet die Konten in
-                        <code>&lt;Datenordner&gt;/_benutzer/benutzer.json</code>;
-                        Passwörter liegen nur als Hash vor (<code>password_hash</code>
-                        mit Argon2id, sonst bcrypt; bei Bedarf beim Anmelden neu
-                        berechnet). <code>anmeldung.php</code> meldet an und ab und
-                        ändert Passwörter (altes Passwort nötig, Startpasswort muss
-                        geändert werden). Unbekannte Namen kosten dieselbe Rechenzeit
-                        wie bekannte, die Meldung ist in beiden Fällen gleich.
-                        5 Fehlversuche in 15 Minuten sperren das Konto für 15 Minuten,
-                        zusätzlich greift die Sperre je Absender aus
-                        <code>schutz.php</code>.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Sitzung</td>
-                    <td>
-                        Cookie <code>asic_sitzung</code> mit 32 Byte Zufall,
-                        <code>HttpOnly</code>, <code>Secure</code> (bei HTTPS),
-                        <code>SameSite=Strict</code>, Pfad = App-Ordner. Auf dem
-                        Server liegt nur der SHA-256-Prüfwert mit Ablaufzeit
-                        (<code>_benutzer/sitzungen.json</code>, Voreinstellung
-                        10&nbsp;Stunden). Sperren, Löschen oder Zurücksetzen eines
-                        Kontos und eine Passwortänderung beenden dessen übrige
-                        Sitzungen. Schreibende Anfragen verlangen die Kopfzeile
-                        <code>X-ASiC: 1</code>, die fremde Seiten ohne CORS-Freigabe
-                        nicht setzen können (Schutz vor untergeschobenen Anfragen).
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Datenzugriff</td>
-                    <td>
-                        <code>save.php</code>, <code>list.php</code>,
-                        <code>load.php</code> und <code>offen.php</code> prüfen erst
-                        den unterschriebenen Zugriffsschlüssel, dann die Sitzung
-                        (<code>401 {grund:'anmeldung'}</code>; mit Startpasswort
-                        <code>403 {grund:'passwort'}</code>). Die App fängt das in
-                        <code>nasFetch()</code> ab, zeigt ein Anmeldefenster und
-                        wiederholt die Anfrage – Eingaben bleiben erhalten.
-                        <code>save.php</code> vermerkt Anmeldename und Name im
-                        Feld <code>_nas</code>; das Team-Archiv zeigt „gespeichert von“.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Torwächter</td>
-                    <td>
-                        Eine Umleitungsregel (<code>.htaccess</code>, bei IIS/nginx
-                        laut Installationsanleitung) schickt alle Aufrufe außer
-                        Anmeldeseite, Impressum, Datenschutz, Manifest, Icons,
-                        <code>css/</code>, <code>fonts/</code> und PHP-Dateien über
-                        <code>tor.php</code> (ab 1.55-23 gibt es zusätzlich die Anleitung
-                        <code>erster-start.html</code> ohne Anmeldung frei). Es liefert nur bekannte Dateiarten aus
-                        dem App-Ordner, keine Pfade mit <code>.</code>/<code>_</code>
-                        am Anfang, nicht <code>daten/</code> und <code>tools/</code>;
-                        ohne gültige Sitzung leitet es Seiten zur Anmeldeseite um
-                        (sonst 401). Der Service Worker legt umgeleitete Antworten
-                        nie im Cache ab. <code>js/anmeldung-pruefen.js</code> leitet
-                        beim Öffnen einer Seite zur Anmeldung, wenn die Sitzung
-                        fehlt – ohne Verbindung wird nicht geprüft.
-                    </td>
-                </tr>
-
-                <tr>
-                    <td>Benutzerverwaltung</td>
-                    <td>
-                        <code>benutzer.php</code> (Zugriffsschlüssel + Sitzung mit
-                        Rolle Administrator): Einstellung „automatisch ins Team-Archiv“
-                        für alle Geräte, anlegen mit Startpasswort
-                        (12 Zeichen ohne verwechselbare Zeichen, nur einmal
-                        angezeigt), zurücksetzen, sperren, Rolle ändern, löschen,
-                        Protokoll lesen. Mindestens ein aktiver Administrator
-                        bleibt; das eigene Konto ist vor Sperren, Herabstufen und
-                        Löschen geschützt. Den ersten Administrator legt
-                        <code>pruefen.php</code> an (nur solange es kein Konto gibt,
-                        Zugriffsschlüssel nötig). Anmeldeprotokoll mit Zeit, Ereignis,
-                        Konto und IP in <code>_benutzer/protokoll-JJJJ-MM.log</code>,
-                        ältere Monate als <code>protokollMonate</code> werden gelöscht.
-                    </td>
-                </tr>
-
+                <tr><th>Angabe</th><th></th></tr>
+                <tr><td>Prüfgegenstand</td><td>ASiC Handel, Rev. 1.55, Ausgabestand <code>v1.55-27</code></td></tr>
+                <tr><td>Methode</td><td>Durchsicht aller Dateien des Pakets; jeder Befund praktisch nachgestellt – im Browser (Chromium) mit präparierten Begehungsdateien und am Server (PHP 8.3) mit gezielten Anfragen</td></tr>
+                <tr><td>Ergebnis</td><td>Alle Schwachstellen im Programmcode sind behoben und durch Tests belegt. Offen sind nur Punkte der Einrichtung und bewertete Restrisiken (unten).</td></tr>
+                <tr><td>Einordnung</td><td>Interne Prüfung durch den Entwickler; ersetzt keinen Penetrationstest durch einen externen Dienstleister.</td></tr>
             </table>
-            </div>
-
-            <div class="doku-box">
-                <div class="doku-box-title">Bei zukünftigen Änderungen</div>
-                <p>
-                    Jeden neuen Text aus Eingabefeldern, Dateien oder vom Server
-                    mit <code>escapeHtml()</code> ausgeben – auch Datumswerte und
-                    IDs. Keine <code>onclick="…"</code> und keine
-                    <code>&lt;script&gt;…&lt;/script&gt;</code> in Seiten schreiben,
-                    sondern <code>aktionAttr()</code> bzw. eigene .js-Dateien
-                    (sonst blockiert die CSP); neue Handler-Funktionen in
-                    <code>AKTION_ERLAUBT</code> eintragen. Das Tagesdatum immer
-                    über <code>todayIsoLocal()</code> bilden. Neue Dateien in
-                    <code>tools/doku-dateien.json</code> eintragen.
-                </p>
-            </div>
-
         </div>
 
-    </section>
+        <h3>Schutzmaßnahmen</h3>
 
-
-    <!-- ================================================================ -->
-    <!-- 10. APP-SICHERHEITSANALYSE (CYBER-SICHERHEIT)                    -->
-    <!-- ================================================================ -->
-
-    <section class="doku-section" id="cybersicherheit">
-
-        <div class="section-title">
-            Abschnitt 10
-        </div>
-
-        <h2>
-            App-Sicherheitsanalyse (Cyber-Sicherheit)
-        </h2>
-
-        <div class="card doku-card">
-
-            <p>
-                Die App wurde auf Schwachstellen und Angriffspunkte untersucht.
-                Geprüft wurden alle Dateien des Pakets (HTML, JavaScript, PHP,
-                Konfiguration, Lieferumfang). Jeder Befund wurde anschließend
-                praktisch nachgestellt: im Browser mit präparierten
-                Begehungsdateien und am Server mit gezielten Anfragen an die
-                PHP-Endpunkte.
-            </p>
-
-            <div class="doku-table-wrap">
-            <table class="doku-table">
-                <tr><th>Angaben</th><th></th></tr>
-                <tr><td>Prüfgegenstand</td><td>ASiC Handel, Rev. <span data-zahl="revision">1.55</span>, Ausgabestand <code><span data-zahl="cache_version">v1.55-24</span></code></td></tr>
-                <tr><td>Prüfdatum</td><td>05.11.2026 (Anmeldung); übrige Prüfungen 25.10.2026</td></tr>
-                <tr><td>Methode</td><td>Quellcode-Durchsicht, Angriffstests im Browser (Chromium) mit präparierten Begehungsdaten, Tests der Server-Endpunkte (PHP 8.3)</td></tr>
-                <tr><td>Ergebnis</td><td>Alle Schwachstellen im Programmcode sind behoben und durch Tests belegt. Offen sind nur noch Punkte der Einrichtung und des Betriebs sowie bewertete Restrisiken (siehe unten).</td></tr>
-                <tr><td>Einordnung</td><td>Interne Prüfung durch den Entwickler. Ersetzt keinen Penetrationstest durch einen externen Dienstleister.</td></tr>
-            </table>
-            </div>
-
-        </div>
-
-
-        <h3>
-            Angriffsfläche
-        </h3>
-
-        <div class="card doku-card">
-
-            <div class="doku-table-wrap">
-            <table class="doku-table">
-                <tr><th>Bereich</th><th>Mögliche Angriffe</th></tr>
-                <tr><td>Daten aus Dateien</td><td>Präparierte JSON-Dateien (Import, Team-Archiv, von Hand in den Datenordner gelegt) mit eingeschleustem HTML/JavaScript</td></tr>
-                <tr><td>Team-Archiv-Server</td><td>Lesen und Überschreiben von Begehungen über <code>save.php</code>, <code>list.php</code>, <code>load.php</code>; Durchprobieren des Schlüssels; Vollschreiben des Datenträgers</td></tr>
-                <tr><td>Prüfseite</td><td>Ausspähen von Server-Pfaden, Schlüssel in Protokollen, Missbrauch für Abrufe fremder Adressen</td></tr>
-                <tr><td>Anmeldung</td><td>Erraten von Passwörtern, Ausprobieren von Anmeldenamen, Stehlen oder Fälschen der Sitzung, untergeschobene Anfragen von fremden Seiten, Abruf von App-Seiten ohne Anmeldung, Rechteausweitung zum Administrator</td></tr>
-                <tr><td>Gerät und Browser</td><td>Auslesen des Browser-Speichers (Begehungen, Fotos, Unterschriften, Schlüssel)</td></tr>
-                <tr><td>Lieferpaket</td><td>Mitgelieferte Hilfsdateien, die über den Webserver abrufbar wären</td></tr>
-            </table>
-            </div>
-
-        </div>
-
-
-        <h3>
-            Offene Punkte und Aufgaben des Betreibers
-        </h3>
-
-        <div class="card doku-card">
-
-            <p>
-                Alle übrigen Befunde der Analyse sind im Code behoben und deshalb
-                hier nicht mehr aufgeführt; die Schutzmaßnahmen stehen im folgenden
-                Unterabschnitt. Die Nummern
-                entsprechen dem Sicherheitsbericht für die IT.
-            </p>
-
-            <div class="doku-table-wrap">
-            <table class="doku-table befunde">
-
-                <tr>
-                    <th>Nr.</th>
-                    <th>Schwere</th>
-                    <th>Ist-Zustand</th>
-                    <th>Status und Aufgabe</th>
-                </tr>
-
-                <tr>
-                    <td>S1</td>
-                    <td><span class="sev sev-kritisch">Kritisch</span></td>
-                    <td><strong>Zugriffsschlüssel für das Team-Archiv</strong><br>Im Betrieb ist in <code>config.php</code> ein <code>apiKey</code> gesetzt; <code>save.php</code>, <code>list.php</code>, <code>load.php</code> und <code>offen.php</code> beantworten Anfragen nur mit diesem Schlüssel. Die Vorlage-<code>config.php</code> im Installationspaket enthält bewusst keinen Schlüssel – ohne Schlüssel könnte jeder, der den Server erreicht, Begehungen lesen und überschreiben.</td>
-                    <td><span class="sev st-ok">Umgesetzt</span><br>Schlüssel auf allen Geräten unter „Einstellungen“ eintragen; bei Geräteverlust tauschen. Bei einer neuen Installation einen langen Zufallswert setzen (z. B. <code>openssl rand -hex 24</code>); <code>pruefen.php</code> meldet einen fehlenden oder kurzen Schlüssel.</td>
-                </tr>
-                <tr>
-                    <td>S2</td>
-                    <td><span class="sev sev-mittel">Mittel</span></td>
-                    <td><strong>Zugriff über ein entsperrtes Gerät</strong><br>Der Schlüssel liegt nicht mehr als Text auf dem Gerät, sondern als nicht auslesbarer Krypto-Schlüssel; die App unterschreibt damit jede Anfrage, der Schlüssel selbst geht nicht über das Netz. Er lässt sich weder in den Einstellungen (dort nur „hinterlegt · endet auf …“) noch über die Entwicklerwerkzeuge herauskopieren. Wer das entsperrte Gerät in der Hand hat, kann über die App aber weiterhin auf das Team-Archiv zugreifen. Ohne HTTPS (kein Web Crypto) speichert und verschickt die App keinen Schlüssel.</td>
-                    <td><span class="sev st-rest">Restrisiko</span><br>Gerätesperre und Geräteverwaltung (S6). Mit Anmeldung zusätzlich: Konto der Person sperren oder Passwort zurücksetzen – das beendet ihre Sitzungen sofort; ohne Sitzung ist nach spätestens 10 Stunden ein Passwort nötig. Bei Geräteverlust Schlüssel tauschen. Nach Umstellung aller Geräte <code>'klartextSchluessel' =&gt; false</code> setzen.</td>
-                </tr>
-                <tr>
-                    <td>S4</td>
-                    <td><span class="sev sev-mittel">Mittel</span></td>
-                    <td><strong>Prüfseite zeigt Server-Angaben</strong><br><code>pruefen.php</code> zeigt Server-Pfade, Benutzer und Einstellungen (Schlüssel per Formular, mit Fehlversuch-Sperre).</td>
-                    <td><span class="sev st-betrieb">Betreiber</span><br>Nach der Einrichtung löschen; für eine spätere Kontrolle wieder hochladen.</td>
-                </tr>
-                <tr>
-                    <td>S6</td>
-                    <td><span class="sev sev-gering">Gering</span></td>
-                    <td><strong>Daten unverschlüsselt auf dem Gerät</strong><br>Begehungen, Fotos und Unterschriften liegen im Browser-Speicher (localStorage/IndexedDB).</td>
-                    <td><span class="sev st-betrieb">Betrieb</span><br>Gerätesperre mit Code, Geräteverwaltung (MDM), keine gemeinsam genutzten Geräte ohne Sperre.</td>
-                </tr>
-                <tr>
-                    <td>S7</td>
-                    <td><span class="sev sev-gering">Gering</span></td>
-                    <td><strong>Lage des Datenordners</strong><br>Liegt der Datenordner im Web-Verzeichnis (Variante B), hängt sein Schutz an Sperrdateien bzw. einer nginx-Regel.</td>
-                    <td><span class="sev st-betrieb">Betreiber</span><br>Variante A (außerhalb des Web-Verzeichnisses) verwenden; <code>pruefen.php</code> prüft die Sperre automatisch.</td>
-                </tr>
-                <tr>
-                    <td>S8</td>
-                    <td><span class="sev sev-gering">Gering</span></td>
-                    <td><strong>Kontosperre als Störung</strong><br>Wer einen Anmeldenamen kennt, kann das Konto mit 5 falschen Passwörtern für 15 Minuten sperren. Ein Durchprobieren von Passwörtern wird damit aussichtslos.</td>
-                    <td><span class="sev st-rest">Bewusst</span><br>Sperrdauer und Zahl der Versuche in <code>config.php</code> anpassbar; das Protokoll zeigt Fehlversuche mit IP-Adresse. Anmeldenamen nicht öffentlich machen.</td>
-                </tr>
-                <tr>
-                    <td>S9</td>
-                    <td><span class="sev sev-mittel">Mittel</span></td>
-                    <td><strong>Torwächter hängt an der Server-Regel</strong><br>Ohne Umleitungsregel (fehlendes <code>mod_rewrite</code>, IIS ohne URL Rewrite, nginx ohne Regel) sind die App-Seiten selbst frei abrufbar. Die Daten bleiben geschützt, weil die PHP-Dateien die Anmeldung selbst prüfen.</td>
-                    <td><span class="sev st-betrieb">Betreiber</span><br>Regel laut Installationsanleitung einrichten; <code>pruefen.php</code> zeigt „Torwächter in Betrieb“. Version 2 prüft die Anmeldung ab 2.3.0 ebenfalls; ältere Stände nicht aus dem Internet erreichbar machen.</td>
-                </tr>
-                <tr>
-                    <td>S10</td>
-                    <td><span class="sev sev-mittel">Mittel</span></td>
-                    <td><strong>PDF-Archiv enthält vollständige Berichte</strong><br>Die abgelegten PDFs enthalten Fotos in Originalqualität, Namen und Unterschriften. Abruf über <code>pdf.php</code> nur mit Schlüssel, Anmeldung und dem Recht „PDF-Archiv“ (Administratoren immer); Dateikennungen sind zufällig, Pfade werden gegen den Ablageordner geprüft, jeder Abruf wird protokolliert. Wer direkten Zugriff auf den Ablageordner oder das Netzlaufwerk hat, sieht die Dateien ohne diese Prüfung.</td>
-                    <td><span class="sev st-betrieb">Betreiber</span><br>Ablageordner außerhalb des Webverzeichnisses (<code>pruefen.php</code> warnt sonst); Freigabe des Netzlaufwerks auf den festgelegten Personenkreis beschränken; Löschfrist festlegen und den Ordner in das Löschkonzept aufnehmen.</td>
-                </tr>
-
-            </table>
-            </div>
-
-            <div class="doku-box ok">
-                <div class="doku-box-title">Legende</div>
-                <p>
-                    <span class="sev st-ok">Umgesetzt</span> im Betrieb erledigt, bei neuen Installationen zu beachten ·
-                    <span class="sev st-betrieb">Betreiber</span> / <span class="sev st-betrieb">Betrieb</span> durch Einrichtung oder organisatorisch zu erfüllen ·
-                    <span class="sev st-rest">Restrisiko</span> / <span class="sev st-rest">Bewusst</span> bekannt und bewertet, im Code nicht weiter zu schließen.
-                </p>
-            </div>
-
-        </div>
-
-
-        <h3>
-            Wirksame Schutzmaßnahmen
-        </h3>
-
-        <div class="card doku-card">
-
-            <div class="doku-table-wrap">
+        <div class="doku-table-wrap">
             <table class="doku-table">
                 <tr><th>Ebene</th><th>Schutz</th></tr>
-                <tr><td>Ausgabe</td><td>Alle Werte aus Eingaben, Dateien und vom Server werden mit <code>escapeHtml()</code> maskiert. Vorschaubilder und Status werden zusätzlich auf erlaubte Werte geprüft.</td></tr>
-                <tr><td>Ereignisse</td><td>Keine Inline-Handler. <code>aktionAttr()</code> legt Argumente als JSON-Daten ab; eine zentrale Verteilung ruft nur Funktionen aus <code>AKTION_ERLAUBT</code> auf.</td></tr>
-                <tr><td>Browser-Richtlinie</td><td>Content-Security-Policy in jeder Seite: nur eigene Skriptdateien, keine eingebetteten Skripte, kein <code>eval</code>, keine Plugins, keine fremden Bilder oder Schriften; eingebettete Rahmen nur mit eigenen Inhalten (<code>frame-src 'self' blob:</code>, für das Drucken in der Desktop-App); zusätzlich die Verbindung zur Desktop-Hülle (<code>ipc:</code>, <code>http://ipc.localhost</code>). Verbindungen nur zum eigenen Server und zu HTTPS-Adressen (für ein Team-Archiv auf einem anderen Server).</td></tr>
-                <tr><td>HTTP-Header</td><td><code>X-Content-Type-Options: nosniff</code>, Schutz vor Einbetten (<code>X-Frame-Options</code>, <code>frame-ancestors</code>), <code>Referrer-Policy: same-origin</code>; JSON-Antworten zusätzlich <code>Cache-Control: no-store</code>.</td></tr>
-                <tr><td>Zugriff Server</td><td>Unterschriebene Anfragen (HMAC-SHA-256, zeitkonstanter Vergleich, 5 Minuten Zeitfenster, jeder Zufallswert nur einmal); der Schlüssel geht nicht über das Netz. Sperre nach 20 Fehlversuchen für 15 Minuten je Absender (HTTP 429).</td></tr>
-                <tr><td>Anmeldung</td><td>Eigene Konten mit Rolle; Passwörter nur als Argon2id-/bcrypt-Hash; gleiche Meldung und Rechenzeit für unbekannte Namen; Kontosperre nach 5 Fehlversuchen in 15 Minuten. Sitzungs-Cookie mit 32 Byte Zufall, <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code>, 10 Stunden; auf dem Server nur der SHA-256-Prüfwert. Schreibende Anfragen nur mit Kopfzeile <code>X-ASiC</code>. Torwächter <code>tor.php</code> liefert App-Seiten und Programmdateien nur nach Anmeldung. Protokoll aller Anmeldungen und Kontoänderungen.</td></tr>
-                <tr><td>Schlüssel auf dem Gerät</td><td>Als nicht exportierbarer Krypto-Schlüssel in IndexedDB; in <code>localStorage</code> nur Länge und letzte vier Zeichen zur Anzeige. Ein früher als Text gespeicherter Schlüssel wird beim ersten Start automatisch umgestellt und gelöscht.</td></tr>
-                <tr><td>Missbrauchsschutz</td><td>Höchstens 60 Speichervorgänge in 10 Minuten je Absender, höchstens 20 MB je Begehung, 20 Stände je Begehung in <code>versionen/</code>, ältere komprimiert in <code>versionen/archiv/</code> (Obergrenze 500 MB). Alle Werte in <code>config.php</code> unter <code>grenzen</code> anpassbar.</td></tr>
-                <tr><td>Dateizugriff</td><td><code>load.php</code> nimmt nur Dateinamen der beiden bekannten Muster an (kein Verzeichnis-Ausbruch); Schreiben über temporäre Datei; Datenordner per Sperrdatei bzw. außerhalb des Web-Verzeichnisses.</td></tr>
-                <tr><td>Lieferumfang</td><td>Keine Zwischendateien; Entwickler-Werkzeuge gesperrt. Keine Bibliotheken oder Schriften von Drittanbietern zur Laufzeit.</td></tr>
+                <tr><td>Ausgabe</td><td>Alle Werte aus Eingaben, Dateien und vom Server laufen durch <code>escapeHtml()</code>, bevor sie in <code>innerHTML</code> gelangen. Vorschaubilder nur als <code>data:image/…</code> (<code>sicheresVorschaubild()</code>), Status nur aus bekannten Werten (<code>sichererStatus()</code>).</td></tr>
+                <tr><td>Ereignisse</td><td>Keine Inline-Handler. <code>aktionAttr()</code> legt Argumente als JSON ab, eine zentrale Verteilung ruft nur Funktionen aus <code>AKTION_ERLAUBT</code> auf. Dateinamen im Team-Archiv stehen in <code>data-filename</code>.</td></tr>
+                <tr><td>Content-Security-Policy</td><td>In jeder Seite: nur eigene Skriptdateien, keine eingebetteten Skripte, kein <code>eval</code>, keine Plugins, keine fremden Bilder oder Schriften; Rahmen nur mit eigenem Inhalt (Drucken in der Desktop-App); Verbindungen zum eigenen Server und zu HTTPS-Adressen.</td></tr>
+                <tr><td>HTTP-Header</td><td><code>nosniff</code>, Schutz vor Einbetten (<code>X-Frame-Options</code>, <code>frame-ancestors</code>), <code>Referrer-Policy: same-origin</code>; JSON-Antworten <code>no-store</code>. Über <code>.htaccess</code>, <code>web.config</code> bzw. <code>config.php</code>.</td></tr>
+                <tr><td>Zugriffsschlüssel</td><td>Auf dem Gerät als nicht exportierbarer Krypto-Schlüssel. Die App unterschreibt jede Anfrage (HMAC-SHA-256 über Methode, Endpunkt, Adresszusatz, Zeit, Zufallswert, Inhalt); der Schlüssel geht nicht über das Netz. Der Server vergleicht zeitkonstant, lässt 5 Minuten Zeitabweichung zu und nimmt jeden Zufallswert nur einmal an. Ohne HTTPS speichert die App keinen Schlüssel.</td></tr>
+                <tr><td>Missbrauchsschutz</td><td><code>schutz.php</code>: nach 20 falschen Schlüsseln in 15 Minuten HTTP 429 je Absender; höchstens 60 Speichervorgänge in 10 Minuten, 20 MB je Begehung, 20 Stände je Begehung, Archiv bis 500 MB. Werte in <code>config.php</code> unter <code>grenzen</code>.</td></tr>
+                <tr><td>Dateizugriff</td><td><code>load.php</code> nimmt nur die bekannten Dateinamensmuster an (kein Verzeichnis-Ausbruch); geschrieben wird über temporäre Dateien; PDF-Pfade werden gegen den Ablageordner geprüft; Marktliste wird auf dem Server bereinigt (höchstens 3.000 Märkte, Änderungen mit Zeitstempel gegen gegenseitiges Überschreiben).</td></tr>
+                <tr><td>Prüfseite</td><td><code>pruefen.php</code> nimmt den Schlüssel nur per Formular an (mit Fehlversuch-Sperre) und ruft beim Selbsttest nur Adressen des eigenen Servers auf.</td></tr>
+                <tr><td>Lieferumfang</td><td>Keine Hilfsdateien oder Entwickler-Werkzeuge im Paket; keine Bibliotheken oder Schriften von Dritten zur Laufzeit.</td></tr>
             </table>
-            </div>
-
         </div>
 
+        <h3>Offene Punkte und Aufgaben des Betreibers</h3>
 
-        <h3>
-            Testergebnisse
-        </h3>
+        <p>Die Nummern entsprechen dem Sicherheitsbericht für die IT.</p>
 
-        <div class="card doku-card">
+        <div class="doku-table-wrap">
+            <table class="doku-table befunde">
+                <tr><th>Nr.</th><th>Schwere</th><th>Punkt</th><th>Status und Aufgabe</th></tr>
+                <tr><td>S1</td><td><span class="sev sev-kritisch">Kritisch</span></td><td><strong>Zugriffsschlüssel</strong> – ohne <code>apiKey</code> könnte jeder, der den Server erreicht, Begehungen lesen und überschreiben. Die Vorlage enthält bewusst keinen.</td><td><span class="sev st-ok">Umgesetzt</span><br>Bei jeder Installation langen Zufallswert setzen; <code>pruefen.php</code> warnt sonst. Bei Geräteverlust tauschen.</td></tr>
+                <tr><td>S2</td><td><span class="sev sev-mittel">Mittel</span></td><td><strong>Entsperrtes Gerät</strong> – der Schlüssel ist nicht auslesbar, über die App kommt man an das Team-Archiv aber heran.</td><td><span class="sev st-rest">Restrisiko</span><br>Gerätesperre; Konto sperren beendet Sitzungen sofort; <code>klartextSchluessel</code> auf <code>false</code>.</td></tr>
+                <tr><td>S4</td><td><span class="sev sev-mittel">Mittel</span></td><td><strong>Prüfseite</strong> zeigt Server-Pfade und Einstellungen.</td><td><span class="sev st-betrieb">Betreiber</span><br>Nach der Einrichtung löschen.</td></tr>
+                <tr><td>S6</td><td><span class="sev sev-gering">Gering</span></td><td><strong>Daten unverschlüsselt im Browser-Speicher</strong> des Geräts.</td><td><span class="sev st-betrieb">Betrieb</span><br>Gerätesperre mit Code, Geräteverwaltung (MDM).</td></tr>
+                <tr><td>S7</td><td><span class="sev sev-gering">Gering</span></td><td><strong>Datenordner im Web-Verzeichnis</strong> hängt an Sperrdateien.</td><td><span class="sev st-betrieb">Betreiber</span><br>Datenordner außerhalb anlegen (Variante A).</td></tr>
+                <tr><td>S8</td><td><span class="sev sev-gering">Gering</span></td><td><strong>Kontosperre als Störung</strong> – 5 falsche Passwörter sperren ein Konto 15 Minuten.</td><td><span class="sev st-rest">Bewusst</span><br>Werte in <code>config.php</code> anpassbar; Protokoll zeigt Fehlversuche.</td></tr>
+                <tr><td>S9</td><td><span class="sev sev-mittel">Mittel</span></td><td><strong>Torwächter hängt an der Server-Regel</strong> – ohne sie sind die Seiten (nicht die Daten) frei abrufbar.</td><td><span class="sev st-betrieb">Betreiber</span><br>Regel einrichten; <code>pruefen.php</code> zeigt „Torwächter in Betrieb“.</td></tr>
+                <tr><td>S10</td><td><span class="sev sev-mittel">Mittel</span></td><td><strong>PDF-Archiv</strong> enthält vollständige Berichte mit Fotos, Namen und Unterschriften.</td><td><span class="sev st-betrieb">Betreiber</span><br>Ablageordner außerhalb des Webverzeichnisses, Freigabe beschränken, Löschfrist festlegen.</td></tr>
+            </table>
+        </div>
 
-            <p>
-                Ergebnisse für den aktuellen Ausgabestand
-                <code><span data-zahl="cache_version">v1.55-24</span></code> mit präparierten
-                Daten bzw. gezielten Anfragen.
-            </p>
+        <h3>Testergebnisse</h3>
 
-            <div class="doku-table-wrap">
+        <p>Ergebnisse für den Ausgabestand <code>v1.55-27</code> (Programmcode unverändert seit 1.55-26).</p>
+
+        <div class="doku-table-wrap">
             <table class="doku-table">
-                <tr><th>Test</th><th>Ergebnis</th></tr>
-                <tr>
-                    <td>Kommentar mit Schadcode (Maßnahmen-Seite)</td>
-                    <td>nicht ausgeführt, Text sichtbar</td>
-                </tr>
-                <tr>
-                    <td>Vorschaubild mit präparierter Adresse</td>
-                    <td>verworfen</td>
-                </tr>
-                <tr>
-                    <td>Maßnahmen-Status mit Attribut-Ausbruch</td>
-                    <td>verworfen</td>
-                </tr>
-                <tr>
-                    <td>Maßnahmen-ID mit Code (Klick auf „Kamera öffnen“)</td>
-                    <td>nicht ausgeführt, Bedienung normal</td>
-                </tr>
-                <tr>
-                    <td>Ungültiges Datum mit HTML (Team-Auswertung)</td>
-                    <td>maskiert</td>
-                </tr>
-                <tr>
-                    <td>Marktnummer mit Anführungszeichen (Auswertung)</td>
-                    <td>maskiert</td>
-                </tr>
-                <tr>
-                    <td>Gegenprobe CSP: Inline-Skript nachträglich einfügen</td>
-                    <td>vom Browser blockiert</td>
-                </tr>
-                <tr>
-                    <td>Zugriffsschlüssel durchprobieren (Testgrenze 3)</td>
-                    <td>401, 401, 401, danach 429</td>
-                </tr>
-                <tr>
-                    <td>Mitgeschnittene Anfrage erneut senden</td>
-                    <td>401 „bereits verarbeitet“</td>
-                </tr>
-                <tr>
-                    <td>Unterschriebene Anfrage mit verändertem Inhalt oder anderer Datei</td>
-                    <td>401</td>
-                </tr>
-                <tr>
-                    <td>Geräteuhr 10 Minuten falsch</td>
-                    <td>App gleicht mit der Serverzeit ab, Anfrage gelingt</td>
-                </tr>
-                <tr>
-                    <td>Klartext-Schlüssel bei <code>klartextSchluessel</code> = false</td>
-                    <td>401, kein Fehlversuch gezählt</td>
-                </tr>
-                <tr>
-                    <td>Schlüssel über Entwicklerwerkzeuge auslesen</td>
-                    <td>nicht möglich (nicht exportierbar), kein Text im Browser-Speicher</td>
-                </tr>
-                <tr>
-                    <td>Server-Adresse mit <code>http://</code> eintragen</td>
-                    <td>nicht gespeichert, Hinweis „muss mit https:// beginnen“</td>
-                </tr>
-                <tr>
-                    <td>Zugriffsschlüssel ohne HTTPS eintragen</td>
-                    <td>nicht gespeichert, kein Klartext auf dem Gerät oder im Netz</td>
-                </tr>
-                <tr>
-                    <td><code>pruefen.php?schluessel=…</code> in der Adresse</td>
-                    <td>nicht angenommen, Formular mit Hinweis, kein Fehlversuch gezählt</td>
-                </tr>
-                <tr>
-                    <td>Massenhaftes Speichern (Testgrenze 5)</td>
-                    <td>6. Vorgang 429</td>
-                </tr>
-                <tr>
-                    <td>Begehung über Größengrenze</td>
-                    <td>413 mit Meldung</td>
-                </tr>
-                <tr>
-                    <td>Überlauf <code>versionen/</code></td>
-                    <td>neueste Stände bleiben, ältere als .json.gz im Archiv, Obergrenze greift</td>
-                </tr>
-                <tr>
-                    <td>Prüfseite mit gefälschtem Host-Header</td>
-                    <td>Abruf unterbleibt, Hinweis</td>
-                </tr>
-                <tr>
-                    <td>App-Seite und Programmdatei ohne Anmeldung abrufen</td>
-                    <td>Seite: Umleitung zur Anmeldeseite; Datei: 401. <code>tools/</code>, <code>daten/</code>, versteckte Dateien, <code>../</code>: 404</td>
-                </tr>
-                <tr>
-                    <td>Daten-Endpunkte mit gültigem Schlüssel, ohne Sitzung</td>
-                    <td>401 „Bitte anmelden“; App zeigt Anmeldefenster und wiederholt die Anfrage danach erfolgreich</td>
-                </tr>
-                <tr>
-                    <td>Anmelden mit falschem Passwort bzw. unbekanntem Namen</td>
-                    <td>dieselbe Meldung „Anmeldename oder Passwort ist falsch“</td>
-                </tr>
-                <tr>
-                    <td>6 falsche Passwörter hintereinander</td>
-                    <td>ab dem 6. Versuch Sperre 15 Minuten, auch das richtige Passwort wird abgewiesen</td>
-                </tr>
-                <tr>
-                    <td>Anmeldung ohne Kopfzeile <code>X-ASiC</code> (fremde Seite)</td>
-                    <td>abgewiesen</td>
-                </tr>
-                <tr>
-                    <td>Abgelaufene Sitzung (Ablaufzeit zurückgesetzt)</td>
-                    <td>nicht mehr angemeldet, Seiten leiten zur Anmeldung</td>
-                </tr>
-                <tr>
-                    <td>Anmelden mit Startpasswort</td>
-                    <td>Passwortänderung erzwungen; Seiten und Daten erst danach; Passwort mit Anmeldenamen oder unter 10 Zeichen abgelehnt</td>
-                </tr>
-                <tr>
-                    <td>Prüfer ruft Benutzerverwaltung auf</td>
-                    <td>403 „Administratoren vorbehalten“, Link in den Einstellungen ausgeblendet</td>
-                </tr>
-                <tr>
-                    <td>Administrator sperrt, stuft herab oder löscht sich selbst</td>
-                    <td>abgelehnt, mindestens ein aktiver Administrator bleibt</td>
-                </tr>
-                <tr>
-                    <td>Konto sperren bzw. Passwort zurücksetzen</td>
-                    <td>Sitzungen der Person sofort beendet; altes Startpasswort ungültig</td>
-                </tr>
-                <tr>
-                    <td>Name mit HTML/Skript in der Benutzerverwaltung</td>
-                    <td>als Text angezeigt, nicht ausgeführt</td>
-                </tr>
-                <tr>
-                    <td>Erster Administrator über <code>pruefen.php</code>, danach erneuter Versuch</td>
-                    <td>angelegt (Argon2id); zweiter Versuch: Formular nicht mehr vorhanden, kein Konto angelegt</td>
-                </tr>
-                <tr>
-                    <td>Automatisch ins Team-Archiv: Prüfer ändert die Einstellung direkt am Server</td>
-                    <td>403 „Administratoren vorbehalten“; Änderung durch Administrator im Protokoll</td>
-                </tr>
-                <tr>
-                    <td>Speichern ohne Verbindung, danach wieder online</td>
-                    <td>lokal gespeichert, Team-Archiv automatisch nachgeholt; bei fremdem neuerem Stand Rückfrage statt Überschreiben</td>
-                </tr>
-                <tr>
-                    <td>PDF-Archiv: PDF teilen online, danach offline und wieder online</td>
-                    <td>abgelegt unter <code>Markt_&lt;Nr&gt;/</code>; offline in die Warteschlange, danach „Nachgeholt: 1 PDF“</td>
-                </tr>
-                <tr>
-                    <td>PDF-Archiv: Prüfer ohne Recht ruft Liste/Datei direkt ab; Admin erteilt das Recht</td>
-                    <td>403, kein Knopf in den Einstellungen; danach Liste sichtbar, Abruf im Protokoll (<code>pdf-abruf</code>)</td>
-                </tr>
-                <tr>
-                    <td>Löschen im Archiv: Schalter aus, Prüfer, <code>../config.php</code>, ohne <code>X-ASiC</code></td>
-                    <td>403 bzw. 400, kein Knopf; mit Schalter als Administrator: Datei, ältere Stände bzw. PDF entfernt, Eintrag im Protokoll</td>
-                </tr>
-                <tr>
-                    <td>PDF-Archiv: Nicht-PDF, Marktnummer <code>../</code>, ungültige Kennung</td>
-                    <td>jeweils 400, nichts gespeichert; im PDF-Ordner liegen nur PDF-Dateien</td>
-                </tr>
-                <tr>
-                    <td>Service Worker bei eingeschalteter Anmeldung</td>
-                    <td>installiert (42 Dateien), keine Anmeldeseite unter fremder Adresse im Cache</td>
-                </tr>
-                <tr>
-                    <td>Bedienung: Prüfkatalog, Schalter, Maßnahmen, Fotos, Verlauf, Team-Archiv, Hilfe-Suche, Speichern</td>
-                    <td>funktioniert, keine Konsolenfehler</td>
-                </tr>
+                <tr><th>Bereich</th><th>Getestet</th><th>Ergebnis</th></tr>
+                <tr><td>Schadcode in Daten</td><td>Kommentar, Maßnahmen-ID, Status, Vorschaubild, Datum und Marktnummer mit HTML/Skript; Inline-Skript nachträglich eingefügt</td><td>nicht ausgeführt bzw. verworfen; CSP blockiert</td></tr>
+                <tr><td>Zugriffsschlüssel</td><td>Durchprobieren, mitgeschnittene Anfrage erneut senden, veränderter Inhalt, falsche Geräteuhr, Klartext-Schlüssel, Auslesen über Entwicklerwerkzeuge, <code>http://</code>-Adresse</td><td>429 nach Grenze; 401; Uhrzeit wird abgeglichen; nicht auslesbar; nicht gespeichert</td></tr>
+                <tr><td>Server-Grenzen</td><td>Massenhaftes Speichern, Übergröße, Überlauf <code>versionen/</code>, gefälschter Host-Header an der Prüfseite</td><td>429; 413; ältere Stände ins Archiv; kein Abruf</td></tr>
+                <tr><td>Anmeldung</td><td>Seiten und Dateien ohne Sitzung, falsches Passwort und unbekannter Name, 6 Fehlversuche, fremde Seite ohne <code>X-ASiC</code>, abgelaufene Sitzung, Startpasswort</td><td>Umleitung bzw. 401; gleiche Meldung; Sperre; abgewiesen; Passwortänderung erzwungen</td></tr>
+                <tr><td>Rechte</td><td>Prüfer ruft Benutzerverwaltung, PDF-Archiv, Löschen, Marktliste speichern und Schalter direkt am Server auf; Administrator stuft sich selbst herab</td><td>jeweils 403; abgelehnt</td></tr>
+                <tr><td>Firmenkonto</td><td>Token mit falscher Signatur, fremdem Empfänger, falschem <code>nonce</code>; Rücksprung ohne Bindungs-Cookie; Konto ohne App-Rolle; gesperrtes Konto; Notfall-Passwort vergeben, ändern, entfernen</td><td>jeweils abgelehnt; Rolle aus Entra übernommen; Notfall-Passwort wirkt wie beschrieben, nach Entfernen enden nur die Passwort-Sitzungen</td></tr>
+                <tr><td>Team-Archiv und PDF-Archiv</td><td>Speichern offline und wieder online, gleichzeitige Änderung, PDF-Ablage offline, Nicht-PDF und <code>../</code> als Marktnummer</td><td>nachgeholt; Rückfrage statt Überschreiben; Warteschlange; 400</td></tr>
+                <tr><td>Marktliste</td><td>Import der Begehungsplanung (.xlsx), Export und Wiederimport, gleichzeitige Änderung</td><td>122 Märkte übernommen, SEH-Zeilen ausgelassen; unverändert; 409</td></tr>
+                <tr><td>Versand und ASA-Bericht</td><td>Unvollständige Begehung teilen und drucken, Sprung an die Stelle; ASA-Bericht als PDF und Excel</td><td>Liste vollständig, Sprung markiert die Stelle; Excel mit sechs Blättern, Filtern und Datumsformat</td></tr>
+                <tr><td>Bedienung</td><td>Alle Seiten, Prüfkatalog, Schalter, Maßnahmen, Fotos, Verlauf, Hilfe-Suche, Service Worker mit Anmeldung</td><td>keine Konsolenfehler</td></tr>
             </table>
-            </div>
-
         </div>
 
-
-        <h3>
-            Pflichten des Betreibers
-        </h3>
+        <h3>Pflichten des Betreibers vor dem Produktivbetrieb</h3>
 
         <div class="card doku-card">
+            <ol>
+                <li>Anmeldung einschalten, ersten Administrator über <code>pruefen.php</code> anlegen, Torwächter-Regel prüfen.</li>
+                <li>Langen Zufallswert als <code>apiKey</code> setzen (z. B. <code>openssl rand -hex 24</code>) und auf den Geräten eintragen.</li>
+                <li>Datenordner außerhalb des Web-Verzeichnisses; nur HTTPS mit gültigem Zertifikat.</li>
+                <li><code>pruefen.php</code> aufrufen, alle roten Punkte beheben, danach löschen.</li>
+                <li>Datenordner einschließlich <code>versionen/archiv/</code> und PDF-Ordner in die Server-Sicherung aufnehmen.</li>
+                <li>Geräte mit Code sperren, möglichst über eine Geräteverwaltung.</li>
+                <li>Bei Firmenkonto: Ablaufdatum des Client-Geheimnisses vormerken und ein Notfall-Konto mit langem Passwort sicher verwahren.</li>
+            </ol>
+            <p>
+                Laufen alle Geräte über eine gemeinsame IP-Adresse (Proxy), teilen sie sich die
+                Zähler der Sperren; dann <code>speichernMax</code> und bei langem Schlüssel
+                <code>fehlversuchMax</code> erhöhen.
+            </p>
+        </div>
 
-            <div class="doku-box">
-                <div class="doku-box-title">Vor dem Produktivbetrieb</div>
-                <p>
-                    1. Ist die App aus dem Internet erreichbar: Anmeldung einschalten (<code>'anmeldung' =&gt; true</code>), ersten Administrator über <code>pruefen.php</code> anlegen und die Torwächter-Regel prüfen.<br>
-                    2. In <code>config.php</code> einen langen Zufallswert als <code>apiKey</code> setzen
-                    (z. B. <code>openssl rand -hex 24</code>) und auf den Geräten eintragen.<br>
-                    3. Datenordner außerhalb des Web-Verzeichnisses anlegen (Variante A).<br>
-                    4. Nur über HTTPS mit gültigem Zertifikat betreiben; in den Einstellungen nur <code>https://</code>-Adressen eintragen.<br>
-                    5. <code>pruefen.php</code> aufrufen, alle roten Punkte beheben, danach löschen.<br>
-                    6. Ordner <code>tools/</code> nicht auf den Webserver kopieren.<br>
-                    7. Datenordner einschließlich <code>versionen/archiv/</code> in die Server-Sicherung aufnehmen.<br>
-                    8. Geräte mit Code sperren, möglichst über eine Geräteverwaltung (MDM).
-                </p>
-            </div>
-
-            <div class="doku-box ok">
-                <div class="doku-box-title">Gemeinsame IP-Adresse</div>
-                <p>
-                    Die Bremsen zählen je IP-Adresse. Laufen alle Geräte über
-                    einen Proxy oder eine gemeinsame Adresse, teilen sie sich
-                    die Zähler. Dann <code>speichernMax</code> erhöhen. Bei einem
-                    aus dem Internet erreichbaren Server kann ein Angreifer mit
-                    falschen Schlüsseln alle Geräte hinter derselben Adresse für
-                    15 Minuten sperren; bei einem langen Schlüssel ist
-                    Durchprobieren aussichtslos, <code>fehlversuchMax</code> darf
-                    dann höher stehen (z. B. 100).
-                </p>
-            </div>
-
+        <div class="doku-box">
+            <div class="doku-box-title">Bei Änderungen am Code</div>
+            Jeden Wert aus Eingaben, Dateien oder vom Server mit <code>escapeHtml()</code> ausgeben –
+            auch Datumswerte und IDs. Keine <code>onclick="…"</code> und keine eingebetteten Skripte,
+            sondern <code>aktionAttr()</code> bzw. eigene .js-Dateien; neue Handler in
+            <code>AKTION_ERLAUBT</code> eintragen. Das Tagesdatum immer über
+            <code>todayIsoLocal()</code> bilden (<code>toISOString()</code> rechnet nach UTC).
         </div>
 
     </section>
 
 
     <!-- ================================================================ -->
-    <!-- 11. BETRIEB, EINRICHTUNG UND UPDATES                             -->
+    <!-- 7. BETRIEB                                                       -->
     <!-- ================================================================ -->
 
     <section class="doku-section" id="betrieb">
 
-        <div class="section-title">
-            Abschnitt 11
-        </div>
+        <div class="section-title">Abschnitt 7</div>
+        <h2>Betrieb und Updates</h2>
 
-        <h2>
-            Betrieb, Einrichtung und Updates
-        </h2>
+        <p>
+            Voraussetzungen: Webserver (Apache, nginx oder IIS) mit PHP 7.4 oder neuer (empfohlen
+            8.x), HTTPS mit gültigem Zertifikat, <code>post_max_size</code> mindestens 20M.
+            Die Schritte der Einrichtung stehen in <code>INSTALLATION.txt</code>; Schlüssel und
+            Kennwörter gehören nicht in diese Dokumentation.
+        </p>
 
-        <div class="card doku-card">
+        <h3>Einstellungen</h3>
 
-            <p>
-                Die App-Dateien laufen vollständig im Browser. Nur „Auf Server
-                speichern“, „Vom Server laden“, das Team-Archiv und die
-                Team-Auswertung sprechen die PHP-Endpunkte an. App und Endpunkte
-                können im selben Ordner liegen (Regelfall) oder auf
-                verschiedenen Servern.
-            </p>
-
-        </div>
-
-        <h3>
-            Konfiguration
-        </h3>
-
-        <div class="card doku-card">
-
-            <p>
-                Schlüssel und Codes stehen nicht in dieser Dokumentation und
-                gehören nicht in ein öffentliches Repository.
-            </p>
-
-            <div class="doku-table-wrap">
+        <div class="doku-table-wrap">
             <table class="doku-table">
-                <tr>
-                    <th>Einstellung</th>
-                    <th>Ort</th>
-                    <th>Wirkung</th>
-                </tr>
-                <tr>
-                    <td><code>datenOrdner</code></td>
-                    <td>config.php</td>
-                    <td>Ablage der JSON-Dateien. Empfohlen außerhalb des Web-Verzeichnisses (z. B. <code>/srv/asic-daten</code>); alternativ Unterordner <code>daten</code> mit Sperrdateien für Apache (.htaccess) und IIS (web.config).</td>
-                </tr>
-                <tr>
-                    <td><code>apiKey</code> (Zugriffsschlüssel)</td>
-                    <td>config.php</td>
-                    <td>Leer = kein Schlüssel. Gesetzt: save/list/load/offen antworten ohne gültige Unterschrift in der Kopfzeile <code>X-Api-Key</code> mit HTTP 401; pruefen.php fragt den Schlüssel in einem Formular ab.</td>
-                </tr>
-                <tr>
-                    <td><code>klartextSchluessel</code></td>
-                    <td>config.php</td>
-                    <td><code>false</code> = nur unterschriebene Anfragen (empfohlen, Vorlage). <code>true</code> oder Eintrag fehlt = auch ältere App-Stände annehmen, die den Schlüssel im Klartext schicken. pruefen.php zeigt, wann zuletzt so eine Anfrage kam.</td>
-                </tr>
-                <tr>
-                    <td><code>anmeldung</code></td>
-                    <td>config.php</td>
-                    <td><code>true</code> = App nur nach Anmeldung nutzbar (Abschnitt 9). Fehlt der Eintrag, bleibt sie aus. Feineinstellungen: <code>sitzungStunden</code> (10), <code>anmeldeVersuche</code> (5), <code>anmeldeSperreMinuten</code> (15), <code>passwortMinLaenge</code> (10, mind. 8), <code>protokollMonate</code> (6).</td>
-                </tr>
-                <tr>
-                    <td><code>ohneAnmeldung</code></td>
-                    <td>config.php</td>
-                    <td>Liste von App-Adressen (z. B. <code>['https://app.example.de']</code>), die das Team-Archiv trotz Anmeldung ohne Anmeldung nutzen dürfen – nur Speichern/Liste/Laden/„gerade geöffnet“ und PDFs ablegen, nur mit unterschriebenem Schlüssel. Muss zusätzlich in der CORS-Liste stehen. Fehlt der Eintrag, gibt es keine Ausnahme.</td>
-                </tr>
-                <tr>
-                    <td><code>briefkopf</code></td>
-                    <td>config.php</td>
-                    <td>Voreinstellung für den Briefkopf des Jahresberichts: <code>['firma' =&gt; '…', 'abteilung' =&gt; '…', 'strasse' =&gt; '…', 'ort' =&gt; '…', 'land' =&gt; '…', 'ansprechpartner' =&gt; '…', 'telefon' =&gt; '…', 'email' =&gt; '…']</code>. Ein Administrator kann ihn in der Benutzerverwaltung ändern; das hat dann Vorrang.</td>
-                </tr>
-                <tr>
-                    <td><code>autoTeamArchiv</code></td>
-                    <td>config.php</td>
-                    <td>Beim Speichern automatisch ins Team-Archiv. Mit Anmeldung legt das ein Administrator in der App fest (Benutzerverwaltung); dieser Eintrag gilt dann nur, solange dort nichts festgelegt ist. Fehlt er, gilt <code>true</code>.</td>
-                </tr>
-                <tr>
-                    <td><code>pdfOrdner</code>, <code>pdfMaxMB</code>, <code>autoPdfArchiv</code>, <code>archivLoeschen</code></td>
-                    <td>config.php</td>
-                    <td>PDF-Archiv (nur mit Anmeldung). <code>pdfOrdner</code>: Ablageort, leer = <code>&lt;datenOrdner&gt;/pdf</code>; kann auf ein eingebundenes Netzlaufwerk zeigen, außerhalb des Webverzeichnisses. <code>pdfMaxMB</code>: größtes PDF (14). <code>autoPdfArchiv</code>: Vorgabe, solange der Administrator nichts festgelegt hat (<code>true</code>). <code>archivLoeschen</code>: Vorgabe für „Löschen im Archiv“ (<code>false</code>).</td>
-                </tr>
-                <tr>
-                    <td>Server-Adresse, Zugriffsschlüssel</td>
-                    <td>Einstellungen-Seite (localStorage <code>nasBaseUrl</code>; Schlüssel geschützt in IndexedDB <code>asic-sicherheit</code>, Anzeige-Angaben in <code>nasApiKeyInfo</code>)</td>
-                    <td>Je Gerät und Browser. Leer = Endpunkte im selben Ordner wie die App.</td>
-                </tr>
+                <tr><th>Einstellung</th><th>Wirkung</th></tr>
+                <tr><td><code>datenOrdner</code></td><td>Ablage der JSON-Dateien; empfohlen außerhalb des Web-Verzeichnisses, sonst Unterordner <code>daten</code> mit Sperrdateien.</td></tr>
+                <tr><td><code>apiKey</code>, <code>klartextSchluessel</code></td><td>Zugriffsschlüssel (leer = keiner); <code>false</code> = nur unterschriebene Anfragen (empfohlen).</td></tr>
+                <tr><td><code>anmeldung</code></td><td><code>true</code> = Anmeldung nötig. Feinwerte: <code>sitzungStunden</code> (10), <code>anmeldeVersuche</code> (5), <code>anmeldeSperreMinuten</code> (15), <code>passwortMinLaenge</code> (10), <code>protokollMonate</code> (6).</td></tr>
+                <tr><td><code>entra</code></td><td>Firmenkonto: <code>tenantId</code>, <code>clientId</code>, <code>clientSecret</code>; <code>redirectUri</code> leer = automatisch; Rollennamen; <code>nurFirmenkonto</code>, <code>notfallKonten</code>. Ablauf: INSTALLATION.txt, Abschnitt 7b.</td></tr>
+                <tr><td><code>ohneAnmeldung</code></td><td>App-Adressen, die das Team-Archiv ohne Anmeldung nutzen dürfen (Abschnitt 5).</td></tr>
+                <tr><td><code>briefkopf</code>, <code>autoTeamArchiv</code>, <code>autoPdfArchiv</code>, <code>archivLoeschen</code></td><td>Vorgaben, solange ein Administrator in der App nichts festgelegt hat.</td></tr>
+                <tr><td><code>pdfOrdner</code>, <code>pdfMaxMB</code></td><td>Ablage des PDF-Archivs (leer = <code>&lt;datenOrdner&gt;/pdf</code>, auch Netzlaufwerk) und größtes PDF (14 MB).</td></tr>
+                <tr><td><code>grenzen</code></td><td>Werte des Missbrauchsschutzes (Abschnitt 6).</td></tr>
+                <tr><td>App: Einstellungen</td><td>Server-Adresse und Zugriffsschlüssel je Gerät; leer = Skripte im selben Ordner. Marktliste für alle Geräte (Administratoren).</td></tr>
             </table>
-            </div>
-
-            <p><strong>Zugriffsschlüssel erneuern</strong></p>
-            <ol>
-                <li>Neuen Wert erzeugen, z. B. <code>openssl rand -hex 24</code> (mindestens 32 Zeichen).</li>
-                <li>In config.php bei <code>apiKey</code> eintragen.</li>
-                <li>Auf jedem Gerät unter Einstellungen „Schlüssel ändern“ wählen, neuen Wert eintragen, speichern und „Verbindung testen“.</li>
-                <li>Mit <code>pruefen.php</code> kontrollieren (Schlüssel im Formular eingeben).</li>
-            </ol>
-
-            <p><strong>Anmeldung einschalten</strong></p>
-            <ol>
-                <li>In config.php <code>'anmeldung' =&gt; true</code> setzen.</li>
-                <li><code>pruefen.php</code> öffnen, Zugriffsschlüssel eingeben und den ersten Administrator anlegen.</li>
-                <li>In der App anmelden; weitere Konten unter Einstellungen → Anmeldung → Benutzerverwaltung anlegen.</li>
-                <li>Torwächter-Regel prüfen (pruefen.php: „Torwächter in Betrieb“; IIS/nginx: Regel aus der Installationsanleitung).</li>
-            </ol>
-
         </div>
 
-        <h3>
-            Installation auf einem Server
-        </h3>
+        <p>
+            Liegen App und Skripte auf verschiedenen Servern, muss der Speicherserver CORS für die
+            App-Adresse freigeben (Kopfzeilen <code>Content-Type</code>, <code>X-Api-Key</code>,
+            <code>X-ASiC</code>, OPTIONS-Vorabanfrage); das gehört in die Webserver-Konfiguration.
+        </p>
+
+        <h3>Updates und Versionsstand</h3>
 
         <div class="card doku-card">
-
             <p>
-                Voraussetzungen: Webserver mit PHP 7.0 oder neuer (empfohlen
-                8.x), HTTPS mit gültigem Zertifikat, <code>post_max_size</code>
-                mindestens 20M. Apache, nginx und IIS sind möglich.
+                Jede Änderung braucht einen neuen Ausgabestand, sonst liefert der Service Worker die
+                alten Dateien. <code>config.php</code> und der Datenordner werden beim Update nie
+                überschrieben.
             </p>
-
-            <ol>
-                <li>App-Ordner vollständig in das Web-Verzeichnis kopieren.</li>
-                <li>Datenordner anlegen; der Webserver-/PHP-Benutzer braucht Lese- und Schreibrecht.</li>
-                <li>In config.php <code>datenOrdner</code> und <code>apiKey</code> eintragen.</li>
-                <li>Liegt der Datenordner im Web-Verzeichnis: Apache braucht <code>AllowOverride</code> für die .htaccess, IIS die web.config, nginx eine eigene Sperrregel.</li>
-                <li><code>pruefen.php</code> aufrufen; alle Punkte müssen grün sein. Danach löschen oder umbenennen, da die Seite Server-Pfade anzeigt.</li>
-                <li>App auf dem iPad über „Zum Home-Bildschirm“, am PC über „App installieren“ einrichten.</li>
-            </ol>
-
-        </div>
-
-        <div class="doku-box">
-            <div class="doku-box-title">
-                App und Endpunkte auf verschiedenen Servern
-            </div>
-            Der Speicherserver muss CORS für die Adresse der App erlauben,
-            einschließlich der Kopfzeilen <code>Content-Type</code> und
-            <code>X-Api-Key</code> sowie der OPTIONS-Vorabanfrage. Die
-            PHP-Dateien setzen diese Kopfzeilen nicht selbst; die Freigabe
-            gehört in die Webserver-Konfiguration. Liegen App und Endpunkte im
-            selben Ordner, entfällt das.
-        </div>
-
-        <h3>
-            Updates
-        </h3>
-
-        <div class="card doku-card">
-
-            <p>
-                Jedes Update braucht eine neue Versionsnummer, sonst liefert der
-                Service Worker weiter die zwischengespeicherten Dateien aus.
-            </p>
-
             <div class="doku-table-wrap">
-            <table class="doku-table">
-                <tr>
-                    <th>Stelle</th>
-                    <th>Aktuell</th>
-                </tr>
-                <tr>
-                    <td><code>APP_REVISION</code> / <code>APP_REVISION_DATE</code> in js/app.js</td>
-                    <td><span data-zahl="revision">1.55</span> / <span data-zahl="revision_datum">06.11.2026</span></td>
-                </tr>
-                <tr>
-                    <td><code>CACHE_NAME</code> und Kommentar <code>SERVICE-WORKER-VERSION</code> in sw.js</td>
-                    <td>asic-handel-v<span data-zahl="revision">1.55</span></td>
-                </tr>
-            </table>
+                <table class="doku-table">
+                    <tr><th>Art</th><th>Was ändern</th></tr>
+                    <tr><td>Ausgabestand (z. B. 1.55-26 → 1.55-27)</td><td><code>BUILD</code> und <code>CACHE_NAME</code> in <code>sw.js</code> und <code>?v=</code> hinter allen js- und css-Einbindungen</td></tr>
+                    <tr><td>Neue Revision (z. B. 1.56)</td><td>zusätzlich <code>APP_REVISION</code>, <code>APP_REVISION_DATE</code> in <code>js/app.js</code> und <code>APP_VERSION</code> in <code>sw.js</code></td></tr>
+                </table>
             </div>
-
-            <ol>
-                <li>Geänderte Dateien auf den Server bzw. in das Repository übertragen. config.php des Servers dabei nicht überschreiben.</li>
-                <li>Versionsnummer an allen Stellen erhöhen.</li>
-                <li>Neue Skriptdateien auf allen Seiten einbinden, die js/app.js nutzen.</li>
-                <li>Nach Änderungen am Prüfkatalog oder an Dateien <code>python tools/doku-zahlen.py</code> ausführen.</li>
-                <li>Gerät einmal online öffnen; die Fußzeile zeigt die aktive Revision.</li>
-            </ol>
-
+            <p>
+                Das Pflege-Tool (Abschnitt 8) erledigt das samt Zahlen und Dateiübersicht. Nach dem
+                Einspielen ein Gerät einmal online öffnen; die Fußzeile zeigt die aktive Revision.
+            </p>
         </div>
 
-        <h3>
-            Datensicherung und Fehlerbehebung
-        </h3>
+        <h3>Fehlerbehebung</h3>
 
-        <div class="card doku-card">
-
-            <p>
-                Auf dem Server den Datenordner einschließlich
-                <code>versionen/</code> in die reguläre Sicherung aufnehmen. Auf
-                den Geräten liegen laufende Begehung, Fotos und Archiv im
-                Browser-Speicher; Fotos werden nicht auf den Server übertragen,
-                Vorschaubilder und Unterschriften schon.
-            </p>
-
-            <div class="doku-table-wrap">
+        <div class="doku-table-wrap">
             <table class="doku-table">
-                <tr>
-                    <th>Meldung / Symptom</th>
-                    <th>Ursache</th>
-                    <th>Abhilfe</th>
-                </tr>
-                <tr>
-                    <td>„Ungültiger oder fehlender Zugriffsschlüssel“ (HTTP 401)</td>
-                    <td>Schlüssel im Gerät passt nicht zu config.php</td>
-                    <td>Unter Einstellungen „Schlüssel ändern“ und neu eintragen</td>
-                </tr>
-                <tr>
-                    <td>„Dieses Gerät schickt den Zugriffsschlüssel noch im Klartext“ (HTTP 401)</td>
-                    <td>Gerät hat noch einen älteren App-Stand; der Server nimmt nur unterschriebene Anfragen an</td>
-                    <td>App neu laden bzw. neu öffnen; der Schlüssel wird dabei automatisch umgestellt</td>
-                </tr>
-                <tr>
-                    <td>„Die Uhrzeit des Geräts weicht zu stark ab“ (HTTP 401)</td>
-                    <td>Geräte- oder Serveruhr falsch; die App gleicht einmal automatisch ab</td>
-                    <td>Automatische Uhrzeit am Gerät und Zeitabgleich (NTP) am Server prüfen</td>
-                </tr>
-                <tr>
-                    <td>Verbindungstest ohne Antwort</td>
-                    <td>Server nicht erreichbar oder CORS fehlt</td>
-                    <td>Adresse im Browser öffnen; bei getrennten Servern CORS freigeben</td>
-                </tr>
-                <tr>
-                    <td>„Datenordner ist in config.php nicht eingetragen“</td>
-                    <td><code>datenOrdner</code> leer</td>
-                    <td>config.php ergänzen</td>
-                </tr>
-                <tr>
-                    <td>„Der Datenordner konnte nicht erstellt werden“</td>
-                    <td>Rechte fehlen</td>
-                    <td>Ordner anlegen, Schreibrecht für den PHP-Benutzer</td>
-                </tr>
-                <tr>
-                    <td>„Keine Daten empfangen“</td>
-                    <td><code>post_max_size</code> zu klein</td>
-                    <td>auf mindestens 20M setzen</td>
-                </tr>
-                <tr>
-                    <td>Geräte zeigen alten Stand</td>
-                    <td>Versionsnummer nicht erhöht</td>
-                    <td><code>CACHE_NAME</code> und <code>APP_REVISION</code> anheben</td>
-                </tr>
-                <tr>
-                    <td>App nicht installierbar, kein Offline-Betrieb</td>
-                    <td>kein HTTPS</td>
-                    <td>gültiges Zertifikat einrichten</td>
-                </tr>
+                <tr><th>Meldung</th><th>Ursache und Abhilfe</th></tr>
+                <tr><td>„Ungültiger oder fehlender Zugriffsschlüssel“ (401)</td><td>Schlüssel im Gerät passt nicht zu <code>config.php</code>: unter Einstellungen „Schlüssel ändern“.</td></tr>
+                <tr><td>„… schickt den Zugriffsschlüssel noch im Klartext“</td><td>Alter App-Stand: App neu laden, der Schlüssel wird umgestellt.</td></tr>
+                <tr><td>„Die Uhrzeit des Geräts weicht zu stark ab“</td><td>Automatische Uhrzeit am Gerät bzw. NTP am Server prüfen.</td></tr>
+                <tr><td>Verbindungstest ohne Antwort</td><td>Server nicht erreichbar oder CORS fehlt.</td></tr>
+                <tr><td>„Datenordner …“ fehlt oder nicht beschreibbar</td><td><code>datenOrdner</code> eintragen, Schreibrecht für den PHP-Benutzer.</td></tr>
+                <tr><td>„Keine Daten empfangen“</td><td><code>post_max_size</code> auf mindestens 20M.</td></tr>
+                <tr><td>Geräte zeigen alten Stand</td><td>Ausgabestand nicht erhöht.</td></tr>
+                <tr><td>Nicht installierbar, kein Offline-Betrieb</td><td>Kein HTTPS.</td></tr>
             </table>
-            </div>
-
         </div>
 
     </section>
 
 
     <!-- ================================================================ -->
-    <!-- 12. PFLEGE VON FRAGEN, ANTWORTEN UND QUELLEN                     -->
+    <!-- 8. PFLEGE                                                        -->
     <!-- ================================================================ -->
 
     <section class="doku-section" id="pflege">
 
-        <div class="section-title">
-            Abschnitt 12
-        </div>
-
-        <h2>
-            Pflege von Fragen, Antworten und Quellen
-        </h2>
+        <div class="section-title">Abschnitt 8</div>
+        <h2>Pflege von Fragen und Quellen</h2>
 
         <div class="card doku-card">
             <p>
-                Die Inhalte des Prüfkatalogs liegen in reinen
-                Datendateien. Die Seiten der App müssen bei Inhaltsänderungen nicht
-                angefasst werden. Danach sind immer drei Schritte nötig: Zahlen
-                aktualisieren, Versionsstand hochzählen, Pakete neu bauen.
+                Fragen und Texte liegen in reinen Datendateien; die Seiten müssen dafür nicht
+                angefasst werden. Geändert wird mit dem <strong>Pflege-Tool</strong>
+                (<code>ASiC-Handel-1.55_Pflege-Tool.html</code>): eine einzelne HTML-Datei, läuft
+                ohne Internet im Browser, gehört nicht auf den Webserver. Es liest ein Paket,
+                ändert Fragen, Unterbereiche, Kategorien, Maßnahmentexte in allen drei Stilen, das
+                Quellenverzeichnis im PDF und die Quellentabellen dieser Seite, prüft auf fehlende
+                Texte und doppelte IDs, zählt Ausgabestand, Zahlen und Dateiübersicht hoch und legt
+                eine Änderungsliste bei. Von Hand bleiben Testen, Einspielen und Freitexte in
+                <code>hilfe.html</code>, die Kategorien namentlich nennen (das Tool zeigt die Stellen).
             </p>
-            <div class="doku-box">
-                <div class="doku-box-title">Pflege-Tool</div>
-                <p>
-                    Für diese Änderungen gibt es ein eigenes Pflege-Tool
-                    (<code>ASiC-Handel-1.55_Pflege-Tool.html</code>). Es ist eine
-                    einzelne HTML-Datei, läuft ohne Internet im Browser (Edge,
-                    Chrome, Firefox) und gehört nicht auf den Webserver. Das Tool
-                    liest ein vorhandenes Paket der App, ohne dessen Code
-                    auszuführen, und erzeugt daraus ein neues Paket. Das
-                    Original bleibt unverändert. Die Bedienung folgt drei
-                    Schritten: Paket laden, Bearbeiten, Prüfen &amp; Paket erzeugen.
-                </p>
-                <p><strong>Bearbeiten lassen sich:</strong></p>
-                <ul>
-                    <li>Prüffragen, Unterbereiche und Kategorien, auch der Schalter „nicht vorhanden“</li>
-                    <li>Maßnahmentexte in allen drei Sprachstilen und der Standardtext</li>
-                    <li>das Quellenverzeichnis im PDF</li>
-                    <li>die Quellentabellen dieser Dokumentation</li>
-                    <li>Suchen und Ersetzen über alle Texte, z. B. wenn ein Regelwerk zurückgezogen wird</li>
-                </ul>
-                <p><strong>Was das Tool selbst erledigt:</strong></p>
-                <ul>
-                    <li>Es hält die Regeln für Frage-IDs ein (siehe unten). Bestehende IDs sind fest, entfernte IDs werden als stillgelegt vermerkt.</li>
-                    <li>Es prüft vor dem Export auf fehlende Texte und doppelte oder falsche IDs.</li>
-                    <li>Es übernimmt die Schritte 1 und 2 unter „Danach immer“: Zahlen, Dateiübersicht und Ausgabestand.</li>
-                    <li>Es legt jedem Paket eine Änderungsliste mit altem und neuem Wortlaut bei.</li>
-                </ul>
-                <p>
-                    Von Hand bleiben das Testen und Einspielen (Schritt 3),
-                    Freitexte in <code>hilfe.html</code>, die Kategorien
-                    namentlich nennen (das Tool listet die Fundstellen auf), und
-                    eine neue Revision. Eine Anleitung ist im Tool enthalten.
-                </p>
-            </div>
         </div>
 
-        <h3>
-            Begehung: betroffene Dateien
-        </h3>
-
-        <div class="card doku-card">
-            <div class="doku-table-wrap">
+        <div class="doku-table-wrap">
             <table class="doku-table pflege">
-                <tr><th>Datei</th><th>Was drinsteht</th><th>Wann ändern</th></tr>
-                <tr><td><code>js/audit-data.js</code></td><td>Alle Prüffragen in <code>AUDIT_CATEGORIES</code>: Kategorie (<code>id</code>, <code>name</code>), je Frage <code>id</code> (z. B. <code>"1.1"</code>), <code>text</code> und optional <code>group</code> (Unterbereich, z. B. Flüssiggas, Beleuchtung) bzw. <code>frei: true</code> (freier Prüfpunkt, Text aus <code>state.freieTexte</code>)</td><td>Frage neu, geändert oder gelöscht; Kategorie oder Unterbereich neu</td></tr>
-                <tr><td><code>js/text.js</code></td><td><code>MEASURES_TEXT</code>: Maßnahmentext je Frage-ID in drei Sprachstilen (<code>einfach</code>, <code>bghw</code>, <code>rechtlich</code>). <code>MEASURE_SOURCES</code>: Quellenverzeichnis im PDF-Anhang (<code>bghw</code> = BGHW-/DGUV-/DIN-Regelwerke, <code>rechtsquellen</code> = Gesetze und Verordnungen)</td><td>Antwort- bzw. Maßnahmentext ändert sich; Regelwerk kommt hinzu, fällt weg oder wird umbenannt</td></tr>
-                <tr><td><code>dokumentation.html</code></td><td>Abschnitt 3, Unterpunkte „Maßnahmentexte in drei Sprachstilen“ und „Quellenverzeichnis der Maßnahmentexte“ (Tabellen „Quelle | Bezug im Maßnahmenkatalog“)</td><td>Regelwerk kommt hinzu, fällt weg oder wird umbenannt</td></tr>
-                <tr><td><code>js/app.js</code></td><td><code>OPTIONAL_CATEGORIES</code>: Kategorien mit Schalter „nicht vorhanden“</td><td>Nur wenn eine solche Kategorie dazukommt oder wegfällt</td></tr>
-                <tr><td><code>hilfe.html</code></td><td>Zwei Stellen nennen die Kategorien mit Schalter „nicht vorhanden“ namentlich: Frage „Was bedeutet der Schalter …“ und Problem „Eine Kategorie ist gesperrt …“</td><td>Nur zusammen mit <code>OPTIONAL_CATEGORIES</code></td></tr>
+                <tr><th>Datei</th><th>Inhalt</th></tr>
+                <tr><td><code>js/audit-data.js</code></td><td><code>AUDIT_CATEGORIES</code>: Kategorie (<code>id</code>, <code>name</code>), je Frage <code>id</code>, <code>text</code>, optional <code>group</code> (Unterbereich) oder <code>frei: true</code></td></tr>
+                <tr><td><code>js/text.js</code></td><td><code>MEASURES_TEXT</code> (Maßnahmentext je Frage-ID in drei Stilen) und <code>MEASURE_SOURCES</code> (Quellenverzeichnis im PDF). Fehlt ein Text, erscheint nur ein Standardtext.</td></tr>
+                <tr><td><code>js/app.js</code></td><td><code>OPTIONAL_CATEGORIES</code>: Kategorien mit Schalter „nicht vorhanden“ (dann auch zwei Stellen in <code>hilfe.html</code>)</td></tr>
+                <tr><td><code>dokumentation.html</code></td><td>Quellentabellen in Abschnitt 3</td></tr>
             </table>
-            </div>
-            <div class="doku-box">
-                <div class="doku-box-title">Maßnahmentext immer mit anlegen</div>
-                <p>
-                    Die App sucht den Maßnahmentext über die Frage-ID. Fehlt zu einer
-                    neuen Frage der Eintrag in <code>js/text.js</code>, erscheint im Aktionsplan
-                    und im PDF nur ein allgemeiner Standardtext. Zu jeder neuen Frage
-                    daher alle drei Sprachstile anlegen.
-                </p>
-            </div>
         </div>
 
-        <h3>
-            Typische Änderungen
-        </h3>
+        <h3>Regeln für Frage-IDs</h3>
 
-        <div class="card doku-card">
-            <div class="doku-table-wrap">
-            <table class="doku-table pflege">
-                <tr><th>Änderung</th><th>Zu bearbeiten</th><th>Hinweis</th></tr>
-                <tr><td>Fragetext umformulieren</td><td><code>js/audit-data.js</code></td><td>ID bleibt; alte Begehungen bleiben voll auswertbar</td></tr>
-                <tr><td>Maßnahmentext ändern</td><td><code>js/text.js</code> (<code>MEASURES_TEXT</code>)</td><td>Alle drei Sprachstile prüfen</td></tr>
-                <tr><td>Neue Frage</td><td><code>js/audit-data.js</code> + <code>js/text.js</code></td><td>Neue, noch nie verwendete ID; Text in allen drei Stilen</td></tr>
-                <tr><td>Frage entfernen</td><td><code>js/audit-data.js</code></td><td>ID nie für eine andere Frage verwenden</td></tr>
-                <tr><td>Neues Regelwerk oder neue Fassung</td><td><code>js/text.js</code> (<code>MEASURE_SOURCES</code> und betroffene Texte) + <code>dokumentation.html</code></td><td>Ausgabe mit Monat/Jahr nennen, z. B. „Ausgabe 11/2024“</td></tr>
-                <tr><td>Regelwerk zurückgezogen</td><td>wie oben; alle Verweise ersetzen</td><td>Nach dem Kurztitel suchen (z. B. „100-500“); Ersatz und Grund in der Doku nennen</td></tr>
-                <tr><td>Neue Kategorie</td><td><code>js/audit-data.js</code> + <code>js/text.js</code></td><td>Kategorie-<code>id</code> klein und ohne Leerzeichen</td></tr>
-                <tr><td>Kategorie mit Schalter „nicht vorhanden“</td><td>zusätzlich <code>js/app.js</code> + zwei Stellen in <code>hilfe.html</code></td><td>Schlüssel = Kategorie-<code>id</code>, Wert = Text am Schalter</td></tr>
-                <tr><td>Neuer Unterbereich</td><td><code>js/audit-data.js</code> (<code>group</code>)</td><td>Schalter je Unterbereich entsteht automatisch (außer Beleuchtung)</td></tr>
-            </table>
-            </div>
-        </div>
+        <p>
+            Archiv, Team-Archiv, Auswertungen, Wiederholungsbegehung und Maßnahmen hängen an der
+            Frage-ID, nicht am Text. Deshalb: Text ändern ist unbedenklich; eine neue Frage bekommt
+            immer eine noch nie verwendete ID; gelöschte IDs nie wiederverwenden; IDs nicht ändern;
+            Lücken in der Nummerierung sind erlaubt.
+        </p>
 
-        <h3>
-            Danach immer
-        </h3>
+        <h3>Bebilderte Anleitungen</h3>
 
-        <div class="card doku-card">
-            <p><strong>1. Zahlen und Dateiübersicht aktualisieren.</strong> Im Ordner <code>ASiC</code> <code>python tools/doku-zahlen.py</code> ausführen (nur prüfen: <code>--pruefen</code>). Das Skript zählt Kategorien und Fragen, liest Revision und Cache-Namen und trägt die Werte in <code>dokumentation.html</code> und <code>hilfe.html</code> ein. Es meldet doppelte Frage-IDs. Diese Zahlen nie von Hand ändern; nur in <code>datenschutz.html</code> und <code>impressum.html</code> den Stand von Hand angleichen.</p>
-            <p><strong>2. Versionsstand hochzählen</strong> – sonst laden die Geräte die neuen Texte nicht:</p>
-            <div class="doku-table-wrap">
-            <table class="doku-table pflege">
-                <tr><th>Art</th><th>Was ändern</th></tr>
-                <tr><td>Ausgabestand (Regelfall, z. B. 1.54-7 → 1.54-8)</td><td><code>BUILD</code> und <code>CACHE_NAME</code> in <code>sw.js</code> sowie den Zusatz <code>?v=…</code> hinter allen js- und css-Einbindungen der HTML-Seiten (gleicher Wert wie <code>BUILD</code>)</td></tr>
-                <tr><td>Neue Revision (z. B. 1.55)</td><td>zusätzlich <code>APP_REVISION</code> und <code>APP_REVISION_DATE</code> in <code>js/app.js</code> sowie <code>APP_VERSION</code> in <code>sw.js</code></td></tr>
-            </table>
-            </div>
-            <p><strong>3. Testen und Pakete neu bauen.</strong> Geänderte Frage im Prüfkatalog, Maßnahmentext in allen drei Sprachstilen und PDF mit Quellenverzeichnis prüfen; danach die Pakete neu erstellen (<code>config.php</code> der Betreiber nicht überschreiben).</p>
-        </div>
-
-        <h3>
-            Regeln für Frage-IDs
-        </h3>
-
-        <div class="card doku-card">
-            <p>
-                Archivierte Begehungen, das Team-Archiv, die Auswertungen, die
-                Wiederholungsbegehung und die Zuordnung der Maßnahmen
-                hängen an der Frage-ID, nicht am Fragetext.
-            </p>
-            <div class="doku-table-wrap">
-            <table class="doku-table pflege">
-                <tr><th>Fall</th><th>Regel</th></tr>
-                <tr><td>Text ändern</td><td>Unbedenklich – die ID bleibt.</td></tr>
-                <tr><td>Neue Frage</td><td>Immer eine neue, noch nie verwendete ID vergeben.</td></tr>
-                <tr><td>Frage löschen</td><td>ID nie für eine andere Frage wiederverwenden. Alte Begehungen bleiben auswertbar; die Auswertung zeigt die Frage als „nicht mehr im aktuellen Katalog“.</td></tr>
-                <tr><td>ID ändern</td><td>Vermeiden – Bewertungen und Maßnahmen alter Begehungen würden der Frage nicht mehr zugeordnet.</td></tr>
-                <tr><td>Lücken in der Nummerierung</td><td>Erlaubt – nicht nachträglich „aufrücken“.</td></tr>
-            </table>
-            </div>
-        </div>
-
-        <h3>
-            Bebilderte Kurzanleitung
-        </h3>
-
-        <div class="card doku-card">
-            <p>
-                <code>kurzanleitung.html</code> ist eine eigenständige Seite für
-                Anwender: acht Abschnitte von der Einrichtung bis zum Versand per
-                Outlook, mit Bildschirmfotos, Pfeilen und Nummern. Sie wird in
-                „Hilfe &amp; FAQ“ im Bereich Kurzanleitung über die Karte
-                „Bebilderte Kurzanleitung öffnen“ aufgerufen und führt über
-                „← Hilfe &amp; FAQ“ zurück.
-            </p>
-            <ul>
-                <li><strong>Aufbau:</strong> eine HTML-Datei ohne Skripte; Bilder als JPEG direkt eingebettet (<code>data:</code>), Schrift aus <code>fonts/</code>. Eigene Content-Security-Policy (<code>script-src 'none'</code>). Größe rund 2,6 MB.</li>
-                <li><strong>Bilder:</strong> zeigen einen fiktiven Beispielmarkt (Markt 1234, Musterstraße 1). Ändern sich Menüs, Knöpfe oder Seitenaufbau, die betroffenen Bildschirmfotos neu aufnehmen und ersetzen.</li>
-                <li><strong>Texte:</strong> stehen direkt in der Datei. Sie müssen zu „Hilfe &amp; FAQ“ passen, insbesondere der Hinweis, beim PDF teilen zwingend Outlook zu wählen.</li>
-                <li><strong>Offline und Updates:</strong> Der Service Worker lädt die Seite nicht vorab; offline ist sie nur verfügbar, wenn sie vorher einmal mit Verbindung geöffnet wurde. Als HTML-Seite wird sie immer zuerst vom Server geladen – eine Änderung braucht keinen neuen Ausgabestand.</li>
-                <li><strong>Drucken:</strong> Beim Drucken bzw. Speichern als PDF beginnt jeder Abschnitt auf einer neuen Seite.</li>
-            </ul>
-        </div>
-
-        <h3>
-            Bebilderte Admin-Anleitung
-        </h3>
-
-        <div class="card doku-card">
-            <p>
-                <code>admin-anleitung.html</code> ist genauso aufgebaut wie die
-                Kurzanleitung (eine Datei ohne Skripte, Bilder eingebettet) und
-                beschreibt in neun Abschnitten alles, was nur Administratoren können:
-                Benutzer anlegen und verwalten, die Schalter für alle Geräte,
-                Jahresbericht und Briefkopf, PDF-Archiv, Löschen im Team-Archiv,
-                Protokoll und typische Aufgaben.
-            </p>
-            <ul>
-                <li><strong>Aufruf:</strong> Knopf „Admin-Anleitung“ unter Einstellungen → Anmeldung und Link oben in der Benutzerverwaltung – beide nur für Administratoren sichtbar.</li>
-                <li><strong>Zugriff:</strong> <code>tor.php</code> liefert die Seite bei eingeschalteter Anmeldung nur an Konten mit der Rolle Administrator aus; andere werden zu den Einstellungen umgeleitet. Ohne Torwächter-Regel ist die Seite frei abrufbar, enthält aber keine Daten.</li>
-                <li><strong>Bilder:</strong> fiktive Personen und Märkte (Beispiel Handel GmbH). Bei geänderten Admin-Seiten die betroffenen Bildschirmfotos neu aufnehmen.</li>
-            </ul>
-        </div>
+        <p>
+            <code>kurzanleitung.html</code> und
+            <code>admin-anleitung.html</code> sind je eine HTML-Datei ohne Skripte mit eingebetteten
+            Bildern (eigene CSP <code>script-src 'none'</code>). Die Bilder zeigen fiktive Märkte und
+            Personen; ändern sich Menüs oder Knöpfe, die betroffenen Bildschirmfotos neu aufnehmen.
+            Der Service Worker lädt sie nicht vorab. Die Admin-Anleitung liefert der Torwächter nur an
+            Administratoren aus.
+        </p>
 
     </section>
 
+
     <!-- ================================================================ -->
-    <!-- 13. DATEIÜBERSICHT                                               -->
+    <!-- 9. DATEIEN                                                       -->
     <!-- ================================================================ -->
 
     <section class="doku-section" id="dateien">
 
-        <div class="section-title">
-            Abschnitt 13
-        </div>
-
-        <h2>
-            Dateiübersicht
-        </h2>
+        <div class="section-title">Abschnitt 9</div>
+        <h2>Dateiübersicht</h2>
 
         <div class="card doku-card">
 
-            <p>
-                Die Zahlen dieser Tabelle werden mit
-                <code>python tools/doku-zahlen.py</code> aus dem Code erzeugt
-                und nicht von Hand gepflegt.
-            </p>
+            <p>Die Zeilenzahlen trägt das Pflege-Tool aus den enthaltenen Dateien ein.</p>
 
             <div class="doku-table-wrap">
             <table class="doku-table dateien">
@@ -3162,22 +1177,22 @@
                 </tr>
                 <tr>
                     <td>auswertung-team.html</td>
-                    <td class="zahl">892</td>
+                    <td class="zahl">953</td>
                     <td>Auswertung aller Begehungen im Team-Archiv (Server)</td>
                 </tr>
                 <tr>
                     <td>einstellungen.html</td>
-                    <td class="zahl">404</td>
+                    <td class="zahl">455</td>
                     <td>Server-Adresse, Zugriffsschlüssel und Anmeldung (Passwort ändern, Abmelden)</td>
                 </tr>
                 <tr>
                     <td>anmeldung.html</td>
-                    <td class="zahl">121</td>
+                    <td class="zahl">129</td>
                     <td>Anmeldeseite: Benutzername und Passwort, Passwort ändern</td>
                 </tr>
                 <tr>
                     <td>benutzer.html</td>
-                    <td class="zahl">220</td>
+                    <td class="zahl">219</td>
                     <td>Benutzerverwaltung für Administratoren (Konten, Startpasswörter, Protokoll)</td>
                 </tr>
                 <tr>
@@ -3192,42 +1207,37 @@
                 </tr>
                 <tr>
                     <td>datenschutz.html</td>
-                    <td class="zahl">249</td>
+                    <td class="zahl">253</td>
                     <td>Datenschutzerklärung</td>
                 </tr>
                 <tr>
                     <td>hilfe.html</td>
-                    <td class="zahl">1.100</td>
+                    <td class="zahl">1.195</td>
                     <td>Bedienungsanleitung und FAQ</td>
                 </tr>
                 <tr>
                     <td>kurzanleitung.html</td>
-                    <td class="zahl">210</td>
+                    <td class="zahl">215</td>
                     <td>Bebilderte Kurzanleitung (Bildschirmfotos eingebettet, aus „Hilfe &amp; FAQ“ verlinkt)</td>
                 </tr>
                 <tr>
-                    <td>erster-start.html</td>
-                    <td class="zahl">89</td>
-                    <td>Anleitung „Erster Start“ für neue Mitarbeiter (Bildschirmfotos eingebettet, ohne Anmeldung erreichbar)</td>
-                </tr>
-                <tr>
                     <td>admin-anleitung.html</td>
-                    <td class="zahl">164</td>
+                    <td class="zahl">182</td>
                     <td>Bebilderte Anleitung für Administratoren (nur für Administratoren abrufbar)</td>
                 </tr>
                 <tr>
                     <td>dokumentation.html</td>
-                    <td class="zahl">3.522</td>
+                    <td class="zahl">1.537</td>
                     <td>Technische Dokumentation (diese Seite)</td>
                 </tr>
                 <tr>
                     <td>css/styles.css</td>
-                    <td class="zahl">3.221</td>
+                    <td class="zahl">3.274</td>
                     <td>Gesamtes gemeinsames Styling</td>
                 </tr>
                 <tr>
                     <td>js/app.js</td>
-                    <td class="zahl">5.434</td>
+                    <td class="zahl">5.866</td>
                     <td>Kernlogik, State-Verwaltung, Checkliste, PDF-Erzeugung, Export, Archivierung, Server-Zugriff, Hilfsfunktionen (escapeHtml, todayIsoLocal) und Service-Worker-Registrierung</td>
                 </tr>
                 <tr>
@@ -3242,7 +1252,7 @@
                 </tr>
                 <tr>
                     <td>js/massnahmen.js</td>
-                    <td class="zahl">1.064</td>
+                    <td class="zahl">1.090</td>
                     <td>Logik der Aktionsplan-Seite</td>
                 </tr>
                 <tr>
@@ -3267,7 +1277,7 @@
                 </tr>
                 <tr>
                     <td>js/einstellungen.js</td>
-                    <td class="zahl">619</td>
+                    <td class="zahl">1.073</td>
                     <td>Bedienlogik der Einstellungsseite</td>
                 </tr>
                 <tr>
@@ -3287,7 +1297,7 @@
                 </tr>
                 <tr>
                     <td>js/anmeldung.js</td>
-                    <td class="zahl">213</td>
+                    <td class="zahl">258</td>
                     <td>Anmelden und Passwort ändern (Anmeldeseite)</td>
                 </tr>
                 <tr>
@@ -3302,7 +1312,7 @@
                 </tr>
                 <tr>
                     <td>js/benutzer.js</td>
-                    <td class="zahl">313</td>
+                    <td class="zahl">349</td>
                     <td>Logik der Benutzerverwaltung</td>
                 </tr>
                 <tr>
@@ -3326,9 +1336,14 @@
                     <td>Selbstprüfung der Team-Auswertung auf veraltete Programmdateien</td>
                 </tr>
                 <tr>
+                    <td>js/asa-bericht.js</td>
+                    <td class="zahl">479</td>
+                    <td>ASA-Bericht: Kennzahlen, PDF und Excel-Datei (Auswertung Team, nur Administratoren)</td>
+                </tr>
+                <tr>
                     <td>sw.js</td>
-                    <td class="zahl">204</td>
-                    <td>Service Worker, Offline-Fähigkeit, Cache-Version v1.55-24</td>
+                    <td class="zahl">205</td>
+                    <td>Service Worker, Offline-Fähigkeit, Cache-Version v1.55-27</td>
                 </tr>
                 <tr>
                     <td>manifest.json</td>
@@ -3342,7 +1357,7 @@
                 </tr>
                 <tr>
                     <td>pruefen.php</td>
-                    <td class="zahl">541</td>
+                    <td class="zahl">567</td>
                     <td>Server: Prüfseite für die Einrichtung (PHP, Rechte, Schutz des Datenordners, HTTPS, Schlüssel)</td>
                 </tr>
                 <tr>
@@ -3372,18 +1387,28 @@
                 </tr>
                 <tr>
                     <td>konto.php</td>
-                    <td class="zahl">549</td>
+                    <td class="zahl">847</td>
                     <td>Benutzerkonten, Passwort-Hashes, Sitzungen, Sperre, Protokoll (wird eingebunden)</td>
                 </tr>
                 <tr>
                     <td>anmeldung.php</td>
-                    <td class="zahl">183</td>
+                    <td class="zahl">205</td>
                     <td>Anmelden, Abmelden, Passwort ändern, Anmeldestatus</td>
                 </tr>
                 <tr>
-                    <td>benutzer.php</td>
+                    <td>entra.php</td>
                     <td class="zahl">260</td>
+                    <td>Anmeldung mit dem Microsoft-Firmenkonto (Entra ID): Weiterleitung zu Microsoft und Rücksprung</td>
+                </tr>
+                <tr>
+                    <td>benutzer.php</td>
+                    <td class="zahl">307</td>
                     <td>Benutzer anlegen, sperren, zurücksetzen, löschen; Protokoll (nur Administratoren)</td>
+                </tr>
+                <tr>
+                    <td>maerkte.php</td>
+                    <td class="zahl">135</td>
+                    <td>Marktliste (Stammdaten): lesen, als Ganzes speichern (nur Administratoren)</td>
                 </tr>
                 <tr>
                     <td>tor.php</td>
@@ -3399,16 +1424,6 @@
                     <td>loeschen.php</td>
                     <td class="zahl">78</td>
                     <td>Team-Archiv: Begehung samt älterer Stände löschen (nur Administratoren, Schalter in der Benutzerverwaltung)</td>
-                </tr>
-                <tr>
-                    <td>tools/doku-zahlen.py</td>
-                    <td class="zahl">281</td>
-                    <td>Hilfsskript: aktualisiert Zahlen und Dateitabelle in dokumentation.html und hilfe.html</td>
-                </tr>
-                <tr>
-                    <td>tools/doku-dateien.json</td>
-                    <td class="zahl">278</td>
-                    <td>Dateiliste mit Beschreibungen für das Hilfsskript</td>
                 </tr>
                 <tr>
                     <td>js/jspdf.umd.min.js</td>
@@ -3438,7 +1453,7 @@
                 <tr>
                     <td>web.config</td>
                     <td class="zahl">25</td>
-                    <td>Sicherheits-Header für IIS, Sperre des Ordners tools</td>
+                    <td>Sicherheits-Header für IIS</td>
                 </tr>
                 <!-- DATEITABELLE:ENDE -->
 
@@ -3447,7 +1462,7 @@
 
             <p>
                 <strong>Gesamt (eigener Code, ohne jsPDF und Schrift):</strong>
-                <span data-zahl="zeilen_gesamt">31.579</span> Zeilen
+                <span data-zahl="zeilen_gesamt">31.218</span> Zeilen
             </p>
 
             <p style="font-size:0.82rem; color:var(--ink-soft);">
@@ -3458,7 +1473,6 @@
         </div>
 
     </section>
-
 
 </main>
 
@@ -3513,9 +1527,9 @@
 </footer>
 
 
-<script src="js/audit-data.js?v=1.55-24"></script>
-<script src="js/text.js?v=1.55-24"></script>
-<script src="js/app.js?v=1.55-24&amp;r=2"></script>
+<script src="js/audit-data.js?v=1.55-27"></script>
+<script src="js/text.js?v=1.55-27"></script>
+<script src="js/app.js?v=1.55-27"></script>
 
 <!-- Quellenverzeichnis ist für diesen Dokumentstand detailliert und statisch dokumentiert. -->
 

@@ -35,8 +35,8 @@ const APP_VERSION = '1.55';
 // nur Code, aber nicht die sichtbare Revision, wird NUR dieser Zaehler
 // erhoeht ('1.54-2', '1.54-3' …). Er steht im Cache-Namen und im ?v=-Zusatz
 // der HTML-Seiten und sorgt dafuer, dass die Geraete die neuen Dateien holen.
-const BUILD = '1.55-24';
-const CACHE_NAME = 'asic-handel-v1.55-24';   // immer = 'asic-handel-v' + BUILD
+const BUILD = '1.55-27';
+const CACHE_NAME = 'asic-handel-v1.55-27';   // immer = 'asic-handel-v' + BUILD
 
 
 // ==========================================================================
@@ -89,7 +89,8 @@ const PRECACHE_VERSIONIERT = [
     './js/jspdf.umd.min.js',
     './js/hilfe-suche.js',
     './js/seiten-jahr.js',
-    './js/auswertung-team-pruefung.js'
+    './js/auswertung-team-pruefung.js',
+    './js/asa-bericht.js'
 ].map(url => url + '?v=' + BUILD);
 
 
