@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<!-- Begehungsplanung (ab Rev. 1.60): fällige Regel- und Nachbegehungen je
+     Markt aus Marktliste (maerkte.php) und Team-Archiv (list.php). -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: ipc: http://ipc.localhost; worker-src 'self'; manifest-src 'self'; object-src 'none'; frame-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Begehungsplanung – ASiC Handel</title>
+
+<link rel="stylesheet" href="css/styles.css?v=1.60-4">
+<script src="js/anmeldung-pruefen.js?v=1.60-4"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1c2226">
+
+</head>
+
+<body>
+
+<header class="app-header">
+    <div class="hazard-strip"></div>
+    <div class="app-header-inner">
+        <div class="brand">
+            <span class="brand-title">ASiC Handel</span>
+            <span class="brand-tag">Märkte</span>
+            <span class="brand-subtitle">„Sicher geprüft. Sicher gehandelt.“</span>
+        </div>
+        <nav class="app-nav">
+            <a href="index.html">Prüfkatalog</a>
+            <a href="massnahmen.html">Aktionsplan</a>
+            <a href="fotos.html">Fotos</a>
+            <a href="verlauf.html">Verlauf</a>
+        </nav>
+    </div>
+</header>
+
+<main class="page" id="oben">
+
+    <div class="h-hero">
+        <div class="h-hero-badge">Planung</div>
+        <h1>Begehungsplanung</h1>
+        <p>Welche Märkte sind wann dran? Regelbegehung alle 12 Monate, unangemeldete Nachbegehung spätestens 6 Monate nach der Regelbegehung. Grundlage sind die Marktliste und die Begehungen im Team-Archiv.</p>
+    </div>
+
+    <p class="srv-meldung srv-meldung-warnung" id="bp-fehler" hidden></p>
+
+    <div class="h-tiles bp-kacheln" aria-live="polite">
+        <button type="button" class="h-tile bp-kachel bp-rot" data-status="rot"><span class="bp-zahl" id="bp-n-rot">–</span><span class="h-tile-sub">überfällig</span></button>
+        <button type="button" class="h-tile bp-kachel bp-gelb" data-status="gelb"><span class="bp-zahl" id="bp-n-gelb">–</span><span class="h-tile-sub">in 30 Tagen fällig</span></button>
+        <button type="button" class="h-tile bp-kachel bp-gruen" data-status="gruen"><span class="bp-zahl" id="bp-n-gruen">–</span><span class="h-tile-sub">in Ordnung</span></button>
+        <button type="button" class="h-tile bp-kachel bp-grau" data-status="grau"><span class="bp-zahl" id="bp-n-grau">–</span><span class="h-tile-sub">noch keine Begehung</span></button>
+        <button type="button" class="h-tile bp-kachel bp-unfall" data-status="unfall" id="bp-kachel-unfall" hidden><span class="bp-zahl" id="bp-n-unfall">–</span><span class="h-tile-sub">Unfall nicht untersucht</span></button>
+    </div>
+
+    <section class="h-section" id="bp-bereich">
+        <div class="s-card bp-filter">
+            <div class="bp-filter-reihe">
+                <label>Sifa
+                    <select id="bp-sifa"><option value="">Alle</option></select>
+                </label>
+                <label>Gebiet
+                    <select id="bp-gebiet"><option value="">Alle</option></select>
+                </label>
+                <label>Status
+                    <select id="bp-status">
+                        <option value="">Alle</option>
+                        <option value="handeln">Überfällig oder bald fällig</option>
+                        <option value="rot">Überfällig</option>
+                        <option value="gelb">In 30 Tagen fällig</option>
+                        <option value="gruen">In Ordnung</option>
+                        <option value="grau">Noch keine Begehung</option>
+                        <option value="unfall" hidden>Unfall nicht untersucht</option>
+                    </select>
+                </label>
+                <label>Art
+                    <select id="bp-art">
+                        <option value="">Regel- und Nachbegehung</option>
+                        <option value="regel">Nur Regelbegehung</option>
+                        <option value="nach">Nur Nachbegehung</option>
+                    </select>
+                </label>
+            </div>
+            <div class="s-field bp-suche">
+                <label for="bp-suche">Suchen</label>
+                <input type="search" id="bp-suche" autocomplete="off" spellcheck="false" placeholder="Marktnummer, Ort, Straße, Marktleitung, Vertriebsleiter">
+            </div>
+            <div class="s-actions">
+                <button class="btn btn-primary" id="bp-excel" type="button">📊 Als Excel herunterladen</button>
+                <button class="btn btn-secondary" id="bp-neu" type="button">↻ Neu laden</button>
+            </div>
+            <p class="s-status" id="bp-status-text" role="status"></p>
+        </div>
+
+        <div class="bp-liste" id="bp-liste" aria-live="polite"><p class="s-hint">Wird geladen …</p></div>
+    </section>
+
+    <details class="h-item bp-erklaerung">
+        <summary>Wie rechnet die Begehungsplanung?</summary>
+        <div class="h-body">
+            <ul>
+                <li><strong>Regelbegehung</strong>: fällig 12 Monate nach der letzten Regelbegehung. Zählt die jüngste Begehung im Team-Archiv mit der Art „Regelbegehung“; solange es keine gibt, das von Hand eingetragene Datum aus der Marktliste.</li>
+                <li><strong>Nachbegehung (unangemeldet)</strong>: fällig spätestens 6 Monate nach der Regelbegehung. Erledigt, sobald danach eine Begehung mit der Art „Nachbegehung“ im Team-Archiv liegt.</li>
+                <li>Ampel: <span class="bp-punkt bp-rot"></span> überfällig, <span class="bp-punkt bp-gelb"></span> in den nächsten 30 Tagen fällig, <span class="bp-punkt bp-gruen"></span> in Ordnung bzw. erledigt, <span class="bp-punkt bp-grau"></span> noch keine Begehung.</li>
+                <li>Die Art der Begehung steht in den Betriebsdaten. Eine Wiederholungsbegehung ist automatisch eine Nachbegehung.</li>
+                <li>Sifa, Gebiet, Vertriebsleiter und GBO-Datum kommen aus der Marktliste (Einstellungen → Märkte).</li>
+                <li><strong>Unfälle</strong> (wenn die Verbindung zur Unfall-App eingerichtet ist): meldepflichtige Arbeitsunfälle der letzten 12 Monate, ohne Wegeunfälle und ohne Namen. „Unfall untersuchen“ legt eine Begehung der Art „Unfalluntersuchung“ an; beim Speichern auf dem Server meldet die App sie mit den Maßnahmen an die Unfall-App zurück.</li>
+            </ul>
+        </div>
+    </details>
+
+</main>
+
+<footer class="app-footer">
+    <div class="app-footer-meta">
+        <span id="footer-version"></span>
+        <span class="footer-copyright" id="footer-copyright"></span>
+    </div>
+    <div class="app-footer-links">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+        <a href="dokumentation.html">Technische Dokumentation</a>
+        <a href="hilfe.html">Hilfe &amp; FAQ</a>
+        <a href="auswertung-team.html">Auswertung Team</a>
+        <a href="einstellungen.html">Einstellungen</a>
+    </div>
+</footer>
+
+<script src="js/audit-data.js?v=1.60-4"></script>
+<script src="js/text.js?v=1.60-4"></script>
+<script src="js/photos-store.js?v=1.60-4"></script>
+<script src="js/archive-store.js?v=1.60-4"></script>
+<script src="js/app.js?v=1.60-4"></script>
+<script src="js/xlsx.js?v=1.60-4"></script>
+<script src="js/planung.js?v=1.60-4"></script>
+
+</body>
+</html>
