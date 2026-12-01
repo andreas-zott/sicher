@@ -105,8 +105,39 @@
 
     function passt(p, q) {
         if (!q) return true;
-        const text = [p.markt, p.datum, datumDe(p.datum), p.artText, p.von, p.datei].join(' ').toLowerCase();
+        const text = [p.markt, p.datum, datumDe(p.datum), p.artText, p.von, p.datei, p.original || '', p.eingelesen ? 'eingelesen alt-pdf altbestand' : ''].join(' ').toLowerCase();
         return q.toLowerCase().split(/\s+/).every(w => text.includes(w));
+    }
+
+    function zeile(p, mitMarkt) {
+        const z = document.createElement('div');
+        z.className = 'pa-zeile';
+        const text = document.createElement('div');
+        const t1 = document.createElement('strong');
+        t1.textContent = (mitMarkt ? (p.markt === 'alle' ? 'Jahresbericht/Auswertung' : 'Markt ' + p.markt) + ' · ' : '') + datumDe(p.datum) + ' · ' + p.artText;
+        const t2 = document.createElement('div');
+        t2.className = 'pa-info';
+        t2.textContent = (p.eingelesen ? 'eingelesen ' : 'abgelegt ') + zeitDe(p.zeit) + (p.von ? ' von ' + p.von : '') + ' · ' + groesse(p.groesse) + ' · ' + p.datei
+            + (p.eingelesen && p.original ? ' · Original: ' + p.original : '');
+        text.append(t1, t2);
+        const k = document.createElement('button');
+        k.type = 'button';
+        k.className = 'btn btn-secondary';
+        k.textContent = 'Öffnen';
+        k.addEventListener('click', () => oeffnen(p, k));
+        const knoepfe = document.createElement('div');
+        knoepfe.className = 'pa-knoepfe';
+        knoepfe.append(k);
+        if (loeschenErlaubt) {
+            const l = document.createElement('button');
+            l.type = 'button';
+            l.className = 'btn-link photo-delete';
+            l.textContent = '🗑️ Löschen';
+            l.addEventListener('click', () => loeschen(p));
+            knoepfe.append(l);
+        }
+        z.append(text, knoepfe);
+        return z;
     }
 
     function zeigen() {
@@ -125,6 +156,18 @@
             ziel.innerHTML = '<div class="s-card"><p class="s-hint">Keine Treffer.</p></div>';
             return;
         }
+        // ab 1.55-33: Sortierung wählbar, Standard „Nach Datum – neueste zuerst“
+        const sortierung = el('pa-sortierung') ? el('pa-sortierung').value : 'datum';
+        const nachDatum = (a, b) => String(b.datum).localeCompare(String(a.datum)) || String(b.zeit).localeCompare(String(a.zeit));
+        const nachAblage = (a, b) => String(b.zeit).localeCompare(String(a.zeit)) || String(b.datum).localeCompare(String(a.datum));
+        if (sortierung !== 'markt') {
+            const karte = document.createElement('div');
+            karte.className = 's-card pa-markt';
+            treffer.slice().sort(sortierung === 'abgelegt' ? nachAblage : nachDatum)
+                .forEach(p => karte.append(zeile(p, true)));
+            ziel.append(karte);
+            return;
+        }
         // nach Markt gruppieren
         const gruppen = new Map();
         treffer.forEach(p => {
@@ -138,35 +181,7 @@
             h.className = 'pa-markt-titel';
             h.textContent = markt === 'alle' ? 'Jahresberichte und Auswertungen' : 'Markt ' + markt;
             karte.append(h);
-            gruppen.get(markt).sort((a, b) => b.datum.localeCompare(a.datum) || b.zeit.localeCompare(a.zeit)).forEach(p => {
-                const z = document.createElement('div');
-                z.className = 'pa-zeile';
-                const text = document.createElement('div');
-                const t1 = document.createElement('strong');
-                t1.textContent = datumDe(p.datum) + ' · ' + p.artText;
-                const t2 = document.createElement('div');
-                t2.className = 'pa-info';
-                t2.textContent = 'abgelegt ' + zeitDe(p.zeit) + (p.von ? ' von ' + p.von : '') + ' · ' + groesse(p.groesse) + ' · ' + p.datei;
-                text.append(t1, t2);
-                const k = document.createElement('button');
-                k.type = 'button';
-                k.className = 'btn btn-secondary';
-                k.textContent = 'Öffnen';
-                k.addEventListener('click', () => oeffnen(p, k));
-                const knoepfe = document.createElement('div');
-                knoepfe.className = 'pa-knoepfe';
-                knoepfe.append(k);
-                if (loeschenErlaubt) {
-                    const l = document.createElement('button');
-                    l.type = 'button';
-                    l.className = 'btn-link photo-delete';
-                    l.textContent = '🗑️ Löschen';
-                    l.addEventListener('click', () => loeschen(p));
-                    knoepfe.append(l);
-                }
-                z.append(text, knoepfe);
-                karte.append(z);
-            });
+            gruppen.get(markt).sort(nachDatum).forEach(p => karte.append(zeile(p, false)));
             ziel.append(karte);
         });
     }
@@ -187,6 +202,15 @@
     }
 
     el('pa-suche').addEventListener('input', zeigen);
+    // Sortierung merken (nur auf diesem Gerät)
+    try {
+        const gemerkt = localStorage.getItem('asicPdfArchivSortierung');
+        if (gemerkt && el('pa-sortierung').querySelector('option[value="' + gemerkt + '"]')) el('pa-sortierung').value = gemerkt;
+    } catch (e) { /* ohne Speicher */ }
+    el('pa-sortierung').addEventListener('change', () => {
+        try { localStorage.setItem('asicPdfArchivSortierung', el('pa-sortierung').value); } catch (e) { /* egal */ }
+        zeigen();
+    });
 
     (async function start() {
         const s = window.asicAnmeldung ? await window.asicAnmeldung : null;

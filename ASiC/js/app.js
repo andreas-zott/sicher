@@ -128,6 +128,13 @@ function renderFooterMeta() {
     }
 }
 
+// Name unter der Unterschrift „Verantwortliche Person“ (ab 1.55-31):
+// eigener Eintrag, sonst die Marktleitung aus den Betriebsdaten.
+function unterschriftName(ci) {
+    const c = ci || (state && state.companyInfo) || {};
+    return String(c.verantwortlich || '').trim() || c.marktleitung || '';
+}
+
 function defaultState() {
     return {
         companyInfo: {
@@ -137,7 +144,10 @@ function defaultState() {
             datum: todayIsoLocal(),
             pruefername: '',
             marktleitung: '',
-            teilnehmer: ''
+            teilnehmer: '',
+            // ab 1.55-31: Name unter der zweiten Unterschrift, wenn nicht die
+            // Marktleitung unterschreibt (leer = Marktleitung aus den Betriebsdaten)
+            verantwortlich: ''
         },
         ratings: {},
         comments: {},
@@ -161,7 +171,8 @@ function loadState() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return;
     try {
-        const data = JSON.parse(saved);
+        // ab 1.55-32: umgezogene Prüfpunkte (z. B. 3.3 -> 5.6) umstellen
+        const data = katalogUmzug(JSON.parse(saved));
         state = {
             companyInfo: { ...defaultState().companyInfo, ...(data.companyInfo || {}) },
             ratings: data.ratings || {},
@@ -1051,11 +1062,6 @@ function anmeldeDialog() {
                 <p class="srv-sub">Die Anmeldung ist abgelaufen. Ihre Eingaben bleiben erhalten.</p></div>
                 <button type="button" class="srv-x" aria-label="Schließen">×</button></div>
                 <form class="srv-inhalt an-dialog" novalidate>
-                    <div class="an-dialog-fk" hidden>
-                        <a class="btn btn-primary" data-fk href="entra.php?start=1">Mit Firmenkonto anmelden</a>
-                        <p class="s-hint">Die Seite wird dabei neu geladen. Ihre Eingaben bleiben auf diesem Gerät gespeichert.</p>
-                        <p class="an-oder"><span>oder mit ASiC-Passwort</span></p>
-                    </div>
                     <div class="s-field"><label for="an-d-kennung">Anmeldename</label>
                         <input type="text" id="an-d-kennung" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
                     <div class="s-field"><label for="an-d-passwort">Passwort</label>
@@ -1074,14 +1080,6 @@ function anmeldeDialog() {
         const meldung = overlay.querySelector('.an-meldung');
         feldK.value = letzte;
         (letzte ? feldP : feldK).focus();
-        // ab 1.55-21: Firmenkonto anbieten, wenn auf dem Server eingerichtet
-        Promise.resolve(window.asicAnmeldung).then(st => {
-            if (!st || !st.entra) return;
-            const fk = overlay.querySelector('.an-dialog-fk');
-            const seite = (location.pathname.split('/').pop() || 'index.html');
-            fk.querySelector('[data-fk]').href = nasUrl('entra.php') + '?start=1&ziel=' + encodeURIComponent(/^[a-z0-9-]+\.html$/.test(seite) ? seite : 'index.html');
-            fk.hidden = false;
-        }).catch(() => {});
         const ende = ok => {
             overlay.remove();
             document.documentElement.classList.remove('srv-offen');
@@ -1358,12 +1356,13 @@ function istMarktDatensatz(x) {
 }
 
 function begehungAusDatensatz(x) {
-    if (!istMarktDatensatz(x)) return x;
+    // ab 1.55-32: umgezogene Prüfpunkte (z. B. 3.3 -> 5.6) umstellen
+    if (!istMarktDatensatz(x)) return katalogUmzug(x);
     const b = Object.assign({}, x.audit);
     if (!b.companyInfo) b.companyInfo = x.companyInfo || {};
     if (x._nas) b._nas = x._nas;
     Object.defineProperty(b, '__markt', { value: x, enumerable: false });
-    return b;
+    return katalogUmzug(b);
 }
 
 // Merkt sich beim Oeffnen eines Markt-Datensatzes dessen uebrige Teile
@@ -1552,7 +1551,7 @@ async function openServerLoadDialog() {
             const zusatz = f.plzOrt && f.firma ? f.firma : '';
             return `
             <button type="button" class="srv-eintrag" data-datei="${escapeHtml(f.fileName)}">
-                <span class="srv-markt">${f.marktnummer ? 'Markt ' + escapeHtml(f.marktnummer) : 'ohne Marktnummer'}${fassungVon(f.fileName) ? ' <span class="srv-fassung">Fassung ' + fassungVon(f.fileName) + '</span>' : ''}</span>
+                <span class="srv-markt">${f.marktnummer ? 'Markt ' + escapeHtml(f.marktnummer) : 'ohne Marktnummer'}${fassungVon(f.fileName) ? ' <span class="srv-fassung">Fassung ' + fassungVon(f.fileName) + '</span>' : ''}${f.altbestand ? ' <span class="srv-badge srv-badge-alt">aus Alt-PDF</span>' : ''}</span>
                 <span class="srv-datum">${escapeHtml(f.datum || '–')}</span>
                 <span class="srv-ort">${escapeHtml(ort)}${zusatz ? ' · ' + escapeHtml(zusatz) : ''}</span>
                 <span class="srv-meta">${escapeHtml(formatGespeichert(f.savedAt))}${f.von ? ' von ' + escapeHtml(f.von) : ''}${vorWieLange(f.savedAt) ? ' · ' + escapeHtml(vorWieLange(f.savedAt)) : ''}${offenAnderswo(offenListe, f.fileName) ? '<span class="srv-badge srv-badge-offen">' + escapeHtml(offenKurztext(offenAnderswo(offenListe, f.fileName))) + '</span>' : (kuerzlichGespeichert(f.savedAt) && f.fileName !== offen ? '<span class="srv-badge srv-badge-frisch">kürzlich gespeichert</span>' : '')}${f.fileName === offen ? '<span class="srv-badge">auf diesem Gerät geöffnet</span>' : ''}</span>
@@ -2987,7 +2986,8 @@ const QUELLEN_NAMEN = {
     'REACH-Verordnung': 'REACH-Verordnung',
     'CLP-Verordnung': 'CLP-Verordnung',
     'Aufzugsrichtlinie': 'Aufzugsrichtlinie 2014/33/EU',
-    'Maschinenrichtlinie': 'Maschinenrichtlinie'
+    'Maschinenrichtlinie': 'Maschinenrichtlinie',
+    'PrüfVO NRW': 'PrüfVO NRW'
 };
 
 function quellenAusText(text) {
@@ -3801,8 +3801,8 @@ async function buildPdf(includeChecklist, includeFotos) {
         },
         {
             key: 'marktleitung',
-            label: 'Marktleitung',
-            name: state.companyInfo.marktleitung
+            label: 'Verantwortliche Person',
+            name: unterschriftName(state.companyInfo)
         }
     ].forEach((sig, i) => {
 
@@ -4118,7 +4118,7 @@ function versandLuecken(mode) {
             luecken.push({ text: 'Aktionsplan: ' + (ohne.length === 1 ? '1 Maßnahme' : ohne.length + ' Maßnahmen') + ' ohne Zuständigkeit', ziel: 'massnahme:' + ohne[0].id });
         }
         const sig = state.signatures || {};
-        const fehlen = [['pruefer', 'Prüfer'], ['marktleitung', 'Marktleitung']].filter(([k]) => !sig[k]);
+        const fehlen = [['pruefer', 'Prüfer'], ['marktleitung', 'verantwortliche Person']].filter(([k]) => !sig[k]);
         if (fehlen.length) {
             luecken.push({ text: 'Unterschrift fehlt: ' + fehlen.map(f => f[1]).join(' und '), ziel: 'unterschrift:' + fehlen[0][0] });
         }
@@ -4505,7 +4505,7 @@ const OPTIONAL_CATEGORIES = {
         'Keine Flüssiggasflaschen im Markt vorhanden',
 
     'sonstiges':
-        'Keine sonstigen Feststellungen'
+        'Keine sonstigen Feststellungen (freie Prüfpunkte)'
 };
 
 // ===== Checkliste rendern (index.html) =====
@@ -4544,7 +4544,7 @@ function toggleSubgroupNotApplicable(categoryId, groupIndex, checked) {
 function renderCategoryItems(category, locked, forceOpenAll) {
     const hasGroups = category.items.some(item => item.group);
     if (!hasGroups) {
-        return category.items.map(item => renderItem(item, locked)).join('');
+        return category.items.map(item => renderItem(item, locked && schalterBetrifft(category, item))).join('');
     }
 
     const groups = [];
@@ -4774,6 +4774,13 @@ function toggleCategory(categoryId) {
 }
 
 // ===== "Nicht vorhanden"-Schalter fuer optionale Kategorien =====
+// Ab 1.55-32 hat "Sonstiges" neben den freien Pruefpunkten einen festen
+// Pruefpunkt (25.3 Paletten). Der Schalter "Keine sonstigen Feststellungen"
+// gilt dort nur fuer die freien Pruefpunkte.
+function schalterBetrifft(category, item) {
+    return !category || category.id !== 'sonstiges' || !!(item && item.frei);
+}
+
 function toggleNotApplicable(categoryId, checked) {
     state.notApplicable[categoryId] =
         checked;
@@ -4785,7 +4792,7 @@ function toggleNotApplicable(categoryId, checked) {
 
     if (checked && category) {
 
-        category.items.forEach(item => {
+        category.items.filter(item => schalterBetrifft(category, item)).forEach(item => {
 
             state.ratings[item.id] =
                 'na';
@@ -4828,7 +4835,7 @@ function setRating(itemId, rating) {
         if (
             category &&
             category.items.some(
-                i => i.id === itemId
+                i => i.id === itemId && schalterBetrifft(category, i)
             )
         ) {
             return;
@@ -5254,7 +5261,7 @@ function buildFollowUpState(record) {
     const neu = defaultState();
     const ci = (record && record.companyInfo) || {};
     const vorDatum = ci.datum || '';
-    neu.companyInfo = { ...neu.companyInfo, ...ci, datum: todayIsoLocal() };
+    neu.companyInfo = { ...neu.companyInfo, ...ci, datum: todayIsoLocal(), verantwortlich: '' };
     neu.notApplicable = { ...((record && record.notApplicable) || {}) };
     neu.subgroupNotApplicable = { ...((record && record.subgroupNotApplicable) || {}) };
     // Freie Pruefpunkte: Text immer uebernehmen (auch wenn zuletzt OK)
@@ -5864,3 +5871,70 @@ if ('serviceWorker' in navigator) {
         }
     );
 }
+
+// ==========================================================================
+// iPad/iPhone: untere Aktionsleiste fest unten halten (ab 1.55-29, 1.55-30)
+// --------------------------------------------------------------------------
+// Safari hängt Elemente mit "position: fixed" an den Layout-Bereich. Ist die
+// Bildschirmtastatur offen, rutscht die Leiste nach oben in die Seite und
+// blieb danach gelegentlich dort hängen. Abhilfe: nur solange ein Eingabefeld
+// den Fokus hat UND der sichtbare Bereich deutlich kleiner geworden ist
+// (Tastatur offen), blendet die Leiste aus. Sonst ist sie immer sichtbar –
+// auch bei Seitenzoom oder Vergrößerung (1.55-29 blendete dabei fälschlich
+// dauerhaft aus). Auf PCs (ohne Touch) ändert sich nichts.
+// ==========================================================================
+(function aktionsleisteUntenHalten() {
+    const touch = ('ontouchstart' in window) || (navigator.maxTouchPoints || 0) > 0;
+    const vv = window.visualViewport || null;
+    if (!touch || !vv) return;
+    const root = document.documentElement;
+    let basis = 0;      // Höhe des sichtbaren Bereichs ohne Tastatur
+    let timer = null;
+
+    function istEingabe(el) {
+        if (!el || !el.matches) return false;
+        return el.matches('textarea, [contenteditable="true"], input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="file"]):not([type="range"]):not([type="color"])');
+    }
+
+    // Höhe unabhängig von Zoom/Vergrößerung (in CSS-Pixeln des Layouts)
+    function hoehe() {
+        return vv.height * (vv.scale || 1);
+    }
+
+    function pruefen() {
+        const h = hoehe();
+        const eingabe = istEingabe(document.activeElement);
+        if (!eingabe) {
+            basis = h;
+            root.classList.remove('leiste-weg');
+            return;
+        }
+        if (h > basis) basis = h;
+        const tastatur = basis > 0 && (basis - h) > Math.max(150, basis * 0.2);
+        root.classList.toggle('leiste-weg', tastatur);
+    }
+
+    function spaeterPruefen(neuAusrichten) {
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+            const war = root.classList.contains('leiste-weg');
+            pruefen();
+            // Safari lässt die Seite nach dem Schließen der Tastatur gelegentlich
+            // verschoben stehen – ein Scroll an dieselbe Stelle richtet sie neu aus.
+            if ((neuAusrichten || war) && !root.classList.contains('leiste-weg')) {
+                window.scrollTo(window.scrollX, window.scrollY);
+            }
+        }, 150);
+    }
+
+    basis = hoehe();
+    document.addEventListener('focusin', () => spaeterPruefen(false));
+    document.addEventListener('focusout', () => spaeterPruefen(true));
+    vv.addEventListener('resize', () => spaeterPruefen(true));
+    window.addEventListener('orientationchange', () => { basis = 0; spaeterPruefen(true); });
+    window.addEventListener('pageshow', () => spaeterPruefen(true));
+    // Sicherung: jede Berührung außerhalb eines Eingabefelds zeigt die Leiste wieder
+    document.addEventListener('touchend', () => {
+        if (!istEingabe(document.activeElement)) root.classList.remove('leiste-weg');
+    }, { passive: true });
+})();

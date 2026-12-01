@@ -366,7 +366,7 @@ function renderTeamArchiveList() {
         return `
         <div class="archive-item card ta-karte" data-filename="${escapeHtml(entry.fileName)}">
             <div class="ta-kopf">
-                <span class="srv-markt">${entry.marktnummer ? 'Markt ' + escapeHtml(entry.marktnummer) : 'ohne Marktnummer'}${fassungVon(entry.fileName) ? ' <span class="srv-fassung">Fassung ' + fassungVon(entry.fileName) + '</span>' : ''}</span>
+                <span class="srv-markt">${entry.marktnummer ? 'Markt ' + escapeHtml(entry.marktnummer) : 'ohne Marktnummer'}${fassungVon(entry.fileName) ? ' <span class="srv-fassung">Fassung ' + fassungVon(entry.fileName) + '</span>' : ''}${entry.altbestand ? ' <span class="srv-badge srv-badge-alt" title="Aus einem älteren PDF eingelesen">aus Alt-PDF</span>' : ''}</span>
                 <span class="srv-datum">${escapeHtml(entry.datum || '–')}</span>
             </div>
             <div class="srv-ort">${escapeHtml(ort)}${escapeHtml(zusatz)}</div>

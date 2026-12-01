@@ -67,7 +67,8 @@ function getAllArchivedAudits() {
     return openArchiveDB().then(db => new Promise((resolve, reject) => {
         const tx = db.transaction(ARCHIVE_STORE, 'readonly');
         const req = tx.objectStore(ARCHIVE_STORE).index('createdAt').getAll();
-        req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.createdAt - a.createdAt));
+        // ab 1.55-32: umgezogene Prüfpunkte (z. B. 3.3 -> 5.6) umstellen
+        req.onsuccess = () => resolve((req.result || []).map(r => (typeof katalogUmzug === 'function' ? katalogUmzug(r) : r)).sort((a, b) => b.createdAt - a.createdAt));
         req.onerror = () => reject(req.error || new Error('Archiv konnte nicht geladen werden.'));
     }));
 }
@@ -76,7 +77,7 @@ function getArchivedAudit(id) {
     return openArchiveDB().then(db => new Promise((resolve, reject) => {
         const tx = db.transaction(ARCHIVE_STORE, 'readonly');
         const req = tx.objectStore(ARCHIVE_STORE).get(id);
-        req.onsuccess = () => resolve(req.result || null);
+        req.onsuccess = () => resolve(req.result ? (typeof katalogUmzug === 'function' ? katalogUmzug(req.result) : req.result) : null);
         req.onerror = () => reject(req.error || new Error('Begehung konnte nicht geladen werden.'));
     }));
 }

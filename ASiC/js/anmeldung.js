@@ -68,15 +68,10 @@
             : 'Der Server ist gerade nicht erreichbar. Bitte später erneut versuchen.';
     }
 
-    // notfall (ab 1.55-22): Firmenkonto mit Notfall-Passwort
-    function passwortAnsicht(erzwungen, kennung, notfall) {
-        el('passwort-text').textContent = notfall
-            ? (erzwungen
-                ? 'Sie haben ein Notfall-Passwort erhalten. Bitte jetzt ein eigenes Notfall-Passwort festlegen. Es gilt nur in ASiC Handel – im Alltag melden Sie sich weiter mit dem Firmenkonto an.'
-                : 'Hier ändern Sie Ihr Notfall-Passwort für ASiC Handel. Das Passwort Ihres Firmenkontos ändern Sie bei Microsoft.')
-            : (erzwungen
-                ? 'Sie haben ein Startpasswort erhalten. Bitte jetzt ein eigenes Passwort festlegen.'
-                : 'Hier können Sie Ihr Passwort ändern.');
+    function passwortAnsicht(erzwungen, kennung) {
+        el('passwort-text').textContent = erzwungen
+            ? 'Sie haben ein Startpasswort erhalten. Bitte jetzt ein eigenes Passwort festlegen.'
+            : 'Hier können Sie Ihr Passwort ändern.';
         el('btn-passwort-abbrechen').hidden = erzwungen;
         el('pw-kennung').value = kennung || '';
         el('pw-regel').textContent = 'Mindestens ' + minLaenge + ' Zeichen. Tipp: ein kurzer Satz ist leichter zu merken und schwer zu erraten.';
@@ -113,7 +108,7 @@
                 try { localStorage.setItem('asicAnmeldename', kennung); } catch (err) {}
                 if (j.benutzer && j.benutzer.mussAendern) {
                     el('pw-alt').value = passwort;
-                    passwortAnsicht(true, j.benutzer.kennung, !!j.benutzer.notfall);
+                    passwortAnsicht(true, j.benutzer.kennung);
                     el('pw-alt').closest('.s-field').hidden = true;
                     el('pw-neu').focus();
                 } else {
@@ -173,40 +168,8 @@
             knopf.disabled = false;
         }
     });
+
     el('btn-passwort-abbrechen').addEventListener('click', weiter);
-
-    // Ab 1.55-21: Anmeldung mit dem Firmenkonto (Microsoft Entra ID)
-    const ENTRA_MELDUNGEN = {
-        aus: 'Die Anmeldung mit dem Firmenkonto ist auf diesem Server nicht eingerichtet.',
-        technik: 'Die Anmeldung mit dem Firmenkonto hat technisch nicht geklappt. Bitte später erneut versuchen oder die IT ansprechen.',
-        abgelaufen: 'Die Anmeldung hat zu lange gedauert oder wurde in einem anderen Fenster begonnen. Bitte erneut auf „Mit Firmenkonto anmelden“ tippen.',
-        abgebrochen: 'Die Anmeldung bei Microsoft wurde abgebrochen.',
-        microsoft: 'Microsoft hat die Anmeldung abgelehnt. Bitte die IT ansprechen.',
-        ungueltig: 'Die Antwort von Microsoft war ungültig. Bitte erneut versuchen.',
-        keinerolle: 'Ihr Firmenkonto ist für ASiC Handel nicht freigeschaltet. Bitte einen Administrator oder die IT ansprechen.',
-        gesperrt: 'Ihr Konto ist in ASiC Handel gesperrt. Bitte einen Administrator ansprechen.',
-        gebremst: 'Zu viele fehlgeschlagene Anmeldungen von diesem Netz. Bitte in einigen Minuten erneut versuchen.'
-    };
-
-    function firmenkontoAnzeigen(s) {
-        el('an-firmenkonto').hidden = false;
-        el('btn-firmenkonto').href = 'entra.php?start=1&ziel=' + encodeURIComponent(ziel);
-        el('an-text').textContent = s.nurFirmenkonto
-            ? 'Bitte mit Ihrem Firmenkonto (Microsoft) anmelden.'
-            : 'Mit Ihrem Firmenkonto (Microsoft) oder mit Anmeldename und ASiC-Passwort anmelden.';
-        if (s.nurFirmenkonto) {
-            el('an-passwortteil').hidden = true;
-            el('an-oder').hidden = true;
-            el('btn-notfall').hidden = false;
-        }
-        const grund = params.get('entra');
-        if (grund) el('meldung-firmenkonto').textContent = ENTRA_MELDUNGEN[grund] || ENTRA_MELDUNGEN.technik;
-    }
-    el('btn-notfall').addEventListener('click', () => {
-        el('an-passwortteil').hidden = false;
-        el('btn-notfall').hidden = true;
-        el('an-kennung').focus();
-    });
 
     // Beim Öffnen: Ist die Anmeldung eingeschaltet, ist man schon angemeldet?
     (async function start() {
@@ -233,16 +196,12 @@
             setTimeout(weiter, 1500);
             return;
         }
-        if (s.angemeldet && nurPasswort && s.benutzer && s.benutzer.quelle === 'entra' && !s.benutzer.notfall) {
-            hinweis('Passwort bei Microsoft', 'Sie melden sich mit dem Firmenkonto an. Das Passwort ändern Sie bei Microsoft (Firmenkonto), nicht in ASiC Handel.', true);
-            return;
-        }
         if (s.angemeldet && s.benutzer && s.benutzer.mussAendern) {
-            passwortAnsicht(true, s.benutzer.kennung, !!s.benutzer.notfall);
+            passwortAnsicht(true, s.benutzer.kennung);
             return;
         }
         if (s.angemeldet && nurPasswort) {
-            passwortAnsicht(false, s.benutzer && s.benutzer.kennung, !!(s.benutzer && s.benutzer.notfall));
+            passwortAnsicht(false, s.benutzer && s.benutzer.kennung);
             return;
         }
         if (s.angemeldet) {
@@ -250,9 +209,5 @@
             return;
         }
         zeige('form-anmelden');
-        if (s.entra) {
-            firmenkontoAnzeigen(s);
-            if (!params.get('entra')) el('btn-firmenkonto').focus();
-        }
     })();
 })();

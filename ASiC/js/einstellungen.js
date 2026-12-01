@@ -579,24 +579,20 @@ async function initAnmeldung() {
     const b = s.benutzer;
     bereich.hidden = false;
     document.getElementById('an-wer').textContent = 'Angemeldet als ' + b.name + ' (' + b.kennung + ') · '
-        + (b.rolle === 'admin' ? 'Administrator' : 'Prüfer') + (b.quelle === 'entra' ? ' · Firmenkonto' : '');
-    // ab 1.55-21: Firmenkonten ändern ihr Passwort bei Microsoft;
-    // ab 1.55-22: mit Notfall-Passwort lässt sich dieses hier ändern
-    const pwKnopf = document.getElementById('btn-an-passwort');
-    if (pwKnopf && b.quelle === 'entra') {
-        if (b.notfall) pwKnopf.textContent = 'Notfall-Passwort ändern';
-        else pwKnopf.hidden = true;
-    }
+        + (b.rolle === 'admin' ? 'Administrator' : 'Prüfer');
     const ende = s.ende ? new Date(s.ende) : null;
     if (ende && !isNaN(ende)) {
         document.getElementById('an-bis').textContent = 'Die Anmeldung gilt bis '
             + ende.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', '
-            + ende.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr. Danach fragt die App beim nächsten Speichern oder Öffnen erneut nach der Anmeldung.';
+            + ende.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr. Danach fragt die App beim nächsten Speichern oder Öffnen erneut nach dem Passwort.';
     }
     document.getElementById('btn-an-benutzer').hidden = b.rolle !== 'admin';
     document.getElementById('btn-an-pdf').hidden = !b.pdfLesen;
     // ab 1.55-16: direkt zum Jahresbericht (Benutzerverwaltung, nur Administratoren)
     document.getElementById('btn-an-jahresbericht').hidden = b.rolle !== 'admin';
+    // ab 1.55-28: Alt-PDFs einlesen (nur Administratoren)
+    const altpdf = document.getElementById('btn-an-altpdf');
+    if (altpdf) altpdf.hidden = b.rolle !== 'admin';
     // bebilderte Anleitung für Administratoren
     const adminAnleitung = document.getElementById('btn-an-adminanleitung');
     if (adminAnleitung) adminAnleitung.hidden = b.rolle !== 'admin';

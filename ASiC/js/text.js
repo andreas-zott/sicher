@@ -51,6 +51,7 @@ const MEASURE_SOURCES = {
         'DIN EN 378 – Kälteanlagen und Wärmepumpen, sicherheitstechnische und umweltrelevante Anforderungen',
         'TRBS 3121 – Betrieb von Aufzugsanlagen',
         'DIN 14406-4 – Tragbare Feuerlöscher, Instandhaltung',
+        'DIN 18232-2 / DIN EN 12101-2 – Rauch- und Wärmefreihaltung, natürliche Rauchabzugsanlagen (Wartung)',
         'DIN EN 15635 – Ortsfeste Regalsysteme aus Stahl, Nutzung und Instandhaltung',
         'DIN V VDE V 0108-100 / DIN EN 50172 – Sicherheitsbeleuchtungsanlagen',
         'DIN 18040-1 – Barrierefreies Bauen, öffentlich zugängliche Gebäude',
@@ -69,6 +70,7 @@ const MEASURE_SOURCES = {
         'SGB IX – insbesondere § 167 Abs. 2',
         'BetrVG – insbesondere §§ 75, 81, 82',
         'BGB – § 618 (Fürsorgepflicht des Arbeitgebers)',
+        'PrüfVO NRW – § 2 Prüfung technischer Anlagen in Sonderbauten (z. B. Rauchabzugsanlagen), entsprechende Prüfverordnungen der anderen Länder',
         'PSA-Benutzungsverordnung – § 2',
         'Lastenhandhabungsverordnung (LasthandhabV)',
         'Lebensmittelhygiene-Verordnung (LMHV)',
@@ -217,6 +219,11 @@ const MEASURES_TEXT = {
             einfach: 'Nutzen Sie Technik- und Heizräume nicht als Lagerfläche.',
             bghw: 'Nutzen Sie Technik- und Heizräume gemäß DGUV Vorschrift 1 und DGUV Regel 108-601 „Branche Einzelhandel“ ausschließlich zweckgebunden und nicht als Lagerfläche.',
             rechtlich: 'Technik- und Heizräume sind ausschließlich zweckgebunden zu nutzen; eine Zweckentfremdung als Lagerfläche ist zu unterbinden. Die Zweckbindung ist Bestandteil der brandschutzrechtlichen Nutzungsgenehmigung; eine Zweckentfremdung kann die Betriebserlaubnis gefährden.'
+        },
+        "2.16": {
+            einfach: 'Lassen Sie die Rauch- und Wärmeabzugsanlage (RWA) regelmäßig von einer Fachfirma warten (üblich: mindestens einmal im Jahr) und die vorgeschriebenen Prüfungen durch einen Prüfsachverständigen durchführen. Bewahren Sie die Nachweise auf, beheben Sie festgestellte Mängel und halten Sie die RWA-Taster frei zugänglich und gekennzeichnet.',
+            bghw: 'Lassen Sie die Rauch- und Wärmeabzugsanlage als Teil des betrieblichen Brandschutzes (ASR A2.2, DGUV Regel 108-601 „Branche Einzelhandel“) regelmäßig instand halten: Wartung durch eine Fachfirma nach Herstellerangaben und DIN 18232-2 bzw. DIN EN 12101-2 (üblich: mindestens jährlich), wiederkehrende Prüfung durch Prüfsachverständige nach der Prüfverordnung des Landes. Dokumentieren Sie Wartung, Prüfung und Mängelbeseitigung und halten Sie RWA-Bedienstellen frei zugänglich und gekennzeichnet.',
+            rechtlich: 'Rauchabzugsanlagen sind sicherheitstechnische Anlagen nach Bauordnungsrecht. In Sonderbauten – u. a. Verkaufsstätten mit mehr als 2 000 m² Verkaufsfläche – sind sie vor der ersten Inbetriebnahme, nach wesentlichen Änderungen und wiederkehrend durch Prüfsachverständige zu prüfen; in NRW nach § 2 PrüfVO NRW: maschinelle Rauchabzugsanlagen alle 3 Jahre, natürliche Rauchabzugsanlagen alle 6 Jahre. Die Prüfberichte sind mindestens sechs Jahre aufzubewahren, festgestellte Mängel unverzüglich zu beseitigen. Unabhängig davon ist die Anlage nach Herstellerangaben und DIN 18232-2 durch eine Fachfirma zu warten; Auflagen aus Baugenehmigung und Brandschutzkonzept gehen vor. Die Funktionsfähigkeit ist zudem Teil der Brandschutzmaßnahmen nach § 10 ArbSchG und ASR A2.2.'
         }
     },
     "Sozialräume": {        "3.1": {
@@ -228,11 +235,6 @@ const MEASURES_TEXT = {
             einfach: 'Stellen Sie Kaffeemaschine und andere heiße Geräte auf eine feuerfeste Unterlage.',
             bghw: 'Stellen Sie hitzeentwickelnde Geräte wie die Kaffeemaschine gemäß DGUV Vorschrift 1 und DGUV Regel 108-601 „Branche Einzelhandel“ auf eine nicht brennbare Unterlage.',
             rechtlich: 'Kaffeemaschine und andere hitzeentwickelnde Geräte sind auf Grundlage der Gefährdungsbeurteilung und der Anforderungen an den Brandschutz so aufzustellen und zu betreiben, dass Brandgefährdungen vermieden werden (§§ 3, 4 ArbSchG; § 4 ArbStättV; ASR A2.2). Der erforderliche Sicherheitsabstand zu brennbaren Materialien richtet sich nach Herstellerangaben und der Gefährdungsbeurteilung (§ 5 ArbSchG).'
-        },
-        "3.3": {
-            einfach: 'Lassen Sie elektrische Betriebsmittel in den anhand der Gefährdungsbeurteilung festgelegten Fristen prüfen. Prüffristen müssen zu Einsatzbedingungen und Beanspruchung passen; erkennbare Mängel sind sofort zu beseitigen bzw. das Gerät ist außer Betrieb zu nehmen.',
-            bghw: 'Prüfen Sie ortsveränderliche elektrische Betriebsmittel gemäß DGUV Vorschrift 3 in angemessenen, anhand der Gefährdungsbeurteilung festgelegten Intervallen. Die Durchführungsanweisung nennt sechs Monate als Richtwert; die Frist kann anhand der Einsatzbedingungen und der bei Prüfungen festgestellten Fehlerquote angepasst werden.',
-            rechtlich: 'Nach § 5 DGUV Vorschrift 3 sind elektrische Anlagen und Betriebsmittel auf ordnungsgemäßen Zustand zu prüfen. Für ortsveränderliche elektrische Betriebsmittel nennt die Durchführungsanweisung einen Richtwert von sechs Monaten. Die konkrete Prüffrist ist unter Berücksichtigung von Einsatzbedingungen, Beanspruchung und Fehlerquote festzulegen.'
         },
         "3.4": {
             einfach: 'Halten Sie den Pausenraum frei von Lagergut, damit er wirklich der Erholung dient.',
@@ -295,6 +297,17 @@ const MEASURES_TEXT = {
             einfach: 'Vermeiden Sie provisorische Verkabelungen – lassen Sie alles fest installieren.',
             bghw: 'Vermeiden Sie provisorische elektrische Installationen gemäß DGUV Vorschrift 3 und der DGUV Regel 108-601 und lassen Sie dauerhafte Lösungen durch eine Elektrofachkraft einrichten.',
             rechtlich: 'Provisorische elektrische Installationen sind zu vermeiden und durch fachgerechte, dauerhafte Installationen zu ersetzen (DGUV Vorschrift 3). Elektrische Anlagen und Betriebsmittel dürfen nur von einer Elektrofachkraft oder unter deren Leitung und Aufsicht errichtet, geändert und instand gehalten werden (§ 3 Abs. 1 DGUV Vorschrift 3).'
+        },
+        // bis 1.55-31 Prüfpunkt 3.3 (Sozialräume)
+        "5.6": {
+            einfach: 'Lassen Sie elektrische Betriebsmittel in den anhand der Gefährdungsbeurteilung festgelegten Fristen prüfen. Prüffristen müssen zu Einsatzbedingungen und Beanspruchung passen; erkennbare Mängel sind sofort zu beseitigen bzw. das Gerät ist außer Betrieb zu nehmen.',
+            bghw: 'Prüfen Sie ortsveränderliche elektrische Betriebsmittel gemäß DGUV Vorschrift 3 in angemessenen, anhand der Gefährdungsbeurteilung festgelegten Intervallen. Die Durchführungsanweisung nennt sechs Monate als Richtwert; die Frist kann anhand der Einsatzbedingungen und der bei Prüfungen festgestellten Fehlerquote angepasst werden.',
+            rechtlich: 'Nach § 5 DGUV Vorschrift 3 sind elektrische Anlagen und Betriebsmittel auf ordnungsgemäßen Zustand zu prüfen. Für ortsveränderliche elektrische Betriebsmittel nennt die Durchführungsanweisung einen Richtwert von sechs Monaten. Die konkrete Prüffrist ist unter Berücksichtigung von Einsatzbedingungen, Beanspruchung und Fehlerquote festzulegen.'
+        },
+        "5.7": {
+            einfach: 'Lassen Sie Reinigungsmaschinen und -geräte (z. B. Scheuersaugmaschine, Kehrmaschine, Hochdruckreiniger, Staubsauger) regelmäßig von einer Fachkraft prüfen und warten und kennzeichnen Sie die Prüfung mit einer Prüfplakette. Vor jeder Benutzung auf sichtbare Schäden an Gehäuse, Kabel und Stecker achten; beschädigte Geräte sofort aus dem Verkehr ziehen und reparieren lassen.',
+            bghw: 'Prüfen Sie elektrisch betriebene Reinigungsmaschinen und -geräte als ortsveränderliche Betriebsmittel nach DGUV Vorschrift 3 (Richtwert der Durchführungsanweisung: sechs Monate, Anpassung nach Einsatzbedingungen und Fehlerquote) und warten Sie sie nach Herstellerangaben. Hochdruckreiniger (Flüssigkeitsstrahler) sind nach DGUV Regel 100-500 Kapitel 2.36 mindestens alle 12 Monate durch eine zur Prüfung befähigte Person zu prüfen; das Ergebnis ist schriftlich festzuhalten und am Gerät nachzuweisen (z. B. Prüfplakette). Halten Sie Betriebsanweisungen bereit und unterweisen Sie die Beschäftigten.',
+            rechtlich: 'Reinigungsmaschinen und -geräte sind Arbeitsmittel; Art, Umfang und Fristen der Prüfungen sind in der Gefährdungsbeurteilung festzulegen, die Prüfungen sind durch zur Prüfung befähigte Personen durchzuführen und zu dokumentieren (§§ 3, 4, 14 BetrSichV; TRBS 1201). Für die elektrische Sicherheit gilt § 5 DGUV Vorschrift 3 (Richtwert für ortsveränderliche Betriebsmittel nach der Durchführungsanweisung: sechs Monate). Flüssigkeitsstrahler (Hochdruckreiniger) sind nach DGUV Regel 100-500 Kapitel 2.36 vor der ersten Inbetriebnahme, nach Änderungen oder Instandsetzungen sicherheitsrelevanter Teile, nach mehr als sechsmonatiger Betriebsunterbrechung und mindestens alle 12 Monate zu prüfen. Beschäftigte sind anhand einer Betriebsanweisung zu unterweisen (§ 12 BetrSichV).'
         }
     },
     "CO2 Kühleinrichtungen": {        "6.1": {
@@ -1103,6 +1116,14 @@ const MEASURES_TEXT = {
             einfach: 'Sorgen Sie im Servicebereich für ausreichendes, funktionsfähiges und möglichst blendfreies Licht, damit die dortigen Arbeiten sicher ausgeführt werden können.',
             bghw: 'Stellen Sie im Servicebereich eine ausreichende Beleuchtung entsprechend den dort tatsächlich ausgeführten Tätigkeiten und Sehaufgaben sicher. Defekte Leuchten, auffällige Dunkelzonen und störende Blendung sind zu beseitigen.',
             rechtlich: 'Nach ArbStättV in Verbindung mit ASR A3.4 muss die Beleuchtung den jeweiligen Tätigkeiten und Sehaufgaben entsprechen. Der konkret erforderliche Mindestwert richtet sich nach der tatsächlichen Nutzung des Servicebereichs; eine pauschale Zuordnung zu einem einzelnen Tabellenwert ist ohne nähere Tätigkeitsbestimmung nicht sachgerecht.'
+        }
+    },
+
+    "Sonstiges": {
+        "25.3": {
+            einfach: 'Stellen Sie leere Paletten nicht hochkant auf – sie können umkippen und Personen verletzen. Paletten flach und lotrecht stapeln, nur bis zur festgelegten Höhe, und nicht in Verkehrswegen oder vor Notausgängen abstellen. Beschädigte Paletten aussortieren.',
+            bghw: 'Lagern Sie Paletten nach DGUV Information 208-061 „Lagereinrichtungen und Ladungsträger“ und der DGUV Regel 108-601 „Branche Einzelhandel“ flach, standsicher und lotrecht gestapelt; Paletten nicht hochkant stellen (Kipp- und Quetschgefahr). Zulässige Stapelhöhe festlegen und einhalten, Verkehrswege freihalten, schadhafte Paletten der Benutzung entziehen und die Beschäftigten unterweisen.',
+            rechtlich: 'Stapel sind so zu errichten, dass Beschäftigte durch umfallende oder herabfallende Gegenstände nicht gefährdet werden; die Maßnahmen sind auf Grundlage der Gefährdungsbeurteilung festzulegen (§§ 3, 4, 5 ArbSchG; § 3a ArbStättV; DGUV Vorschrift 1). Konkretisiert wird dies durch DGUV Information 208-061 (Standsicherheit, zulässige Belastung, lotrechtes Stapeln, schadhafte Ladungsträger aus dem Verkehr ziehen). Verkehrswege und Notausgänge sind freizuhalten (ASR A1.8, ASR A2.3). Die Beschäftigten sind zu unterweisen (§ 12 ArbSchG).'
         }
     },
 

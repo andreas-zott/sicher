@@ -985,21 +985,27 @@ document.addEventListener(
 
         if (sigMarktleitungName) {
 
+            // ab 1.55-31: "Verantwortliche Person" – vorbelegt mit der
+            // Marktleitung, eine Änderung hier ändert die Betriebsdaten NICHT.
             sigMarktleitungName.value =
-                state.companyInfo.marktleitung || '';
+                unterschriftName(state.companyInfo);
 
 
             sigMarktleitungName.addEventListener(
                 'change',
                 () => {
 
-                    state.companyInfo.marktleitung =
-                        sigMarktleitungName.value;
+                    const name = sigMarktleitungName.value.trim();
+                    const ml = String(state.companyInfo.marktleitung || '').trim();
 
+                    state.companyInfo.verantwortlich =
+                        name === ml ? '' : name;
+
+                    if (!name) {
+                        sigMarktleitungName.value = ml;
+                    }
 
                     saveState();
-
-                    renderCompanyInfoStrip();
                 }
             );
         }

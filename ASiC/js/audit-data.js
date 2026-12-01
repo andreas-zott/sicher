@@ -35,7 +35,8 @@ const AUDIT_CATEGORIES = [
             { id: "2.12", text: "Ist die Brandmeldeanlage funktionsfähig?" },
             { id: "2.13", text: "Wird die Einfüllöffnung des Presscontainers nach Ladenschluss bzw. Betriebsende konsequent mechanisch verschlossen und gegen unbefugte Nutzung gesichert?" },
             { id: "2.14", text: "Sind die Technik- und Heizräume frei von brennbaren Materialien (z. B. Kisten, Kartons)?" },
-            { id: "2.15", text: "Sind die Technik- und Heizräume frei von Lagernutzung?" }
+            { id: "2.15", text: "Sind die Technik- und Heizräume frei von Lagernutzung?" },
+            { id: "2.16", text: "Sind die Rauch- und Wärmeabzugsanlagen (RWA) gewartet und geprüft, werden die Prüffristen eingehalten und sind die RWA-Bedienstellen frei zugänglich?" }
         ]
     },
     {
@@ -44,7 +45,8 @@ const AUDIT_CATEGORIES = [
         items: [
             { id: "3.1", text: "Sind die für den Betrieb vorgeschriebenen Arbeitsschutzvorschriften und betrieblichen Sicherheitsinformationen für die Beschäftigten zugänglich und ist eine Brandschutzordnung Teil A vorhanden bzw. ausgehängt, soweit sie für den Betrieb vorgeschrieben ist?" },
             { id: "3.2", text: "Sind die Kaffeemaschine und andere hitzeentwickelnde Geräte auf einer nicht brennbaren Unterlage abgestellt?" },
-            { id: "3.3", text: "Werden ortsveränderliche elektrische Betriebsmittel (z. B. Leitungen, Steckverbindungen, Leuchten, Geräte) in angemessenen Zeitabständen geprüft?" },
+            // 3.3 (ortsveränderliche elektrische Betriebsmittel) ist ab 1.55-32 Prüfpunkt 5.6
+            // unter „Elektrische Sicherheit“ – die Nummer 3.3 wird nicht neu vergeben.
             { id: "3.4", text: "Dient der Pausenraum primär der Erholung der Beschäftigten und ist er frei von größeren Mengen an betrieblichem Lagergut (z. B. Archivboxen)?" }
         ]
     },
@@ -68,7 +70,9 @@ const AUDIT_CATEGORIES = [
             { id: "5.2", text: "Sind von der Decke geführte Leitungen und Steckverbindungen durch geeignete mechanische Zugentlastungen (z. B. Stahlseile, Ketten oder spezielle Klemmvorrichtungen) so gesichert, dass keine Zugkräfte auf die elektrischen Kontaktstellen wirken?" },
             { id: "5.3", text: "Sind Steckdosen und Kabel in einwandfreiem Zustand?" },
             { id: "5.4", text: "Elektrische Steckverbindungen liegen nicht ungeschützt auf dem Boden, insbesondere in Bereichen (z. B. unter Kühl- oder Tiefkühltruhen)?" },
-            { id: "5.5", text: "Sind provisorische Installationen vermieden?" }
+            { id: "5.5", text: "Sind provisorische Installationen vermieden?" },
+            { id: "5.6", text: "Werden ortsveränderliche elektrische Betriebsmittel (z. B. Leitungen, Steckverbindungen, Leuchten, Geräte) in angemessenen Zeitabständen geprüft?" },
+            { id: "5.7", text: "Sind Reinigungsmaschinen und Reinigungsgeräte (z. B. Scheuersaugmaschine, Kehrmaschine, Hochdruckreiniger, Staubsauger) geprüft und gewartet, und ist die Prüfung nachgewiesen (z. B. Prüfplakette)?" }
         ]
     },
     {
@@ -351,12 +355,39 @@ const AUDIT_CATEGORIES = [
         id: "sonstiges",
         name: "Sonstiges",
         items: [
+            { id: "25.3", text: "Wird vermieden, dass Paletten hochkant gestellt oder gelagert werden (Kipp- und Quetschgefahr)?" },
             { id: "25.1", frei: true, text: "" },
             { id: "25.2", frei: true, text: "" }
         ]
     }
 
 ];
+
+// ===== Umgezogene Prüfpunkte (ab Ausgabestand 1.55-32) =====
+// Alte Nummer -> neue Nummer. Begehungen mit der alten Nummer (lokal, im
+// Verlauf, im Team-Archiv, JSON-Dateien) werden beim Einlesen umgestellt:
+// Bewertung, Beschreibung und Maßnahmen wandern mit. Alte Nummern werden
+// nie neu vergeben, damit die Umstellung beliebig oft laufen darf.
+const KATALOG_UMZUG = {
+    '3.3': '5.6'    // ortsveränderliche elektrische Betriebsmittel: Sozialräume -> Elektrische Sicherheit
+};
+
+function katalogUmzug(rec) {
+    if (!rec || typeof rec !== 'object') return rec;
+    Object.keys(KATALOG_UMZUG).forEach(alt => {
+        const neu = KATALOG_UMZUG[alt];
+        ['ratings', 'comments'].forEach(feld => {
+            const o = rec[feld];
+            if (!o || typeof o !== 'object' || !(alt in o)) return;
+            if (!(neu in o)) o[neu] = o[alt];
+            delete o[alt];
+        });
+        (Array.isArray(rec.measures) ? rec.measures : []).forEach(m => {
+            if (m && m.itemId === alt) m.itemId = neu;
+        });
+    });
+    return rec;
+}
 
 // IDs der freien Pruefpunkte (Kategorie "Sonstiges")
 const FREIE_PUNKT_IDS = AUDIT_CATEGORIES.reduce((ids, c) => ids.concat(c.items.filter(i => i.frei).map(i => i.id)), []);
