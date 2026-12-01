@@ -579,12 +579,19 @@ async function initAnmeldung() {
     const b = s.benutzer;
     bereich.hidden = false;
     document.getElementById('an-wer').textContent = 'Angemeldet als ' + b.name + ' (' + b.kennung + ') · '
-        + (b.rolle === 'admin' ? 'Administrator' : 'Prüfer');
+        + (b.rolle === 'admin' ? 'Administrator' : 'Prüfer') + (b.quelle === 'entra' ? ' · Firmenkonto' : '');
+    // ab 1.55-21: Firmenkonten ändern ihr Passwort bei Microsoft;
+    // ab 1.55-22: mit Notfall-Passwort lässt sich dieses hier ändern
+    const pwKnopf = document.getElementById('btn-an-passwort');
+    if (pwKnopf && b.quelle === 'entra') {
+        if (b.notfall) pwKnopf.textContent = 'Notfall-Passwort ändern';
+        else pwKnopf.hidden = true;
+    }
     const ende = s.ende ? new Date(s.ende) : null;
     if (ende && !isNaN(ende)) {
         document.getElementById('an-bis').textContent = 'Die Anmeldung gilt bis '
             + ende.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit' }) + ', '
-            + ende.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr. Danach fragt die App beim nächsten Speichern oder Öffnen erneut nach dem Passwort.';
+            + ende.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) + ' Uhr. Danach fragt die App beim nächsten Speichern oder Öffnen erneut nach der Anmeldung.';
     }
     document.getElementById('btn-an-benutzer').hidden = b.rolle !== 'admin';
     document.getElementById('btn-an-pdf').hidden = !b.pdfLesen;
@@ -752,8 +759,38 @@ const MK_SPALTEN = {
     plzOrt: ['plz/ort', 'plz ort', 'postleitzahl und ort'],
     email: ['markt-e-mail', 'markt-email', 'marktmail', 'markt e-mail', 'e-mail markt', 'e-mail', 'email', 'mail'],
     leitung: ['inhaber/geschäftsführer/marktmanager', 'marktmanager', 'marktleitung', 'marktleiter', 'marktleiterin', 'inhaber/marktmanager', 'geschäftsführer/marktmanager'],
-    bereich: ['bereich']
+    bereich: ['bereich'],
+    // ab Rev. 1.60 (Begehungsplanung)
+    gebietSifa: ['gebiet sifa', 'gebiet/sifa', 'sifa-gebiet', 'sifa gebiet'],
+    sifa: ['sifa', 'fachkraft für arbeitssicherheit'],
+    gebiet: ['gebiet'],
+    vertrieb: ['vertriebsleiter', 'vertriebsleitung', 'vertriebsleiterin'],
+    gbo: ['gbo', 'letzte gbo', 'gefährdungsbeurteilung'],
+    regel: ['letzte regelbegehung', 'regelbegehung (manuell)', 'letzte regelbegehung (manuell)']
 };
+
+// Datum aus Excel (Zahl), ISO oder TT.MM.JJJJ -> JJJJ-MM-TT ('' wenn keins)
+function mkDatum(wert) {
+    const s = String(wert == null ? '' : wert).trim();
+    if (!s) return '';
+    let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(s);
+    if (m) return m[1] + '-' + m[2] + '-' + m[3];
+    m = /^(\d{1,2})\.(\d{1,2})\.(\d{2,4})$/.exec(s);
+    if (m) {
+        const j = m[3].length === 2 ? '20' + m[3] : m[3];
+        return j + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+    }
+    if (/^\d{4,5}(\.\d+)?$/.test(s)) {
+        const d = new Date(Date.UTC(1899, 11, 30) + Math.floor(Number(s)) * 86400000);
+        if (d.getUTCFullYear() > 1990 && d.getUTCFullYear() < 2100) return d.toISOString().slice(0, 10);
+    }
+    return '';
+}
+
+function mkDatumDe(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    return m ? m[3] + '.' + m[2] + '.' + m[1] : '';
+}
 
 function mkKopfNormal(s) {
     return String(s || '').toLowerCase().replace(/\s*\/\s*/g, '/').replace(/\s+/g, ' ').trim();
@@ -787,7 +824,15 @@ function mkAusZeilen(zeilen) {
         if (/^\d{4}$/.test(plz)) plz = '0' + plz;
         let email = zelle(z, 'email').toLowerCase();
         if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) email = '';
-        const m = { nr, strasse: zelle(z, 'strasse'), plz, ort, email, leitung: zelle(z, 'leitung') };
+        // Sifa und Gebiet: "8 Zott" -> Gebiet 8, Sifa Zott (Spalte "Gebiet SIFA")
+        let gebiet = zelle(z, 'gebiet'), sifa = zelle(z, 'sifa');
+        const gs = zelle(z, 'gebietSifa');
+        if (gs) {
+            const g = /^(\d+)\s*(.*)$/.exec(gs);
+            if (g) { gebiet = gebiet || g[1]; sifa = sifa || g[2].trim(); } else sifa = sifa || gs;
+        }
+        const m = { nr, strasse: zelle(z, 'strasse'), plz, ort, email, leitung: zelle(z, 'leitung'),
+                    sifa, gebiet, vertrieb: zelle(z, 'vertrieb'), gbo: mkDatum(zelle(z, 'gbo')), regel: mkDatum(zelle(z, 'regel')) };
         if (gesehen[nr] !== undefined) erg.maerkte[gesehen[nr]] = m;
         else { gesehen[nr] = erg.maerkte.length; erg.maerkte.push(m); }
     });
@@ -804,8 +849,9 @@ async function mkDateiLesen(datei) {
     if (/\.json$/.test(name) || /^\s*[[{]/.test(text)) {
         const j = JSON.parse(text);
         const liste = Array.isArray(j) ? j : (j && Array.isArray(j.maerkte) ? j.maerkte : []);
-        return mkAusZeilen([['marktnummer', 'straße', 'plz', 'ort', 'markt-e-mail', 'marktleitung']]
-            .concat(liste.map(m => [m.nr || m.marktnummer || '', m.strasse || '', m.plz || '', m.ort || '', m.email || '', m.leitung || m.marktleitung || ''])));
+        return mkAusZeilen([['marktnummer', 'straße', 'plz', 'ort', 'markt-e-mail', 'marktleitung', 'sifa', 'gebiet', 'vertriebsleiter', 'gbo', 'letzte regelbegehung']]
+            .concat(liste.map(m => [m.nr || m.marktnummer || '', m.strasse || '', m.plz || '', m.ort || '', m.email || '', m.leitung || m.marktleitung || '',
+                m.sifa || '', m.gebiet || '', m.vertrieb || '', m.gbo || '', m.regel || ''])));
     }
     return mkAusZeilen(csvZeilen(text));
 }
@@ -815,13 +861,13 @@ function mkCsv(maerkte) {
         s = String(s || '');
         return /[";\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
     };
-    const zeilen = [['Marktnummer', 'Straße', 'PLZ', 'Ort', 'Markt-E-Mail', 'Marktleitung'].join(';')];
-    maerkte.forEach(m => zeilen.push([m.nr, m.strasse, m.plz, m.ort, m.email, m.leitung].map(q).join(';')));
+    const zeilen = [['Marktnummer', 'Straße', 'PLZ', 'Ort', 'Markt-E-Mail', 'Marktleitung', 'Sifa', 'Gebiet', 'Vertriebsleiter', 'GBO', 'Letzte Regelbegehung'].join(';')];
+    maerkte.forEach(m => zeilen.push([m.nr, m.strasse, m.plz, m.ort, m.email, m.leitung, m.sifa, m.gebiet, m.vertrieb, mkDatumDe(m.gbo), mkDatumDe(m.regel)].map(q).join(';')));
     return '﻿' + zeilen.join('\r\n') + '\r\n';
 }
 
 function mkGleich(a, b) {
-    return ['nr', 'strasse', 'plz', 'ort', 'email', 'leitung'].every(k => String(a[k] || '') === String(b[k] || ''));
+    return ['nr', 'strasse', 'plz', 'ort', 'email', 'leitung', 'sifa', 'gebiet', 'vertrieb', 'gbo', 'regel'].every(k => String(a[k] || '') === String(b[k] || ''));
 }
 
 // --- Bereich in den Einstellungen --------------------------------------------
@@ -854,7 +900,7 @@ async function initMaerkte() {
     function zeigeListe() {
         const alle = maerkteAusSpeicher().maerkte;
         const s = suche.value.trim().toLowerCase();
-        const treffer = s ? alle.filter(m => [m.nr, m.strasse, m.plz, m.ort, m.email, m.leitung].join(' ').toLowerCase().includes(s)) : alle;
+        const treffer = s ? alle.filter(m => [m.nr, m.strasse, m.plz, m.ort, m.email, m.leitung, m.sifa, m.vertrieb].join(' ').toLowerCase().includes(s)) : alle;
         const max = s ? 60 : 20;
         ul.textContent = '';
         treffer.slice(0, max).forEach(m => {
@@ -873,7 +919,8 @@ async function initMaerkte() {
             const sub = document.createElement('div');
             sub.className = 'mk-sub';
             const mail = m.email || marktMail(m.nr);
-            sub.textContent = [m.leitung, mail + (m.email ? '' : ' (Muster)')].filter(Boolean).join(' · ');
+            sub.textContent = [m.leitung, mail + (m.email ? '' : ' (Muster)'),
+                (m.sifa || m.gebiet) ? 'Sifa ' + [m.sifa, m.gebiet ? 'Gebiet ' + m.gebiet : ''].filter(Boolean).join(', ') : ''].filter(Boolean).join(' · ');
             text.append(kopf, sub);
             li.append(text);
             if (darfAendern) {
@@ -949,6 +996,11 @@ async function initMaerkte() {
         document.getElementById('mk-ort').value = w.ort || '';
         document.getElementById('mk-email').value = w.email || '';
         document.getElementById('mk-leitung').value = w.leitung || '';
+        document.getElementById('mk-sifa').value = w.sifa || '';
+        document.getElementById('mk-gebiet').value = w.gebiet || '';
+        document.getElementById('mk-vertrieb').value = w.vertrieb || '';
+        document.getElementById('mk-gbo').value = w.gbo || '';
+        document.getElementById('mk-regel').value = w.regel || '';
         document.getElementById('mk-email').placeholder = w.nr ? marktMail(w.nr) : 'leer = nach Muster aus der Marktnummer';
         form.hidden = false;
         form.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -978,7 +1030,12 @@ async function initMaerkte() {
             strasse: document.getElementById('mk-strasse').value.trim(),
             plz: document.getElementById('mk-plz').value.trim(),
             ort: document.getElementById('mk-ort').value.trim(),
-            leitung: document.getElementById('mk-leitung').value.trim()
+            leitung: document.getElementById('mk-leitung').value.trim(),
+            sifa: document.getElementById('mk-sifa').value.trim(),
+            gebiet: document.getElementById('mk-gebiet').value.trim(),
+            vertrieb: document.getElementById('mk-vertrieb').value.trim(),
+            gbo: document.getElementById('mk-gbo').value || '',
+            regel: document.getElementById('mk-regel').value || ''
         };
         let liste = maerkteAusSpeicher().maerkte.slice();
         const doppelt = liste.find(x => marktNrNormal(x.nr) === nr && x.nr !== bearbeitet);

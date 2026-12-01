@@ -8,8 +8,8 @@ const STORAGE_KEY = 'begehungState';
 
 // Revisionsstand der App/Checkliste (in Fusszeile und PDF sichtbar,
 // bei inhaltlichen Aenderungen an Fragenkatalog/Massnahmen hochzaehlen)
-const APP_REVISION = '1.55';
-const APP_REVISION_DATE = '2026-11-06';
+const APP_REVISION = '1.60';
+const APP_REVISION_DATE = '2026-11-29';
 
 // Heutiges Datum als JJJJ-MM-TT in LOKALER Zeit. toISOString() liefert UTC,
 // dadurch stand zwischen 0 und 2 Uhr (deutsche Zeit) das Vortagsdatum drin.
@@ -145,7 +145,10 @@ function defaultState() {
             pruefername: '',
             marktleitung: '',
             teilnehmer: '',
-            // ab 1.55-31: Name unter der zweiten Unterschrift, wenn nicht die
+            begehungsart: 'regel',  // ab Rev. 1.60: 'regel' | 'nach' (unangemeldete Nachbegehung); ab 1.60-2 auch 'unfall'
+            unfallId: '',           // ab 1.60-2: untersuchter Unfall (Kennung der Unfall-App)
+            unfallText: '',         // ab 1.60-2: "12.10.2026 · Fleischerei/Theke · Messer" (für das PDF)
+            // ab 1.60-3 (wie 1.55-31): Name unter der zweiten Unterschrift, wenn nicht die
             // Marktleitung unterschreibt (leer = Marktleitung aus den Betriebsdaten)
             verantwortlich: ''
         },
@@ -1062,6 +1065,11 @@ function anmeldeDialog() {
                 <p class="srv-sub">Die Anmeldung ist abgelaufen. Ihre Eingaben bleiben erhalten.</p></div>
                 <button type="button" class="srv-x" aria-label="Schließen">×</button></div>
                 <form class="srv-inhalt an-dialog" novalidate>
+                    <div class="an-dialog-fk" hidden>
+                        <a class="btn btn-primary" data-fk href="entra.php?start=1">Mit Firmenkonto anmelden</a>
+                        <p class="s-hint">Die Seite wird dabei neu geladen. Ihre Eingaben bleiben auf diesem Gerät gespeichert.</p>
+                        <p class="an-oder"><span>oder mit ASiC-Passwort</span></p>
+                    </div>
                     <div class="s-field"><label for="an-d-kennung">Anmeldename</label>
                         <input type="text" id="an-d-kennung" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
                     <div class="s-field"><label for="an-d-passwort">Passwort</label>
@@ -1080,6 +1088,14 @@ function anmeldeDialog() {
         const meldung = overlay.querySelector('.an-meldung');
         feldK.value = letzte;
         (letzte ? feldP : feldK).focus();
+        // ab 1.55-21: Firmenkonto anbieten, wenn auf dem Server eingerichtet
+        Promise.resolve(window.asicAnmeldung).then(st => {
+            if (!st || !st.entra) return;
+            const fk = overlay.querySelector('.an-dialog-fk');
+            const seite = (location.pathname.split('/').pop() || 'index.html');
+            fk.querySelector('[data-fk]').href = nasUrl('entra.php') + '?start=1&ziel=' + encodeURIComponent(/^[a-z0-9-]+\.html$/.test(seite) ? seite : 'index.html');
+            fk.hidden = false;
+        }).catch(() => {});
         const ende = ok => {
             overlay.remove();
             document.documentElement.classList.remove('srv-offen');
@@ -1303,6 +1319,8 @@ async function saveStateToServer(modus, opts) {
                 ? 'Als eigene Fassung gespeichert (Fassung ' + result.fassung + ')'
                 : 'Auf Server gespeichert: ' + result.fileName);
         }
+        // ab 1.60-2: Unfalluntersuchung an die Unfall-App zurückmelden
+        await unfallUntersuchungMelden(result.fileName);
     } catch (err) {
         console.error('Server-Speichern fehlgeschlagen:', err);
         if (auto) {
@@ -2428,7 +2446,7 @@ function drawCoverPage(doc, pageWidth, pageHeight, margin, documentTitle, docume
         ['Marktnummer', ci.marktnummer || '-'],
         ['Postleitzahl und Ort', ci.plzOrt || '-'],
         ['Straße und Hausnummer', ci.strasse || '-'],
-        ['Datum', ci.datum ? formatDate(ci.datum) : '-'],
+        ['Datum', (ci.datum ? formatDate(ci.datum) : '-') + (ci.begehungsart === 'nach' ? '  ·  Nachbegehung (unangemeldet)' : ci.begehungsart === 'unfall' ? '  ·  Unfalluntersuchung' + (ci.unfallText ? ' (Unfall ' + ci.unfallText.split(' · ')[0] + ')' : '') : '  ·  Regelbegehung')],
         ['Prüfer', ci.pruefername || '-'],
         ['Marktleitung', ci.marktleitung || '-'],
         ['Teilnehmer', ci.teilnehmer || '-']
@@ -4086,6 +4104,9 @@ function versandLuecken(mode) {
     if (fehlt.length) {
         luecken.push({ text: 'Betriebsdaten: ' + fehlt.map(f => f[1]).join(', ') + (fehlt.length === 1 ? ' fehlt' : ' fehlen'), ziel: 'feld:' + fehlt[0][0] });
     }
+    if (c.begehungsart === 'unfall' && !c.unfallId) {
+        luecken.push({ text: 'Betriebsdaten: Unfalluntersuchung ohne gewählten Unfall', ziel: 'feld:begehungsart' });
+    }
     const mitKatalog = mode === 'checkliste' || mode === 'alle';
     const mitMassnahmen = mode === 'massnahmen' || mode === 'alle';
     if (mitKatalog && typeof AUDIT_CATEGORIES !== 'undefined') {
@@ -4187,6 +4208,217 @@ function versandZielAusAdresse() {
     setTimeout(() => versandZielAnsteuern(decodeURIComponent(m[1])), 400);
 }
 window.addEventListener('load', versandZielAusAdresse);
+
+// ===== Neue Begehung aus der Begehungsplanung (ab Rev. 1.60) =====
+// m: Markt aus der Marktliste, art: 'regel' | 'nach'. Fragt wie
+// "Zurücksetzen", wenn auf dem Gerät noch eine Begehung mit Eingaben liegt.
+// Liefert true, wenn die neue Begehung angelegt ist.
+async function neueBegehungFuerMarkt(m, art, unfall) {
+    const fotos = await anzahlFotosAufGeraet();
+    if (begehungHatInhalt() || fotos) {
+        const wahl = await zeigeHinweisFenster({
+            titel: (art === 'nach' ? 'Nachbegehung' : art === 'unfall' ? 'Unfalluntersuchung' : 'Regelbegehung') + ' Markt ' + m.nr + ' beginnen',
+            sub: 'Auf diesem Gerät ist noch eine Begehung geöffnet',
+            karte: karteAktuelleBegehung(),
+            warnung: {
+                titel: 'Eingaben werden ersetzt',
+                text: 'Die geöffnete Begehung wird von diesem Gerät entfernt. ' + sicherungsSatz()
+            },
+            knoepfe: [
+                { w: 'archiv', text: 'Erst im Verlauf archivieren, dann beginnen', art: 'primaer' },
+                { w: 'ersetzen', text: 'Ohne Archivieren beginnen', art: 'warn' },
+                { w: '', text: 'Abbrechen' }
+            ]
+        });
+        if (!wahl) return false;
+        if (wahl === 'archiv' && !(await archiviereAktuelleBegehung())) return false;
+    }
+    const neu = defaultState();
+    Object.assign(neu.companyInfo, {
+        marktnummer: m.nr, strasse: m.strasse || '', plzOrt: marktPlzOrt(m), marktleitung: m.leitung || '',
+        begehungsart: art === 'nach' || art === 'unfall' ? art : 'regel',
+        unfallId: art === 'unfall' && unfall ? unfall.id : '',
+        unfallText: art === 'unfall' && unfall ? unfallText(unfall) : ''
+    });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(neu));
+    if (typeof deleteAllPhotos === 'function') {
+        try { await deleteAllPhotos(); } catch (e) { console.error('Fotos konnten nicht geleert werden:', e); }
+    }
+    await meldeGeschlossen();
+    return true;
+}
+
+// ===== Unfallhinweise aus der Unfallanzeige-App (ab Ausgabestand 1.60-2) =====
+// unfaelle.php fragt die Unfall-App (Server zu Server) nach meldepflichtigen
+// Arbeitsunfällen der letzten 12 Monate – ohne Wegeunfälle und ohne Namen:
+// Kennung, Marktnummer, Unfalltag, Bereich, "verletzt durch", untersucht.
+// Jedes Gerät hält eine Kopie, damit der Hinweis in den Betriebsdaten auch
+// ohne Verbindung erscheint. Eine Begehung der Art "Unfalluntersuchung"
+// meldet sich beim Speichern auf dem Server mit ihren Maßnahmen zurück.
+const UNFAELLE_SPEICHER = 'asicUnfaelle';
+
+function unfaelleAusSpeicher() {
+    try {
+        const d = JSON.parse(localStorage.getItem(UNFAELLE_SPEICHER) || 'null');
+        if (d && Array.isArray(d.unfaelle)) return d;
+    } catch (e) { /* weiter */ }
+    return { aktiv: false, unfaelle: [] };
+}
+
+async function unfaelleVomServer(neu) {
+    if (window.location.hostname.endsWith('.github.io') && !getNasBaseUrl()) return unfaelleAusSpeicher();
+    // ohne gespeicherten Zugriffsschlüssel nicht fragen (Fehlversuche sperren sonst)
+    if (!(await nasSchluesselHolen())) return unfaelleAusSpeicher();
+    const res = await nasFetch('unfaelle.php', 'aktion=liste' + (neu ? '&neu=1' : ''), { cache: 'no-store' }, undefined, undefined, 'anmeldung');
+    let j = null;
+    try { j = await res.json(); } catch (e) { /* weiter */ }
+    if (res.status === 404 && !(j && j.message)) {
+        // Server ohne unfaelle.php (älterer Stand): Funktion aus
+        const d = { aktiv: false, unfaelle: [] };
+        try { localStorage.setItem(UNFAELLE_SPEICHER, JSON.stringify(d)); } catch (e) { /* weiter */ }
+        return d;
+    }
+    if (!res.ok || !j || !j.ok) {
+        const fehler = new Error((j && j.message) || ('Unfallhinweise nicht abrufbar (HTTP ' + res.status + ').'));
+        fehler.status = res.status;
+        throw fehler;
+    }
+    const d = { aktiv: !!j.aktiv, unfaelle: Array.isArray(j.unfaelle) ? j.unfaelle : [], stand: j.stand || '', hinweis: j.hinweis || '', geholt: new Date().toISOString() };
+    try { localStorage.setItem(UNFAELLE_SPEICHER, JSON.stringify(d)); } catch (e) { /* weiter */ }
+    return d;
+}
+
+function unfaelleFuerMarkt(nr, liste) {
+    const n = marktNrNormal(nr);
+    if (!n) return [];
+    return (liste || unfaelleAusSpeicher().unfaelle)
+        .filter(u => marktNrNormal(u.marktnummer) === n)
+        .sort((a, b) => String(b.datum).localeCompare(String(a.datum)));
+}
+
+function unfallDatumDe(iso) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso || ''));
+    return m ? m[3] + '.' + m[2] + '.' + m[1] : '';
+}
+
+function unfallText(u) {
+    return [unfallDatumDe(u.datum), u.bereich, u.verletztDurch].filter(Boolean).join(' · ');
+}
+
+// Betriebsdaten: Auswahl des Unfalls und Hinweis auf nicht untersuchte Unfälle
+function unfallFeldAktualisieren() {
+    const feld = document.getElementById('unfall-feld');
+    const sel = document.getElementById('unfallId');
+    const hinweis = document.getElementById('unfall-hinweis');
+    if (!feld || !sel || !hinweis) return;
+    const ci = state.companyInfo;
+    const liste = unfaelleFuerMarkt(ci.marktnummer);
+    const istUnfall = ci.begehungsart === 'unfall';
+    feld.hidden = !istUnfall;
+    if (istUnfall) {
+        sel.textContent = '';
+        const leer = document.createElement('option');
+        leer.value = '';
+        leer.textContent = liste.length ? 'Bitte Unfall wählen' : 'Kein meldepflichtiger Unfall bekannt';
+        sel.append(leer);
+        liste.forEach(u => {
+            const o = document.createElement('option');
+            o.value = u.id;
+            o.textContent = unfallText(u) + (u.untersucht ? ' (untersucht ' + unfallDatumDe(u.untersucht.datum) + ')' : '');
+            sel.append(o);
+        });
+        // gewählter Unfall nicht (mehr) in der Liste: trotzdem anzeigen
+        if (ci.unfallId && !liste.some(u => u.id === ci.unfallId)) {
+            const o = document.createElement('option');
+            o.value = ci.unfallId;
+            o.textContent = ci.unfallText || 'Unfall ' + ci.unfallId;
+            sel.append(o);
+        }
+        sel.value = ci.unfallId || '';
+    }
+    const offen = liste.filter(u => !u.untersucht && !(istUnfall && u.id === ci.unfallId));
+    hinweis.textContent = '';
+    hinweis.hidden = !offen.length;
+    if (!offen.length) return;
+    const t = document.createElement('div');
+    const s = document.createElement('strong');
+    s.textContent = offen.length === 1 ? 'Meldepflichtiger Unfall noch nicht untersucht: ' : offen.length + ' meldepflichtige Unfälle noch nicht untersucht: ';
+    t.append(s, document.createTextNode(offen.map(unfallText).join('; ')));
+    hinweis.append(t);
+    if (!istUnfall) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'btn btn-small btn-secondary';
+        b.textContent = 'Als Unfalluntersuchung durchführen';
+        b.addEventListener('click', () => {
+            state.companyInfo.begehungsart = 'unfall';
+            state.companyInfo.unfallId = offen[0].id;
+            state.companyInfo.unfallText = unfallText(offen[0]);
+            const art = document.getElementById('begehungsart');
+            if (art) art.value = 'unfall';
+            saveState();
+            unfallFeldAktualisieren();
+        });
+        hinweis.append(b);
+    }
+}
+
+function initUnfallFeld() {
+    const sel = document.getElementById('unfallId');
+    if (!sel) return;
+    sel.addEventListener('change', () => {
+        const u = unfaelleFuerMarkt(state.companyInfo.marktnummer).find(x => x.id === sel.value);
+        state.companyInfo.unfallId = sel.value;
+        state.companyInfo.unfallText = u ? unfallText(u) : '';
+        saveState();
+        unfallFeldAktualisieren();
+    });
+    const nr = document.getElementById('marktnummer');
+    if (nr) nr.addEventListener('input', () => setTimeout(unfallFeldAktualisieren, 0));
+    unfallFeldAktualisieren();
+    // im Hintergrund auffrischen (höchstens alle 10 Minuten)
+    const d = unfaelleAusSpeicher();
+    if (navigator.onLine === false || (d.geholt && Date.now() - Date.parse(d.geholt) < 10 * 60 * 1000)) return;
+    unfaelleVomServer(false).then(unfallFeldAktualisieren).catch(() => { /* alte Kopie gilt weiter */ });
+}
+
+// Nach dem Speichern auf dem Server: Unfalluntersuchung zurückmelden
+async function unfallUntersuchungMelden(dateiName) {
+    const ci = state.companyInfo || {};
+    if (ci.begehungsart !== 'unfall' || !ci.unfallId || !ci.datum) return;
+    const massnahmen = (state.measures || []).map(m => ({
+        text: [m.description, m.comment ? '(Mangel: ' + m.comment + ')' : ''].filter(Boolean).join(' '),
+        verantwortlich: m.responsible || (sichereZustaendigkeit(m.zustaendig) ? zustaendigkeitText(m.zustaendig) : ''),
+        termin: m.dueDate || '',
+        status: m.status === 'erledigt' ? 'erledigt' : 'offen'
+    })).filter(m => m.text);
+    try {
+        const res = await nasFetch('unfaelle.php', '', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'X-ASiC': '1' },
+            cache: 'no-store',
+            body: JSON.stringify({
+                aktion: 'untersucht', id: ci.unfallId, datum: ci.datum, pruefer: ci.pruefername || '',
+                begehung: dateiName || ('Markt ' + (ci.marktnummer || '') + ' vom ' + unfallDatumDe(ci.datum)),
+                massnahmen
+            })
+        });
+        let j = null;
+        try { j = await res.json(); } catch (e) { /* weiter */ }
+        if (!res.ok || !j || !j.ok) throw new Error((j && j.message) || ('HTTP ' + res.status));
+        state.companyInfo.unfallGemeldet = new Date().toISOString();
+        saveState();
+        // eigene Kopie: Unfall als untersucht kennzeichnen
+        const d = unfaelleAusSpeicher();
+        d.unfaelle.forEach(u => { if (u.id === ci.unfallId) u.untersucht = { datum: ci.datum, pruefer: ci.pruefername || '' }; });
+        try { localStorage.setItem(UNFAELLE_SPEICHER, JSON.stringify(d)); } catch (e) { /* weiter */ }
+        unfallFeldAktualisieren();
+        setTimeout(() => showToast('Unfalluntersuchung an die Unfall-App gemeldet (' + massnahmen.length + (massnahmen.length === 1 ? ' Maßnahme)' : ' Maßnahmen)')), 1800);
+    } catch (err) {
+        console.error('Unfalluntersuchung nicht gemeldet:', err);
+        setTimeout(() => showToast('Unfalluntersuchung nicht an die Unfall-App gemeldet: ' + (err && err.message ? err.message : 'unbekannter Fehler') + '. Beim nächsten Speichern wird es erneut versucht.', 'error'), 1800);
+    }
+}
 
 // ===== Marktstammdaten (ab Ausgabestand 1.55-25) =====
 // Die Marktliste (Marktnummer, Straße, PLZ, Ort, Markt-E-Mail, Marktleitung)
@@ -4404,7 +4636,8 @@ function initCompanyForm() {
         'datum',
         'pruefername',
         'marktleitung',
-        'teilnehmer'
+        'teilnehmer',
+        'begehungsart'
     ];
 
     let anyField = false;
@@ -4419,7 +4652,7 @@ function initCompanyForm() {
         anyField = true;
 
         input.value =
-            state.companyInfo[field] || '';
+            state.companyInfo[field] || (field === 'begehungsart' ? 'regel' : '');
 
         input.addEventListener(
             'change',
@@ -4428,11 +4661,13 @@ function initCompanyForm() {
                     input.value;
 
                 saveState();
+                if (field === 'begehungsart' || field === 'marktnummer') unfallFeldAktualisieren();
             }
         );
     });
 
     if (anyField) initMarktAuswahl();
+    if (anyField) initUnfallFeld();
 
     return anyField;
 }
@@ -5261,7 +5496,8 @@ function buildFollowUpState(record) {
     const neu = defaultState();
     const ci = (record && record.companyInfo) || {};
     const vorDatum = ci.datum || '';
-    neu.companyInfo = { ...neu.companyInfo, ...ci, datum: todayIsoLocal(), verantwortlich: '' };
+    // ab Rev. 1.60: eine Wiederholungsbegehung ist die unangemeldete Nachbegehung
+    neu.companyInfo = { ...neu.companyInfo, ...ci, datum: todayIsoLocal(), begehungsart: 'nach', unfallId: '', unfallText: '', unfallGemeldet: '', verantwortlich: '' };
     neu.notApplicable = { ...((record && record.notApplicable) || {}) };
     neu.subgroupNotApplicable = { ...((record && record.subgroupNotApplicable) || {}) };
     // Freie Pruefpunkte: Text immer uebernehmen (auch wenn zuletzt OK)

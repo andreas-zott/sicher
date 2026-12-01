@@ -11,16 +11,21 @@
 
     const el = id => document.getElementById(id);
     let ich = '';
+    let rollenAusEntra = false;   // ab 1.55-21: Rollen der Firmenkonten kommen aus Entra ID
 
     const EREIGNIS = {
         'anmeldung': 'Anmeldung',
         'anmeldung-fehl': 'Anmeldung fehlgeschlagen',
+        'entra-fehl': 'Firmenkonto-Anmeldung fehlgeschlagen',
         'anmeldung-gesperrt': 'Anmeldung während Sperre versucht',
         'abmeldung': 'Abmeldung',
         'passwort-geaendert': 'Passwort geändert',
         'passwort-fehl': 'Passwortänderung: altes Passwort falsch',
         'passwort-zurueckgesetzt': 'Passwort zurückgesetzt',
         'maerkte-gespeichert': 'Marktliste gespeichert',
+        'notfall-vergeben': 'Notfall-Passwort vergeben',
+        'notfall-entfernt': 'Notfall-Passwort entfernt',
+        'unfall-untersucht': 'Unfalluntersuchung an die Unfall-App gemeldet',
         'benutzer-angelegt': 'Benutzer angelegt',
         'benutzer-geaendert': 'Benutzer geändert',
         'benutzer-geloescht': 'Benutzer gelöscht',
@@ -73,6 +78,7 @@
         if (!b.aktiv) return 'gesperrt';
         if (b.gesperrtBis) return 'vorübergehend gesperrt bis ' + zeit(b.gesperrtBis).split(', ')[1] + ' Uhr';
         if (b.mussAendern) return 'Startpasswort noch nicht geändert';
+        if (b.notfallNeu) return 'aktiv · Notfall-Passwort noch nicht geändert';
         return 'aktiv';
     }
 
@@ -118,6 +124,20 @@
         rolle.className = 'srv-badge' + (b.rolle === 'admin' ? ' bv-admin' : '');
         rolle.textContent = b.rolle === 'admin' ? 'Administrator' : 'Prüfer';
         kopf.append(name, kennung, rolle);
+        if (b.quelle === 'entra') {
+            const fk = document.createElement('span');
+            fk.className = 'srv-badge bv-fk';
+            fk.textContent = 'Firmenkonto';
+            fk.title = 'Meldet sich mit dem Microsoft-Firmenkonto an' + (b.email ? ' (' + b.email + ')' : '');
+            kopf.append(fk);
+            if (b.notfall) {
+                const nf = document.createElement('span');
+                nf.className = 'srv-badge bv-nf';
+                nf.textContent = 'Notfall-Passwort';
+                nf.title = 'Kann sich zusätzlich mit einem ASiC-Passwort anmelden, falls Microsoft nicht erreichbar ist';
+                kopf.append(nf);
+            }
+        }
 
         const info = document.createElement('div');
         info.className = 'bv-info';
@@ -126,10 +146,25 @@
 
         const aktionen = document.createElement('div');
         aktionen.className = 'bv-aktionen';
-        aktionen.append(knopf('Passwort zurücksetzen', async () => {
+        // Firmenkonten (ab 1.55-21) haben kein ASiC-Passwort – ab 1.55-22
+        // kann ein Administrator ihnen ein Notfall-Passwort geben
+        if (b.quelle !== 'entra') aktionen.append(knopf('Passwort zurücksetzen', async () => {
             if (!await frage('Passwort zurücksetzen?', b.name + ' bekommt ein neues Startpasswort und wird auf allen Geräten abgemeldet.', 'Zurücksetzen')) return;
             ausfuehren({ aktion: 'zuruecksetzen', kennung: b.kennung }, j => startpasswortZeigen('Neues Startpasswort für ' + b.name, j.startpasswort));
         }));
+        else {
+            aktionen.append(knopf(b.notfall ? 'Notfall-Passwort neu' : 'Notfall-Passwort vergeben', async () => {
+                if (!await frage(b.notfall ? 'Neues Notfall-Passwort?' : 'Notfall-Passwort vergeben?',
+                    b.name + ' bekommt ein Notfall-Passwort für ASiC Handel. Damit ist die Anmeldung auch möglich, wenn Microsoft nicht erreichbar ist. '
+                    + 'Im Alltag bleibt die Anmeldung mit dem Firmenkonto. Nach der ersten Anmeldung mit dem Notfall-Passwort muss es geändert werden.'
+                    + (b.notfall ? ' Das bisherige Notfall-Passwort gilt danach nicht mehr.' : ''), b.notfall ? 'Neu vergeben' : 'Vergeben')) return;
+                ausfuehren({ aktion: 'zuruecksetzen', kennung: b.kennung }, j => startpasswortZeigen('Notfall-Passwort für ' + b.name + ' (Anmeldename ' + b.kennung + ')', j.startpasswort));
+            }));
+            if (b.notfall) aktionen.append(knopf('Notfall-Passwort entfernen', async () => {
+                if (!await frage('Notfall-Passwort entfernen?', b.name + ' kann sich danach nur noch mit dem Firmenkonto anmelden.', 'Entfernen', true)) return;
+                ausfuehren({ aktion: 'notfallEntfernen', kennung: b.kennung });
+            }));
+        }
         if (b.rolle !== 'admin') {
             aktionen.append(knopf(b.pdfLesen ? 'PDF-Archiv entziehen' : 'PDF-Archiv erlauben', async () => {
                 if (!b.pdfLesen && !await frage('PDF-Archiv erlauben?', b.name + ' kann danach alle abgelegten PDFs ansehen – mit Fotos, Namen und Unterschriften. Jeder Abruf wird protokolliert.', 'Erlauben')) return;
@@ -141,7 +176,7 @@
                 if (b.aktiv && !await frage('Konto sperren?', b.name + ' kann sich danach nicht mehr anmelden und wird auf allen Geräten abgemeldet.', 'Sperren', true)) return;
                 ausfuehren({ aktion: 'aendern', kennung: b.kennung, aktiv: !b.aktiv });
             }));
-            aktionen.append(knopf(b.rolle === 'admin' ? 'Zum Prüfer machen' : 'Zum Administrator machen', async () => {
+            if (!(b.quelle === 'entra' && rollenAusEntra)) aktionen.append(knopf(b.rolle === 'admin' ? 'Zum Prüfer machen' : 'Zum Administrator machen', async () => {
                 if (!await frage('Rolle ändern?', b.name + ' wird ' + (b.rolle === 'admin' ? 'Prüfer und kann keine Benutzer mehr verwalten.' : 'Administrator und kann Benutzer verwalten.'), 'Ändern')) return;
                 ausfuehren({ aktion: 'aendern', kennung: b.kennung, rolle: b.rolle === 'admin' ? 'pruefer' : 'admin' });
             }));
@@ -199,6 +234,7 @@
         try {
             const j = await holen('aktion=liste');
             ich = j.ich || '';
+            rollenAusEntra = !!j.rollenAusEntra;
             zeigeEinstellungen(j.einstellungen);
             liste.textContent = '';
             if (!j.benutzer.length) {
