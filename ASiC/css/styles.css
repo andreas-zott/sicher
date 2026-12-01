@@ -1329,6 +1329,8 @@ a.btn {
     right: 0;
     bottom: 0;
     z-index: 30;
+    /* ab 1.55-29: Ein-/Ausblenden bei offener Tastatur (iPad/iPhone) */
+    transition: transform 0.18s ease, opacity 0.18s ease;
     background: rgba(238, 240, 238, 0.92);
     backdrop-filter: blur(10px);
     border-top: 1px solid var(--line);
@@ -3129,15 +3131,6 @@ html.srv-offen, html.srv-offen body { overflow: hidden; }
 }
 .an-meldung:empty { margin: 0; min-height: 0; }
 .an-klein { font-size: 0.82rem; color: var(--steel); text-align: center; margin: 1rem 0 0; }
-/* ab 1.55-21: Firmenkonto (Microsoft Entra ID) */
-.an-firmenkonto[hidden], .an-passwortteil[hidden], .an-oder[hidden], .an-notfall[hidden], .an-dialog-fk[hidden] { display: none; }
-.an-oder { display: flex; align-items: center; gap: 0.7rem; color: var(--steel); font-size: 0.85rem; margin: 0.9rem 0 0.6rem; }
-.an-oder::before, .an-oder::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
-.an-notfall { display: block; margin: 1.1rem auto 0; background: none; border: 0; color: var(--steel); font: inherit; font-size: 0.82rem; text-decoration: underline; cursor: pointer; }
-.an-dialog-fk { margin-bottom: 0.4rem; }
-.an-dialog-fk .btn { width: 100%; }
-.bv-fk { background: #e8f1fb; color: #1d4f86; }
-.bv-nf { background: #fdf1e3; color: #8a4b08; }
 .an-dialog .s-field input { font-size: 16px; }
 .an-wer { font-weight: 700; font-size: 1.05rem; margin: 0 0 0.25rem; }
 
@@ -3272,3 +3265,83 @@ html.srv-offen, html.srv-offen body { overflow: hidden; }
 .asa-frei { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .asa-frei[hidden] { display: none; }
 .asa-info { font-weight: 600; margin: 0.2rem 0 0.8rem; }
+
+/* ===== Alt-PDFs einlesen (ab 1.55-28) ===== */
+#ab-fehler[hidden], #ab-bereich[hidden], #ab-editor[hidden], #ab-liste-bereich[hidden], #ab-ed-zuordnen-karte[hidden], .ab-doppelt[hidden], .ab-hinweise[hidden] { display: none; }
+.srv-badge-alt { background: #fff3dc; color: #8a5a00; font-size: 0.72rem; vertical-align: 0.15em; }
+.ab-ablage { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; padding: 1.6rem 1rem; border: 2px dashed var(--steel-light); border-radius: var(--radius); background: var(--paper-raised); text-align: center; cursor: pointer; }
+.ab-ablage:hover, .ab-ablage-drueber { border-color: var(--brand-red); background: var(--brand-red-tint); }
+.ab-ablage input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ab-ablage-titel { font-weight: 700; font-size: 1.05rem; }
+.ab-erklaerung { margin: 1rem 0 0 1.2rem; font-size: 0.9rem; color: var(--ink-soft); display: grid; gap: 0.35rem; }
+.ab-abstand { margin-top: 1.6rem; }
+.ab-zeile { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.75rem 0; border-top: 1px solid var(--line); }
+.ab-zeile:first-child { border-top: 0; }
+.ab-zeile-text { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.ab-marken { display: flex; flex-wrap: wrap; gap: 0.3rem; margin-top: 0.35rem; }
+.ab-marken .srv-badge { margin-left: 0; }
+.ab-m-bereit { background: var(--ok-tint); color: #1d6b43; }
+.ab-m-fertig { background: var(--ok); color: #fff; }
+.ab-m-doppelt, .ab-m-fehler { background: var(--mangel-tint); color: var(--brand-red-dark); }
+.ab-m-pruefen { background: #fff3dc; color: #8a5a00; }
+.ab-m-aus, .ab-m-laden { background: var(--na-tint); color: var(--ink-soft); }
+.ab-z-fertig .ab-zeile-text strong, .ab-z-aus .ab-zeile-text strong { color: var(--steel); }
+.ab-ed-art { font-weight: 600; margin: 0 0 0.6rem; }
+.ab-hinweise { list-style: none; margin: 0 0 0.8rem; padding: 0; display: grid; gap: 0.4rem; }
+.ab-hinweise li { padding: 0.55rem 0.8rem; border-radius: var(--radius-sm); font-size: 0.92rem; }
+.ab-h-warn { background: #fff3dc; color: #6b4600; }
+.ab-h-info { background: #e6eefb; color: #1f4f9a; }
+.ab-h3 { font-size: 1.05rem; margin: 0 0 0.8rem; display: flex; flex-wrap: wrap; gap: 0.3rem 0.8rem; align-items: baseline; }
+.ab-zahlen { font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); }
+.ab-felder { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 0 1rem; }
+.ab-breit { grid-column: 1 / -1; }
+.ab-doppelt { margin-top: 0.4rem; padding: 0.7rem 0.9rem; border-radius: var(--radius-sm); background: var(--mangel-tint); color: var(--brand-red-dark); font-size: 0.92rem; }
+.ab-wahl { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.45rem 0; cursor: pointer; }
+.ab-wahl input { margin-top: 0.25rem; width: 1.1rem; height: 1.1rem; flex: none; }
+.ab-wahl input:disabled + span { color: var(--steel-light); }
+.ab-schnell { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin: 0.2rem 0 0.8rem; }
+.ab-kat { border-top: 1px solid var(--line); }
+.ab-kat summary { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; padding: 0.7rem 0.2rem; cursor: pointer; font-weight: 600; }
+.ab-kat-zahlen { font-weight: 500; font-size: 0.85rem; color: var(--ink-soft); }
+.ab-kat-mangel { color: var(--brand-red-dark); }
+.ab-punkt { padding: 0.55rem 0.2rem 0.55rem 0.6rem; border-top: 1px dashed var(--line); }
+.ab-punkt-mangel { background: var(--mangel-tint); border-radius: 6px; }
+.ab-punkt-kopf { display: flex; gap: 0.7rem; align-items: flex-start; }
+.ab-nr { font-weight: 700; font-variant-numeric: tabular-nums; min-width: 2.8rem; flex: none; font-size: 0.88rem; padding-top: 0.15rem; }
+.ab-punkt-text { flex: 1; min-width: 0; font-size: 0.9rem; line-height: 1.4; }
+.ab-herkunft { display: block; margin-top: 0.2rem; font-size: 0.78rem; color: #8a5a00; }
+.ab-bew-wahl { flex: none; min-width: 6.5rem; min-height: 38px; }
+.ab-kommentar, .ab-frei { width: 100%; margin-top: 0.4rem; min-height: 38px; padding: 0.35rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; font-size: 0.9rem; background: #fff; }
+.ab-kommentar { margin-left: 3.5rem; width: calc(100% - 3.5rem); }
+.ab-zu-zeile { padding: 0.7rem 0; border-top: 1px solid var(--line); display: grid; gap: 0.45rem; }
+.ab-zu-kopf { display: flex; gap: 0.6rem; align-items: flex-start; flex-wrap: wrap; }
+.ab-zu-text { flex: 1 1 16rem; font-size: 0.9rem; }
+.ab-ziel { width: 100%; min-height: 40px; }
+.ab-bew { flex: none; font-size: 0.75rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 999px; background: var(--na-tint); color: var(--ink-soft); }
+.ab-bew-ok { background: var(--ok-tint); color: #1d6b43; }
+.ab-bew-mangel { background: var(--mangel-tint); color: var(--brand-red-dark); }
+.ab-mass { padding: 0.8rem 0; border-top: 1px solid var(--line); }
+.ab-mass-titel { font-weight: 600; font-size: 0.92rem; margin-bottom: 0.35rem; overflow-wrap: anywhere; }
+.ab-mass-text { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid var(--line); border-radius: var(--radius-sm); font: inherit; font-size: 0.9rem; resize: vertical; }
+.ab-mass-reihe { display: flex; flex-wrap: wrap; gap: 0.5rem 1.2rem; margin-top: 0.45rem; font-size: 0.86rem; color: var(--ink-soft); }
+.ab-mass-reihe label { display: flex; align-items: center; gap: 0.45rem; }
+.ab-mass-reihe select { min-height: 36px; }
+.ab-ed-fuss { position: sticky; bottom: 0.6rem; z-index: 5; box-shadow: var(--shadow-lg); }
+@media (max-width: 640px) {
+    .ab-zeile { flex-direction: column; align-items: stretch; }
+    .ab-punkt-kopf { flex-wrap: wrap; }
+    .ab-bew-wahl { margin-left: 3.5rem; }
+    .ab-kommentar { margin-left: 0; width: 100%; }
+}
+
+/* ab 1.55-29/30: iPad/iPhone – Aktionsleiste nur ausblenden, solange die
+   Bildschirmtastatur offen ist (siehe app.js, aktionsleisteUntenHalten) */
+html.leiste-weg .action-bar {
+    -webkit-transform: translateY(110%);
+    transform: translateY(110%);
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ab 1.55-31: Hinweis unter "Verantwortliche Person" (Unterschriften) */
+.sig-name-hinweis { display: block; margin-top: 0.3rem; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.35; }
