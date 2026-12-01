@@ -10,8 +10,8 @@
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Technische Dokumentation – ASiC Handel</title>
-<link rel="stylesheet" href="css/styles.css?v=1.55-27">
-<script src="js/anmeldung-pruefen.js?v=1.55-27"></script>
+<link rel="stylesheet" href="css/styles.css?v=1.55-33">
+<script src="js/anmeldung-pruefen.js?v=1.55-33"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -348,7 +348,7 @@
                 <div class="doku-meta-label">
                     Service Worker
                 </div>
-                <div class="doku-meta-value"> <span data-zahl="cache_version">v1.55-27</span> </div>
+                <div class="doku-meta-value"> <span data-zahl="cache_version">v1.55-33</span> </div>
             </div>
 
             <div class="doku-meta-item">
@@ -364,7 +364,7 @@
                 <div class="doku-meta-label">
                     Umfang
                 </div>
-                <div class="doku-meta-value"> <span data-zahl="kategorien">25</span> Kategorien · <span data-zahl="fragen">201</span> Prüfpunkte </div>
+                <div class="doku-meta-value"> <span data-zahl="kategorien">25</span> Kategorien · <span data-zahl="fragen">204</span> Prüfpunkte </div>
             </div>
 
         </div>
@@ -444,7 +444,7 @@
         <div class="card doku-card">
             <p>
                 <code>sw.js</code> hält alle Programmdateien für den Offline-Betrieb vor
-                (Cache-Name <code>asic-handel-v1.55-27</code>).
+                (Cache-Name <code>asic-handel-v1.55-33</code>).
                 Programmdateien (<code>js/</code>, <code>css/</code>, Schriften) kommen sofort aus
                 dem Cache; jede Einbindung trägt den Ausgabestand als <code>?v=</code>, so dass
                 ein Update neue Adressen erzeugt. HTML-Seiten, Manifest und Icons werden zuerst
@@ -499,7 +499,9 @@
                 <tr><td>anmeldung.html</td><td>Anmelden und Passwort ändern</td></tr>
                 <tr><td>benutzer.html</td><td>Benutzerverwaltung (nur Administratoren)</td></tr>
                 <tr><td>pdf-archiv.html</td><td>Abgelegte PDFs ansehen (nur mit Berechtigung)</td></tr>
+                <tr><td>altbestand.html</td><td>Alt-PDFs einlesen: ältere PDFs ins Team-Archiv und PDF-Archiv übernehmen (nur Administratoren)</td></tr>
                 <tr><td>hilfe.html, kurzanleitung.html, admin-anleitung.html</td><td>Hilfe &amp; FAQ, bebilderte Kurzanleitung, bebilderte Admin-Anleitung (nur Administratoren)</td></tr>
+                <tr><td>erster-start.html</td><td>Bebilderte Anleitung „Erster Start“ für neue Mitarbeiter (ohne Anmeldung erreichbar, auf der Anmeldeseite verlinkt)</td></tr>
                 <tr><td>dokumentation.html, impressum.html, datenschutz.html</td><td>Diese Dokumentation, Impressum, Datenschutzerklärung</td></tr>
             </table>
         </div>
@@ -522,7 +524,7 @@
         <h2>Funktionsumfang</h2>
 
         <h3>
-            Prüfkatalog – <span data-zahl="kategorien">25</span> Kategorien, <span data-zahl="fragen">201</span> Einzelfragen
+            Prüfkatalog – <span data-zahl="kategorien">25</span> Kategorien, <span data-zahl="fragen">204</span> Einzelfragen
         </h3>
 
         <div class="card doku-card">
@@ -638,6 +640,8 @@
                 <tr><td>ASR A1.8 – Verkehrswege</td><td>Gestaltung und Freihaltung betrieblicher Verkehrswege.</td></tr>
                 <tr><td>ASR A2.1 – Schutz vor Absturz und herabfallenden Gegenständen</td><td>Absturzsicherung und Schutz vor herabfallenden Gegenständen.</td></tr>
                 <tr><td>ASR A2.2 – Maßnahmen gegen Brände</td><td>Feuerlöscheinrichtungen, Brandschutzorganisation und Brandschutzhelfer.</td></tr>
+                <tr><td>PrüfVO NRW (bzw. Prüfverordnung des Landes), DIN 18232-2 / DIN EN 12101-2</td><td>Prüfung und Wartung von Rauch- und Wärmeabzugsanlagen (RWA), Prüfpunkt 2.16.</td></tr>
+                <tr><td>DGUV Regel 100-500 Kapitel 2.36 – Arbeiten mit Flüssigkeitsstrahlern</td><td>Prüfung von Hochdruckreinigern mindestens alle 12 Monate (Prüfpunkt 5.7 Reinigungsmaschinen und -geräte).</td></tr>
                 <tr><td>ASR A2.3 – Fluchtwege und Notausgänge</td><td>Flucht- und Rettungswege, Notausgänge sowie Anforderungen an Sicherheitsbeleuchtung im Fluchtwegkontext.</td></tr>
                 <tr><td>ASR A3.4 – Beleuchtung und Sichtverbindung</td><td>Beleuchtungsstärken und ausreichende Beleuchtung von Arbeitsbereichen.</td></tr>
                 <tr><td>ASR A4.1 – Sanitärräume</td><td>Toiletten- und Sanitärräume.</td></tr>
@@ -724,7 +728,8 @@
             <ul>
                 <li>Maßnahmen tragen Text, Zuständigkeit, Frist, Status (offen, in Bearbeitung, erledigt) und Fotos. Die Mangelbeschreibung wird direkt aus <code>state.comments</code> gelesen, Bildschirm und PDF zeigen daher immer denselben Stand. Die Gesamtverantwortung der Marktleitung steht auch im PDF.</li>
                 <li>Fotos werden beim Speichern verkleinert (JPEG) und liegen nur auf dem Gerät. Zu jedem Maßnahmenfoto speichert die App zusätzlich ein Vorschaubild (220 px, wenige KB) im JSON der Begehung; auf einem anderen Gerät ist es als „Vorschau“ gekennzeichnet und nicht löschbar. Fehlende Vorschaubilder werden beim Öffnen der Maßnahmenseite nachträglich erzeugt.</li>
-                <li>Unterschriften von Prüfer und Marktleitung werden als Bild in der Begehung gespeichert und in die PDFs übernommen.</li>
+                <li>Umgezogene Prüfpunkte (ab 1.55-32): <code>KATALOG_UMZUG</code> in <code>js/audit-data.js</code> (derzeit 3.3 → 5.6). <code>katalogUmzug()</code> stellt Bewertungen, Beschreibungen und Maßnahmen beim Einlesen um – aktuelle Begehung (<code>loadState</code>), Team-Archiv und JSON-Dateien (<code>begehungAusDatensatz</code>), „Mein Verlauf“ (<code>archive-store.js</code>). Alte Nummern werden nie neu vergeben. In „Sonstiges“ gilt der Schalter „Keine sonstigen Feststellungen“ nur für die freien Punkte 25.1/25.2, nicht für den festen Punkt 25.3.</li>
+                <li>Unterschriften von Prüfer und verantwortlicher Person werden als Bild in der Begehung gespeichert und in die PDFs übernommen. Der Name der verantwortlichen Person ist mit der Marktleitung vorbelegt; ein abweichender Name steht in <code>companyInfo.verantwortlich</code> und ändert die Betriebsdaten nicht (ab 1.55-31; bei der Wiederholungsbegehung wieder leer).</li>
                 <li>Zurücksetzen löscht auch die Fotos der Begehung; Archivieren nimmt sie mit.</li>
             </ul>
         </div>
@@ -828,6 +833,7 @@
             <ul>
                 <li><code>auswertung.html</code> (Gerät) und <code>auswertung-team.html</code> (Team-Archiv) berechnen alles in <code>js/auswertung-logik.js</code>: Filter nach Zeitraum und Markt, Verteilung, Schwachstellen je Kategorie und Frage, Mängelquote je Monat, auffällige Märkte, wiederkehrende Mängel, offene Maßnahmen – als SVG am Bildschirm, als PDF und als CSV. Bewertungen werden über die gespeicherten Frage-IDs gelesen; nicht mehr vorhandene Fragen erscheinen als „nicht mehr im aktuellen Katalog“.</li>
                 <li><strong>Jahresbericht</strong> (<code>js/jahresbericht.js</code>, Administratoren): Jahresliste als PDF mit Briefkopf oder CSV, wahlweise mit Team-Gesamtauswertung. Briefkopf aus <code>config.php</code>, in der App änderbar; liegt <code>briefkopf-logo.png</code> im App-Ordner, erscheint das Logo im Briefkopf, auf der Anmeldeseite und dem PDF-Deckblatt.</li>
+                <li><strong>Alt-PDFs einlesen</strong> (<code>altbestand.html</code>, <code>js/altbestand.js</code>, <code>js/altpdf-leser.js</code>, Administratoren, ab 1.55-28): Die PDFs werden auf dem Gerät mit pdf.js (<code>js/pdfjs/</code>, Mozilla, Apache-2.0, lokal mitgeliefert, ohne <code>eval</code>) gelesen. Aus App-PDFs (Gesamtbericht, Checkliste, Maßnahmenplan, auch ältere Revisionen) kommen Betriebsdaten, Bewertungen, Beschreibungen, Maßnahmen mit Status und Zuständigkeit sowie die Namen unter den Unterschriften; Fotos und Unterschriftsbilder bleiben im PDF. Prüfpunkte werden über Nummer <em>und</em> Fragetext dem aktuellen Katalog zugeordnet (Wortübereinstimmung); umnummerierte Fragen werden umgestellt, unsichere markiert, nicht zuordenbare vom Administrator zugeordnet oder weggelassen. Fremde PDFs werden von Hand nacherfasst. Doppelt-Prüfung gegen Team-Archiv (Markt + Datum), PDF-Archiv (SHA-256 bzw. Markt + Datum) und „Mein Verlauf“; eine vorhandene Begehung wird nie überschrieben (<code>save.php</code> antwortet 409). Die Begehung trägt den Merker <code>_import</code> (Datei, Prüfsumme, Revision, Zuordnungen, nicht übernommene Punkte, wer, wann); <code>save.php</code> nimmt ihn nur von Administratoren an und behält ihn beim späteren Bearbeiten. Im PDF-Archiv: Dateiname mit „_eingelesen“, Art „Altbestand“ für fremde PDFs, Originalname im Verzeichnis. Team-Archiv und Laden-Dialog zeigen „aus Alt-PDF“.</li>
                 <li><strong>ASA-Bericht</strong> (<code>js/asa-bericht.js</code>, Administratoren): Kennzahlen für Quartal, Halbjahr, Jahr oder freien Zeitraum, wahlweise je Prüfer. PDF (Ablage im PDF-Archiv unter „Jahresberichte“) und Excel-Datei; die .xlsx wird ohne Zusatzbibliothek erzeugt (ZIP ohne Kompression, CRC-32). Maßnahmen nach dem Stand der jüngsten Begehung je Markt.</li>
             </ul>
         </div>
@@ -857,8 +863,7 @@
         <div class="card doku-card">
             <p>
                 Mit <code>'anmeldung' =&gt; true</code> in <code>config.php</code> ist die App nur
-                nach Anmeldung nutzbar, mit Anmeldename und Passwort oder mit dem
-                Microsoft-Firmenkonto. Die Server-Skripte prüfen das selbst; die App leitet
+                nach Anmeldung nutzbar. Die Server-Skripte prüfen das selbst; die App leitet
                 über <code>js/anmeldung-pruefen.js</code> nur sichtbar zur Anmeldeseite.
             </p>
         </div>
@@ -870,10 +875,9 @@
                 <tr><td>Anmelden</td><td><code>anmeldung.php</code>. Gleiche Meldung und Rechenzeit für unbekannte Namen; 5 Fehlversuche in 15 Minuten sperren das Konto 15 Minuten, dazu die Sperre je Absender aus <code>schutz.php</code>.</td></tr>
                 <tr><td>Sitzung</td><td>Cookie <code>asic_sitzung</code> (32 Byte Zufall, <code>HttpOnly</code>, <code>Secure</code>, <code>SameSite=Strict</code>), 10 Stunden. Auf dem Server nur der SHA-256-Prüfwert. Sperren, Zurücksetzen oder Passwortänderung beenden die übrigen Sitzungen. Schreibende Anfragen brauchen die Kopfzeile <code>X-ASiC: 1</code>.</td></tr>
                 <tr><td>Daten-Endpunkte</td><td>Prüfen erst den Zugriffsschlüssel, dann die Sitzung (401 bzw. 403 bei Startpasswort). <code>nasFetch()</code> zeigt dann ein Anmeldefenster und wiederholt die Anfrage; Eingaben bleiben erhalten.</td></tr>
-                <tr><td>Torwächter</td><td>Eine Umleitungsregel (<code>.htaccess</code>; IIS/nginx laut Installationsanleitung) schickt alle Aufrufe außer Anmeldeseite, Impressum, Datenschutz, Manifest, Icons, <code>css/</code>, <code>fonts/</code> und PHP über <code>tor.php</code>. Es liefert nur bekannte Dateiarten aus dem App-Ordner, keine versteckten Pfade, nicht <code>daten/</code> und <code>tools/</code>; ohne Sitzung Umleitung zur Anmeldung (Seiten) bzw. 401. Die Admin-Anleitung nur an Administratoren.</td></tr>
+                <tr><td>Torwächter</td><td>Eine Umleitungsregel (<code>.htaccess</code>; IIS/nginx laut Installationsanleitung) schickt alle Aufrufe außer Anmeldeseite, Impressum, Datenschutz, „Erster Start“, Manifest, Icons, <code>css/</code>, <code>fonts/</code> und PHP über <code>tor.php</code>. Es liefert nur bekannte Dateiarten aus dem App-Ordner, keine versteckten Pfade, nicht <code>daten/</code> und <code>tools/</code>; ohne Sitzung Umleitung zur Anmeldung (Seiten) bzw. 401. Die Admin-Anleitung nur an Administratoren.</td></tr>
                 <tr><td>Benutzerverwaltung</td><td><code>benutzer.php</code> (nur Administratoren): anlegen mit Startpasswort (einmal angezeigt), zurücksetzen, sperren, Rolle ändern, löschen, Schalter für alle Geräte, Protokoll. Mindestens ein aktiver Administrator bleibt; das eigene Konto ist geschützt. Den ersten Administrator legt <code>pruefen.php</code> an.</td></tr>
                 <tr><td>Protokoll</td><td>Anmeldungen, Kontoänderungen, Löschungen, PDF-Abrufe und Änderungen der Marktliste mit Zeit, Konto und IP in <code>_benutzer/protokoll-JJJJ-MM.log</code>; ältere Monate als <code>protokollMonate</code> werden gelöscht.</td></tr>
-                <tr><td>Firmenkonto (Entra ID)</td><td><code>entra.php</code>: OpenID Connect mit Autorisierungscode und PKCE, <code>state</code> und <code>nonce</code>, an ein eigenes Cookie gebunden (10 Minuten, einmal verwendbar). Das ID-Token prüft der Server selbst (RS256 mit den Schlüsseln des Mandanten, Aussteller, Empfänger, Gültigkeit). Zugang nur mit App-Rolle <code>ASiC.Admin</code> oder <code>ASiC.Pruefer</code>; Zuordnung über die Objekt-ID. Das Client-Geheimnis bleibt auf dem Server. Firmenkonten haben kein ASiC-Passwort, außer einem <strong>Notfall-Passwort</strong>, das ein Administrator für Ausfälle bei Microsoft vergeben kann (muss nach der ersten Anmeldung geändert werden). Mit <code>nurFirmenkonto</code> gelten Passwörter nur noch für Notfall-Konten. Fehler stehen im Protokoll (<code>entra-fehl</code>).</td></tr>
                 <tr><td>Fremde App-Adresse</td><td>Eine App unter anderer Adresse (z. B. die Desktop-App) kann sich nicht anmelden. Steht sie unter <code>ohneAnmeldung</code> (und in der CORS-Liste), darf sie mit unterschriebenem Schlüssel speichern, laden und PDFs ablegen – sonst nichts. Voreinstellung: keine Ausnahme.</td></tr>
             </table>
         </div>
@@ -900,7 +904,7 @@
         <div class="doku-table-wrap">
             <table class="doku-table">
                 <tr><th>Angabe</th><th></th></tr>
-                <tr><td>Prüfgegenstand</td><td>ASiC Handel, Rev. 1.55, Ausgabestand <code>v1.55-27</code></td></tr>
+                <tr><td>Prüfgegenstand</td><td>ASiC Handel, Rev. 1.55, Ausgabestand <code>v1.55-33</code></td></tr>
                 <tr><td>Methode</td><td>Durchsicht aller Dateien des Pakets; jeder Befund praktisch nachgestellt – im Browser (Chromium) mit präparierten Begehungsdateien und am Server (PHP 8.3) mit gezielten Anfragen</td></tr>
                 <tr><td>Ergebnis</td><td>Alle Schwachstellen im Programmcode sind behoben und durch Tests belegt. Offen sind nur Punkte der Einrichtung und bewertete Restrisiken (unten).</td></tr>
                 <tr><td>Einordnung</td><td>Interne Prüfung durch den Entwickler; ersetzt keinen Penetrationstest durch einen externen Dienstleister.</td></tr>
@@ -920,7 +924,7 @@
                 <tr><td>Missbrauchsschutz</td><td><code>schutz.php</code>: nach 20 falschen Schlüsseln in 15 Minuten HTTP 429 je Absender; höchstens 60 Speichervorgänge in 10 Minuten, 20 MB je Begehung, 20 Stände je Begehung, Archiv bis 500 MB. Werte in <code>config.php</code> unter <code>grenzen</code>.</td></tr>
                 <tr><td>Dateizugriff</td><td><code>load.php</code> nimmt nur die bekannten Dateinamensmuster an (kein Verzeichnis-Ausbruch); geschrieben wird über temporäre Dateien; PDF-Pfade werden gegen den Ablageordner geprüft; Marktliste wird auf dem Server bereinigt (höchstens 3.000 Märkte, Änderungen mit Zeitstempel gegen gegenseitiges Überschreiben).</td></tr>
                 <tr><td>Prüfseite</td><td><code>pruefen.php</code> nimmt den Schlüssel nur per Formular an (mit Fehlversuch-Sperre) und ruft beim Selbsttest nur Adressen des eigenen Servers auf.</td></tr>
-                <tr><td>Lieferumfang</td><td>Keine Hilfsdateien oder Entwickler-Werkzeuge im Paket; keine Bibliotheken oder Schriften von Dritten zur Laufzeit.</td></tr>
+                <tr><td>Lieferumfang</td><td>Keine Hilfsdateien oder Entwickler-Werkzeuge im Paket; keine Bibliotheken oder Schriften von fremden Servern zur Laufzeit. Mitgeliefert: jsPDF und (ab 1.55-28, nur Alt-PDFs einlesen) pdf.js 3.11 – aufgerufen mit <code>isEvalSupported: false</code>, nur Textauslese, kein Darstellen; die bekannte Schwachstelle CVE-2024-4367 betrifft nur das Darstellen mit <code>eval</code> und wird so nicht berührt, zusätzlich verbietet die CSP <code>eval</code>.</td></tr>
             </table>
         </div>
 
@@ -944,7 +948,7 @@
 
         <h3>Testergebnisse</h3>
 
-        <p>Ergebnisse für den Ausgabestand <code>v1.55-27</code> (Programmcode unverändert seit 1.55-26).</p>
+        <p>Ergebnisse für den Ausgabestand <code>v1.55-33</code> (neu seit 1.55-28: Alt-PDFs einlesen; 1.55-29: Prüfpunkt 2.16 RWA; 1.55-30: Aktionsleiste auf dem iPad; 1.55-31: Unterschrift „Verantwortliche Person“; 1.55-32: Prüfpunkte 5.6/5.7/25.3; 1.55-33: PDF-Archiv nach Datum sortiert).</p>
 
         <div class="doku-table-wrap">
             <table class="doku-table">
@@ -954,7 +958,7 @@
                 <tr><td>Server-Grenzen</td><td>Massenhaftes Speichern, Übergröße, Überlauf <code>versionen/</code>, gefälschter Host-Header an der Prüfseite</td><td>429; 413; ältere Stände ins Archiv; kein Abruf</td></tr>
                 <tr><td>Anmeldung</td><td>Seiten und Dateien ohne Sitzung, falsches Passwort und unbekannter Name, 6 Fehlversuche, fremde Seite ohne <code>X-ASiC</code>, abgelaufene Sitzung, Startpasswort</td><td>Umleitung bzw. 401; gleiche Meldung; Sperre; abgewiesen; Passwortänderung erzwungen</td></tr>
                 <tr><td>Rechte</td><td>Prüfer ruft Benutzerverwaltung, PDF-Archiv, Löschen, Marktliste speichern und Schalter direkt am Server auf; Administrator stuft sich selbst herab</td><td>jeweils 403; abgelehnt</td></tr>
-                <tr><td>Firmenkonto</td><td>Token mit falscher Signatur, fremdem Empfänger, falschem <code>nonce</code>; Rücksprung ohne Bindungs-Cookie; Konto ohne App-Rolle; gesperrtes Konto; Notfall-Passwort vergeben, ändern, entfernen</td><td>jeweils abgelehnt; Rolle aus Entra übernommen; Notfall-Passwort wirkt wie beschrieben, nach Entfernen enden nur die Passwort-Sitzungen</td></tr>
+                <tr><td>Alt-PDFs einlesen</td><td>Gesamtbericht, Checkliste und Maßnahmenplan der App; PDF einer älteren Revision (umnummerierte, umformulierte, entfallene Fragen); fremdes und leeres PDF; Prüfer sendet Merker „eingelesen“ bzw. <code>_import</code> direkt an den Server; zweites Einlesen derselben Begehung und desselben PDFs</td><td>Bewertungen, Beschreibungen, Maßnahmen und Namen vollständig gelesen; Umstellung erkannt, Rest zur Zuordnung; Handerfassung; 403 bzw. Merker verworfen; 409 bzw. nicht doppelt abgelegt</td></tr>
                 <tr><td>Team-Archiv und PDF-Archiv</td><td>Speichern offline und wieder online, gleichzeitige Änderung, PDF-Ablage offline, Nicht-PDF und <code>../</code> als Marktnummer</td><td>nachgeholt; Rückfrage statt Überschreiben; Warteschlange; 400</td></tr>
                 <tr><td>Marktliste</td><td>Import der Begehungsplanung (.xlsx), Export und Wiederimport, gleichzeitige Änderung</td><td>122 Märkte übernommen, SEH-Zeilen ausgelassen; unverändert; 409</td></tr>
                 <tr><td>Versand und ASA-Bericht</td><td>Unvollständige Begehung teilen und drucken, Sprung an die Stelle; ASA-Bericht als PDF und Excel</td><td>Liste vollständig, Sprung markiert die Stelle; Excel mit sechs Blättern, Filtern und Datumsformat</td></tr>
@@ -972,7 +976,6 @@
                 <li><code>pruefen.php</code> aufrufen, alle roten Punkte beheben, danach löschen.</li>
                 <li>Datenordner einschließlich <code>versionen/archiv/</code> und PDF-Ordner in die Server-Sicherung aufnehmen.</li>
                 <li>Geräte mit Code sperren, möglichst über eine Geräteverwaltung.</li>
-                <li>Bei Firmenkonto: Ablaufdatum des Client-Geheimnisses vormerken und ein Notfall-Konto mit langem Passwort sicher verwahren.</li>
             </ol>
             <p>
                 Laufen alle Geräte über eine gemeinsame IP-Adresse (Proxy), teilen sie sich die
@@ -1017,7 +1020,6 @@
                 <tr><td><code>datenOrdner</code></td><td>Ablage der JSON-Dateien; empfohlen außerhalb des Web-Verzeichnisses, sonst Unterordner <code>daten</code> mit Sperrdateien.</td></tr>
                 <tr><td><code>apiKey</code>, <code>klartextSchluessel</code></td><td>Zugriffsschlüssel (leer = keiner); <code>false</code> = nur unterschriebene Anfragen (empfohlen).</td></tr>
                 <tr><td><code>anmeldung</code></td><td><code>true</code> = Anmeldung nötig. Feinwerte: <code>sitzungStunden</code> (10), <code>anmeldeVersuche</code> (5), <code>anmeldeSperreMinuten</code> (15), <code>passwortMinLaenge</code> (10), <code>protokollMonate</code> (6).</td></tr>
-                <tr><td><code>entra</code></td><td>Firmenkonto: <code>tenantId</code>, <code>clientId</code>, <code>clientSecret</code>; <code>redirectUri</code> leer = automatisch; Rollennamen; <code>nurFirmenkonto</code>, <code>notfallKonten</code>. Ablauf: INSTALLATION.txt, Abschnitt 7b.</td></tr>
                 <tr><td><code>ohneAnmeldung</code></td><td>App-Adressen, die das Team-Archiv ohne Anmeldung nutzen dürfen (Abschnitt 5).</td></tr>
                 <tr><td><code>briefkopf</code>, <code>autoTeamArchiv</code>, <code>autoPdfArchiv</code>, <code>archivLoeschen</code></td><td>Vorgaben, solange ein Administrator in der App nichts festgelegt hat.</td></tr>
                 <tr><td><code>pdfOrdner</code>, <code>pdfMaxMB</code></td><td>Ablage des PDF-Archivs (leer = <code>&lt;datenOrdner&gt;/pdf</code>, auch Netzlaufwerk) und größtes PDF (14 MB).</td></tr>
@@ -1043,7 +1045,7 @@
             <div class="doku-table-wrap">
                 <table class="doku-table">
                     <tr><th>Art</th><th>Was ändern</th></tr>
-                    <tr><td>Ausgabestand (z. B. 1.55-26 → 1.55-27)</td><td><code>BUILD</code> und <code>CACHE_NAME</code> in <code>sw.js</code> und <code>?v=</code> hinter allen js- und css-Einbindungen</td></tr>
+                    <tr><td>Ausgabestand (z. B. 1.55-32 → 1.55-33)</td><td><code>BUILD</code> und <code>CACHE_NAME</code> in <code>sw.js</code> und <code>?v=</code> hinter allen js- und css-Einbindungen</td></tr>
                     <tr><td>Neue Revision (z. B. 1.56)</td><td>zusätzlich <code>APP_REVISION</code>, <code>APP_REVISION_DATE</code> in <code>js/app.js</code> und <code>APP_VERSION</code> in <code>sw.js</code></td></tr>
                 </table>
             </div>
@@ -1117,7 +1119,7 @@
         <h3>Bebilderte Anleitungen</h3>
 
         <p>
-            <code>kurzanleitung.html</code> und
+            <code>kurzanleitung.html</code>, <code>erster-start.html</code> und
             <code>admin-anleitung.html</code> sind je eine HTML-Datei ohne Skripte mit eingebetteten
             Bildern (eigene CSP <code>script-src 'none'</code>). Die Bilder zeigen fiktive Märkte und
             Personen; ändern sich Menüs oder Knöpfe, die betroffenen Bildschirmfotos neu aufnehmen.
@@ -1182,23 +1184,28 @@
                 </tr>
                 <tr>
                     <td>einstellungen.html</td>
-                    <td class="zahl">455</td>
+                    <td class="zahl">456</td>
                     <td>Server-Adresse, Zugriffsschlüssel und Anmeldung (Passwort ändern, Abmelden)</td>
                 </tr>
                 <tr>
                     <td>anmeldung.html</td>
-                    <td class="zahl">129</td>
+                    <td class="zahl">121</td>
                     <td>Anmeldeseite: Benutzername und Passwort, Passwort ändern</td>
                 </tr>
                 <tr>
                     <td>benutzer.html</td>
-                    <td class="zahl">219</td>
+                    <td class="zahl">220</td>
                     <td>Benutzerverwaltung für Administratoren (Konten, Startpasswörter, Protokoll)</td>
                 </tr>
                 <tr>
                     <td>pdf-archiv.html</td>
                     <td class="zahl">89</td>
                     <td>PDF-Archiv: abgelegte PDFs ansehen (nur mit Berechtigung)</td>
+                </tr>
+                <tr>
+                    <td>altbestand.html</td>
+                    <td class="zahl">178</td>
+                    <td>Alt-PDFs einlesen (nur Administratoren, ab 1.55-28)</td>
                 </tr>
                 <tr>
                     <td>impressum.html</td>
@@ -1212,38 +1219,43 @@
                 </tr>
                 <tr>
                     <td>hilfe.html</td>
-                    <td class="zahl">1.195</td>
+                    <td class="zahl">1.171</td>
                     <td>Bedienungsanleitung und FAQ</td>
                 </tr>
                 <tr>
                     <td>kurzanleitung.html</td>
-                    <td class="zahl">215</td>
+                    <td class="zahl">214</td>
                     <td>Bebilderte Kurzanleitung (Bildschirmfotos eingebettet, aus „Hilfe &amp; FAQ“ verlinkt)</td>
                 </tr>
                 <tr>
+                    <td>erster-start.html</td>
+                    <td class="zahl">89</td>
+                    <td>Anleitung „Erster Start“ für neue Mitarbeiter (Bildschirmfotos eingebettet, ohne Anmeldung erreichbar)</td>
+                </tr>
+                <tr>
                     <td>admin-anleitung.html</td>
-                    <td class="zahl">182</td>
+                    <td class="zahl">207</td>
                     <td>Bebilderte Anleitung für Administratoren (nur für Administratoren abrufbar)</td>
                 </tr>
                 <tr>
                     <td>dokumentation.html</td>
-                    <td class="zahl">1.537</td>
+                    <td class="zahl">1.533</td>
                     <td>Technische Dokumentation (diese Seite)</td>
                 </tr>
                 <tr>
                     <td>css/styles.css</td>
-                    <td class="zahl">3.274</td>
+                    <td class="zahl">3.265</td>
                     <td>Gesamtes gemeinsames Styling</td>
                 </tr>
                 <tr>
                     <td>js/app.js</td>
-                    <td class="zahl">5.866</td>
+                    <td class="zahl">5.853</td>
                     <td>Kernlogik, State-Verwaltung, Checkliste, PDF-Erzeugung, Export, Archivierung, Server-Zugriff, Hilfsfunktionen (escapeHtml, todayIsoLocal) und Service-Worker-Registrierung</td>
                 </tr>
                 <tr>
                     <td>js/audit-data.js</td>
                     <td class="zahl">362</td>
-                    <td>Prüfkatalog: 25 Kategorien / 201 Prüfpunkte</td>
+                    <td>Prüfkatalog: 25 Kategorien / 204 Prüfpunkte</td>
                 </tr>
                 <tr>
                     <td>js/text.js</td>
@@ -1277,7 +1289,7 @@
                 </tr>
                 <tr>
                     <td>js/einstellungen.js</td>
-                    <td class="zahl">1.073</td>
+                    <td class="zahl">1.066</td>
                     <td>Bedienlogik der Einstellungsseite</td>
                 </tr>
                 <tr>
@@ -1297,7 +1309,7 @@
                 </tr>
                 <tr>
                     <td>js/anmeldung.js</td>
-                    <td class="zahl">258</td>
+                    <td class="zahl">213</td>
                     <td>Anmelden und Passwort ändern (Anmeldeseite)</td>
                 </tr>
                 <tr>
@@ -1312,7 +1324,7 @@
                 </tr>
                 <tr>
                     <td>js/benutzer.js</td>
-                    <td class="zahl">349</td>
+                    <td class="zahl">314</td>
                     <td>Logik der Benutzerverwaltung</td>
                 </tr>
                 <tr>
@@ -1336,14 +1348,29 @@
                     <td>Selbstprüfung der Team-Auswertung auf veraltete Programmdateien</td>
                 </tr>
                 <tr>
+                    <td>js/altbestand.js</td>
+                    <td class="zahl">1059</td>
+                    <td>Alt-PDFs einlesen: Doppelt-Prüfung, Vorschau, Zuordnung, Ablage in PDF- und Team-Archiv</td>
+                </tr>
+                <tr>
+                    <td>js/altpdf-leser.js</td>
+                    <td class="zahl">490</td>
+                    <td>Liest App-PDFs (Deckblatt, Checkliste, Maßnahmen) und ordnet die Prüfpunkte dem aktuellen Katalog zu</td>
+                </tr>
+                <tr>
+                    <td>js/pdfjs/</td>
+                    <td class="zahl">–</td>
+                    <td>pdf.js 3.11.174 (Mozilla, Apache-2.0) – Textauslese für Alt-PDFs, Lizenz in LICENSE.txt</td>
+                </tr>
+                <tr>
                     <td>js/asa-bericht.js</td>
                     <td class="zahl">479</td>
                     <td>ASA-Bericht: Kennzahlen, PDF und Excel-Datei (Auswertung Team, nur Administratoren)</td>
                 </tr>
                 <tr>
                     <td>sw.js</td>
-                    <td class="zahl">205</td>
-                    <td>Service Worker, Offline-Fähigkeit, Cache-Version v1.55-27</td>
+                    <td class="zahl">210</td>
+                    <td>Service Worker, Offline-Fähigkeit, Cache-Version v1.55-33</td>
                 </tr>
                 <tr>
                     <td>manifest.json</td>
@@ -1357,7 +1384,7 @@
                 </tr>
                 <tr>
                     <td>pruefen.php</td>
-                    <td class="zahl">567</td>
+                    <td class="zahl">549</td>
                     <td>Server: Prüfseite für die Einrichtung (PHP, Rechte, Schutz des Datenordners, HTTPS, Schlüssel)</td>
                 </tr>
                 <tr>
@@ -1387,22 +1414,17 @@
                 </tr>
                 <tr>
                     <td>konto.php</td>
-                    <td class="zahl">847</td>
+                    <td class="zahl">549</td>
                     <td>Benutzerkonten, Passwort-Hashes, Sitzungen, Sperre, Protokoll (wird eingebunden)</td>
                 </tr>
                 <tr>
                     <td>anmeldung.php</td>
-                    <td class="zahl">205</td>
+                    <td class="zahl">183</td>
                     <td>Anmelden, Abmelden, Passwort ändern, Anmeldestatus</td>
                 </tr>
                 <tr>
-                    <td>entra.php</td>
-                    <td class="zahl">260</td>
-                    <td>Anmeldung mit dem Microsoft-Firmenkonto (Entra ID): Weiterleitung zu Microsoft und Rücksprung</td>
-                </tr>
-                <tr>
                     <td>benutzer.php</td>
-                    <td class="zahl">307</td>
+                    <td class="zahl">260</td>
                     <td>Benutzer anlegen, sperren, zurücksetzen, löschen; Protokoll (nur Administratoren)</td>
                 </tr>
                 <tr>
@@ -1417,7 +1439,7 @@
                 </tr>
                 <tr>
                     <td>pdf.php</td>
-                    <td class="zahl">297</td>
+                    <td class="zahl">298</td>
                     <td>PDF-Archiv: PDFs ablegen, auflisten, ausliefern und (Administratoren) löschen</td>
                 </tr>
                 <tr>
@@ -1462,7 +1484,7 @@
 
             <p>
                 <strong>Gesamt (eigener Code, ohne jsPDF und Schrift):</strong>
-                <span data-zahl="zeilen_gesamt">31.218</span> Zeilen
+                <span data-zahl="zeilen_gesamt">31.386</span> Zeilen
             </p>
 
             <p style="font-size:0.82rem; color:var(--ink-soft);">
@@ -1527,9 +1549,9 @@
 </footer>
 
 
-<script src="js/audit-data.js?v=1.55-27"></script>
-<script src="js/text.js?v=1.55-27"></script>
-<script src="js/app.js?v=1.55-27"></script>
+<script src="js/audit-data.js?v=1.55-33"></script>
+<script src="js/text.js?v=1.55-33"></script>
+<script src="js/app.js?v=1.55-33"></script>
 
 <!-- Quellenverzeichnis ist für diesen Dokumentstand detailliert und statisch dokumentiert. -->
 

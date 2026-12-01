@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+<meta charset="UTF-8">
+
+<!-- Alt-PDFs einlesen (ab Ausgabestand 1.55-28): nur für Administratoren.
+     Liest ältere, in der App erstellte PDFs wieder in Begehungen zurück
+     (Team-Archiv, Auswertung) und legt das PDF im PDF-Archiv ab. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https: ipc: http://ipc.localhost; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; frame-src 'self' blob:; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="same-origin">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
+<title>Alt-PDFs einlesen – ASiC Handel</title>
+
+<link rel="stylesheet" href="css/styles.css?v=1.55-33">
+<script src="js/anmeldung-pruefen.js?v=1.55-33"></script>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1c2226">
+
+</head>
+
+<body>
+
+<header class="app-header">
+    <div class="hazard-strip"></div>
+    <div class="app-header-inner">
+        <div class="brand">
+            <span class="brand-title">ASiC Handel</span>
+            <span class="brand-tag">Märkte</span>
+            <span class="brand-subtitle">„Sicher geprüft. Sicher gehandelt.“</span>
+        </div>
+        <nav class="app-nav">
+            <a href="index.html">Prüfkatalog</a>
+            <a href="massnahmen.html">Aktionsplan</a>
+            <a href="fotos.html">Fotos</a>
+            <a href="verlauf.html">Verlauf</a>
+        </nav>
+    </div>
+</header>
+
+<main class="page" id="oben">
+
+    <div class="h-hero">
+        <div class="h-hero-badge">Administration</div>
+        <h1>Alt-PDFs einlesen</h1>
+        <p>Ältere Begehungen, die nur noch als PDF vorliegen, nachträglich ins Team-Archiv und damit in die Auswertung übernehmen. Das PDF selbst wird im PDF-Archiv abgelegt. Was schon im Team-Archiv liegt, wird erkannt und nicht doppelt eingelesen.</p>
+        <p class="bv-anleitung"><a class="btn btn-secondary" href="benutzer.html">← Benutzerverwaltung</a></p>
+    </div>
+
+    <p class="srv-meldung srv-meldung-warnung" id="ab-fehler" hidden></p>
+
+    <section class="h-section" id="ab-bereich" hidden>
+        <div class="h-section-label">Schritt 1</div>
+        <h2>PDFs auswählen</h2>
+        <div class="s-card">
+            <label class="ab-ablage" id="ab-ablage" for="ab-datei">
+                <input type="file" id="ab-datei" accept="application/pdf,.pdf" multiple>
+                <span class="ab-ablage-titel">PDFs hier ablegen oder antippen</span>
+                <span class="s-hint">Mehrere auf einmal möglich. Die PDFs werden auf diesem Gerät gelesen; zum Server geht erst etwas, wenn du auf „Einlesen“ tippst.</span>
+            </label>
+            <ul class="ab-erklaerung">
+                <li><strong>PDFs aus ASiC Handel</strong> (Gesamtbericht, Checkliste, Maßnahmenplan – auch ältere Revisionen): Betriebsdaten, Bewertungen, Beschreibungen und Maßnahmen werden ausgelesen und dem heutigen Prüfkatalog zugeordnet.</li>
+                <li><strong>Andere PDFs</strong> (z. B. eingescannte Listen): Betriebsdaten eintragen, Bewertungen von Hand nacherfassen – oder nur ins PDF-Archiv legen.</li>
+                <li>Fotos und Unterschriften bleiben im PDF; in die Begehung kommen nur die Namen.</li>
+            </ul>
+        </div>
+
+        <div id="ab-liste-bereich" hidden>
+            <div class="h-section-label ab-abstand">Schritt 2</div>
+            <h2>Prüfen und einlesen</h2>
+            <div class="s-card">
+                <p class="s-hint" id="ab-zusammenfassung"></p>
+                <div class="ab-liste" id="ab-liste" aria-live="polite"></div>
+                <div class="s-actions">
+                    <button class="btn btn-primary" type="button" id="ab-alle" disabled>Alle bereiten einlesen</button>
+                    <button class="btn btn-secondary" type="button" id="ab-leeren">Liste leeren</button>
+                </div>
+                <p class="s-status" id="ab-status" role="status"></p>
+            </div>
+        </div>
+    </section>
+
+    <section class="h-section" id="ab-editor" hidden>
+        <div class="h-section-label">Vorschau</div>
+        <h2 id="ab-ed-titel">PDF</h2>
+        <div class="s-card">
+            <p class="ab-ed-art" id="ab-ed-art"></p>
+            <ul class="ab-hinweise" id="ab-ed-hinweise"></ul>
+            <div class="s-actions">
+                <button class="btn btn-secondary" type="button" id="ab-ed-ansehen">PDF ansehen</button>
+            </div>
+        </div>
+
+        <div class="s-card">
+            <h3 class="ab-h3">Betriebsdaten</h3>
+            <div class="ab-felder">
+                <div class="s-field"><label for="ab-marktnummer">Marktnummer *</label><input type="text" id="ab-marktnummer" maxlength="20" autocomplete="off" inputmode="numeric" list="ab-maerkte"><datalist id="ab-maerkte"></datalist></div>
+                <div class="s-field"><label for="ab-datum">Datum der Begehung *</label><input type="date" id="ab-datum"></div>
+                <div class="s-field"><label for="ab-plzort">PLZ und Ort</label><input type="text" id="ab-plzort" maxlength="120" autocomplete="off"></div>
+                <div class="s-field"><label for="ab-strasse">Straße und Hausnummer</label><input type="text" id="ab-strasse" maxlength="120" autocomplete="off"></div>
+                <div class="s-field"><label for="ab-pruefer">Prüfer</label><input type="text" id="ab-pruefer" maxlength="120" autocomplete="off"></div>
+                <div class="s-field"><label for="ab-marktleitung">Marktleitung</label><input type="text" id="ab-marktleitung" maxlength="120" autocomplete="off"></div>
+                <div class="s-field ab-breit"><label for="ab-teilnehmer">Teilnehmer</label><input type="text" id="ab-teilnehmer" maxlength="300" autocomplete="off"></div>
+                <div class="s-field ab-breit"><label for="ab-verantwortlich">Unterschrift „Verantwortliche Person“ (nur wenn nicht die Marktleitung)</label><input type="text" id="ab-verantwortlich" maxlength="120" autocomplete="off" placeholder="leer = Marktleitung"></div>
+            </div>
+            <p class="ab-doppelt" id="ab-ed-doppelt" hidden></p>
+        </div>
+
+        <div class="s-card">
+            <h3 class="ab-h3">Ablage</h3>
+            <label class="ab-wahl"><input type="radio" name="ab-ablage" value="beides" checked> <span><strong>Team-Archiv und PDF-Archiv</strong> – die Begehung zählt in der Auswertung</span></label>
+            <label class="ab-wahl"><input type="radio" name="ab-ablage" value="pdf"> <span><strong>Nur PDF-Archiv</strong> – nur das PDF ablegen, zählt nicht in der Auswertung</span></label>
+        </div>
+
+        <div class="s-card" id="ab-ed-zuordnen-karte" hidden>
+            <h3 class="ab-h3">Nicht zugeordnete Prüfpunkte</h3>
+            <p class="s-hint">Diese Fragen gibt es im heutigen Prüfkatalog so nicht. Wähle den passenden Punkt – oder lass sie weg. Weggelassene Punkte stehen weiter im PDF.</p>
+            <div id="ab-ed-zuordnen"></div>
+        </div>
+
+        <div class="s-card">
+            <h3 class="ab-h3">Bewertungen <span class="ab-zahlen" id="ab-ed-zahlen"></span></h3>
+            <p class="s-hint" id="ab-ed-bew-hinweis">Aus dem PDF übernommen. Ändern, wo nötig – Bereiche zum Aufklappen.</p>
+            <div class="ab-schnell">
+                <button class="btn-link" type="button" id="ab-ed-auf">Alle aufklappen</button>
+                <button class="btn-link" type="button" id="ab-ed-zu">Alle zuklappen</button>
+                <button class="btn-link" type="button" id="ab-ed-nur">Nur geänderte und unsichere zeigen</button>
+                <button class="btn-link" type="button" id="ab-ed-offen-ok">Alle offenen auf OK setzen</button>
+            </div>
+            <div id="ab-ed-katalog"></div>
+        </div>
+
+        <div class="s-card">
+            <h3 class="ab-h3">Maßnahmen <span class="ab-zahlen" id="ab-ed-m-zahl"></span></h3>
+            <p class="s-hint">Zu jedem Mangel gehört eine Maßnahme. Text, Status und Zuständigkeit kommen aus dem PDF; fehlt die Maßnahme im PDF, steht der Vorschlag aus dem Katalog da.</p>
+            <div id="ab-ed-massnahmen"></div>
+        </div>
+
+        <div class="s-card ab-ed-fuss">
+            <div class="s-actions">
+                <button class="btn btn-primary" type="button" id="ab-ed-einlesen">Einlesen</button>
+                <button class="btn btn-secondary" type="button" id="ab-ed-weiter">Später – zurück zur Liste</button>
+                <button class="btn-link photo-delete" type="button" id="ab-ed-auslassen">Dieses PDF nicht einlesen</button>
+            </div>
+            <p class="s-status" id="ab-ed-status" role="status"></p>
+        </div>
+    </section>
+
+</main>
+
+<footer class="app-footer">
+    <div class="app-footer-meta">
+        <span id="footer-version"></span>
+        <span class="footer-copyright" id="footer-copyright"></span>
+    </div>
+    <div class="app-footer-links">
+        <a href="impressum.html">Impressum</a>
+        <a href="datenschutz.html">Datenschutz</a>
+        <a href="dokumentation.html">Technische Dokumentation</a>
+        <a href="hilfe.html">Hilfe &amp; FAQ</a>
+        <a href="einstellungen.html">Einstellungen</a>
+    </div>
+</footer>
+
+<script src="js/audit-data.js?v=1.55-33"></script>
+<script src="js/text.js?v=1.55-33"></script>
+<script src="js/photos-store.js?v=1.55-33"></script>
+<script src="js/archive-store.js?v=1.55-33"></script>
+<script src="js/app.js?v=1.55-33"></script>
+<script src="js/pdfjs/pdf.min.js?v=1.55-33"></script>
+<script src="js/altpdf-leser.js?v=1.55-33"></script>
+<script src="js/altbestand.js?v=1.55-33"></script>
+
+</body>
+</html>
