@@ -3131,6 +3131,15 @@ html.srv-offen, html.srv-offen body { overflow: hidden; }
 }
 .an-meldung:empty { margin: 0; min-height: 0; }
 .an-klein { font-size: 0.82rem; color: var(--steel); text-align: center; margin: 1rem 0 0; }
+/* ab 1.55-21: Firmenkonto (Microsoft Entra ID) */
+.an-firmenkonto[hidden], .an-passwortteil[hidden], .an-oder[hidden], .an-notfall[hidden], .an-dialog-fk[hidden] { display: none; }
+.an-oder { display: flex; align-items: center; gap: 0.7rem; color: var(--steel); font-size: 0.85rem; margin: 0.9rem 0 0.6rem; }
+.an-oder::before, .an-oder::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.an-notfall { display: block; margin: 1.1rem auto 0; background: none; border: 0; color: var(--steel); font: inherit; font-size: 0.82rem; text-decoration: underline; cursor: pointer; }
+.an-dialog-fk { margin-bottom: 0.4rem; }
+.an-dialog-fk .btn { width: 100%; }
+.bv-fk { background: #e8f1fb; color: #1d4f86; }
+.bv-nf { background: #fdf1e3; color: #8a4b08; }
 .an-dialog .s-field input { font-size: 16px; }
 .an-wer { font-weight: 700; font-size: 1.05rem; margin: 0 0 0.25rem; }
 
@@ -3345,3 +3354,124 @@ html.leiste-weg .action-bar {
 
 /* ab 1.55-31: Hinweis unter "Verantwortliche Person" (Unterschriften) */
 .sig-name-hinweis { display: block; margin-top: 0.3rem; font-size: 0.78rem; color: var(--ink-soft); line-height: 1.35; }
+
+/* ===== Eingabefelder mit 3D-Effekt (ab 1.55-34 / 1.60-4) =====
+   Leicht vertieft, damit sich die Felder vom Hintergrund abheben; beim
+   Antippen roter Rand mit weichem Ring. Nur lesbare/gesperrte Felder bleiben
+   flach. Druck/PDF unberührt (das PDF entsteht mit jsPDF, nicht aus CSS). */
+input[type=text], input[type=search], input[type=url], input[type=date], input[type=time],
+input[type=datetime-local], input[type=number], input[type=tel], input[type=email],
+input[type=password], input:not([type]), textarea, select {
+    background: linear-gradient(#ffffff, #f6f7f5);
+    border-color: #c3cac6;
+    border-top-color: #a3aca7;                     /* oben dunkler = wirkt vertieft */
+    box-shadow:
+        inset 0 2px 3px rgba(28, 34, 38, 0.11),    /* Schatten innen oben */
+        0 1px 0 rgba(255, 255, 255, 0.95);         /* heller Rand unten */
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+.item-detail textarea { border-color: #ecbdba; border-top-color: #d99e9a; }   /* Mangel-Beschreibung bleibt rötlich */
+input:hover:not(:focus):not([readonly]):not(:disabled):not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
+textarea:hover:not(:focus):not([readonly]):not(:disabled),
+select:hover:not(:focus):not(:disabled) {
+    border-color: #98a29d;
+}
+input:focus:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),
+textarea:focus, select:focus {
+    outline: none;
+    background-color: #fff;
+    background-image: none;                        /* nur Bildebene leeren: Pfeil-Einstellungen bleiben */
+    border-color: var(--brand-red);
+    box-shadow:
+        inset 0 2px 3px rgba(28, 34, 38, 0.08),
+        0 0 0 3px rgba(204, 7, 30, 0.16);          /* Ring in Markenrot */
+}
+/* Auswahllisten: einheitlicher Pfeil auf iPad und PC */
+select {
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 2.2rem;
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%233a4550' stroke-width='2'/%3E%3C/svg%3E"),
+        linear-gradient(#ffffff, #f6f7f5);
+    background-repeat: no-repeat, no-repeat;
+    background-position: right 0.8rem center, 0 0;
+    background-size: 12px 8px, 100% 100%;
+}
+select:focus {
+    background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23cc071e' stroke-width='2'/%3E%3C/svg%3E"),
+        linear-gradient(#fff, #fff);
+}
+select[multiple] { background-image: linear-gradient(#ffffff, #f6f7f5); padding-right: 0.85rem; }
+/* Filter der Begehungsplanung: gleiche Größe und Form wie das Suchfeld darunter */
+.bp-filter-reihe select, .asa-steuerung select, .asa-steuerung input[type=date] {
+    box-sizing: border-box;
+    min-height: 2.75rem;
+    padding: 0.55rem 2.2rem 0.55rem 0.85rem;
+    border: 1px solid #c3cac6;
+    border-top-color: #a3aca7;
+    border-radius: var(--radius-sm);
+    color: var(--ink);
+    font-weight: 400;
+    cursor: pointer;
+}
+.asa-steuerung input[type=date] { padding-right: 0.85rem; cursor: text; }
+.bp-filter-reihe select:hover:not(:focus), .asa-steuerung select:hover:not(:focus),
+.asa-steuerung input[type=date]:hover:not(:focus) { border-color: #98a29d; }
+.bp-filter-reihe select:focus, .asa-steuerung select:focus,
+.asa-steuerung input[type=date]:focus { border-color: var(--brand-red); }
+/* Nur lesbar / gesperrt: flach, ohne Tiefe */
+input[readonly], textarea[readonly], input:disabled, textarea:disabled, select:disabled,
+.frei-text:disabled {
+    background: var(--na-tint);
+    box-shadow: none;
+    border-color: var(--line);
+}
+@media print {
+    input, textarea, select { box-shadow: none !important; background-image: none !important; }
+}
+
+/* ===== Fotos im Aktionsplan: Verschieben, Rückgängig (ab 1.60-7 / 1.55-36) ===== */
+.measure-photo-move {
+    position: absolute;
+    top: 6px;
+    right: 42px;
+    width: 30px;
+    height: 30px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: rgba(28, 34, 38, 0.72);
+    color: #fff;
+    font-size: 0.95rem;
+    line-height: 30px;
+    text-align: center;
+    cursor: pointer;
+}
+.measure-photo-move:hover { background: rgba(28, 34, 38, 0.9); }
+.measure-photo-thumb-readonly { opacity: 1; }
+.measure-photo-thumb-readonly img { opacity: 0.85; }
+.toast-rueckgaengig .toast-kopf { align-items: center; }
+.toast-knopf {
+    margin-left: auto;
+    padding: 0.3rem 0.75rem;
+    border: 1.5px solid var(--brand-red);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--brand-red-dark);
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+}
+@media print { .measure-photo-move, .measure-photo-delete { display: none !important; } }
+
+/* ===== Prüfkatalog: „Offen“ / „Mangel“ antippen springt zur Frage (ab 1.60-7 / 1.55-36) ===== */
+.stat-pill.stat-sprung { cursor: pointer; user-select: none; -webkit-tap-highlight-color: transparent; transition: box-shadow .15s ease, transform .1s ease; }
+.stat-pill.stat-sprung::after { content: "›"; margin-left: 0.15rem; font-weight: 700; opacity: 0.7; }
+.stat-pill.stat-sprung:hover { box-shadow: 0 0 0 2px rgba(28, 34, 38, 0.12); }
+.stat-pill.stat-sprung:active { transform: scale(0.97); }
+.stat-pill.stat-sprung:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
+@media print { .stat-pill.stat-sprung::after { content: none; } }
