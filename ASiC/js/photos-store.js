@@ -98,6 +98,24 @@ function updatePhotoComment(id, comment) {
     }));
 }
 
+// Foto einer anderen Massnahme zuordnen (ab 1.60-7 / 1.55-36: „Verschieben“ im Aktionsplan)
+function updatePhotoMeasure(id, measureId) {
+    return openPhotoDB().then(db => new Promise((resolve, reject) => {
+        const tx = db.transaction(PHOTO_STORE, 'readwrite');
+        const store = tx.objectStore(PHOTO_STORE);
+        const getReq = store.get(id);
+        getReq.onsuccess = () => {
+            const record = getReq.result;
+            if (record) {
+                record.measureId = measureId || null;
+                store.put(record);
+            }
+        };
+        tx.oncomplete = () => resolve(true);
+        tx.onerror = () => reject(tx.error || new Error('Foto konnte nicht verschoben werden.'));
+    }));
+}
+
 function deletePhoto(id) {
     return openPhotoDB().then(db => new Promise((resolve, reject) => {
         const tx = db.transaction(PHOTO_STORE, 'readwrite');

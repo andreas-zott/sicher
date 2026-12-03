@@ -153,9 +153,19 @@ async function renderMeasures() {
 
                         <button
                             type="button"
+                            class="measure-photo-move"
+                            ${aktionAttr('click', 'onMeasurePhotoMove', photo.id, measure.id)}
+                            title="Zu einer anderen Maßnahme verschieben"
+                            aria-label="Foto verschieben">
+                            ⇄
+                        </button>
+
+                        <button
+                            type="button"
                             class="measure-photo-delete"
                             ${aktionAttr('click', 'onMeasurePhotoDelete', photo.id, measure.id)}
-                            title="Foto löschen">
+                            title="Foto löschen"
+                            aria-label="Foto löschen">
                             ✕
                         </button>
 
@@ -163,9 +173,13 @@ async function renderMeasures() {
                 `;
 
             }).join('')
-            : (measure.photoThumbnails || []).map(t => `
+            : (measure.photoThumbnails || []).map((t, ti) => `
                 <div class="measure-photo-thumb measure-photo-thumb-readonly" title="Nur Vorschau — Originalfoto liegt auf einem anderen Gerät">
                     <img src="${escapeHtml(sicheresVorschaubild(t && t.dataUrl))}" alt="Vorschaubild zur Maßnahme">
+                    <button type="button" class="measure-photo-move" ${aktionAttr('click', 'onMeasureThumbMove', measure.id, ti)}
+                        title="Zu einer anderen Maßnahme verschieben" aria-label="Vorschau verschieben">⇄</button>
+                    <button type="button" class="measure-photo-delete" ${aktionAttr('click', 'onMeasureThumbDelete', measure.id, ti)}
+                        title="Vorschau entfernen" aria-label="Vorschau entfernen">✕</button>
                 </div>
             `).join('');
 
@@ -567,12 +581,154 @@ async function onMeasurePhotosCaptured(
 // FOTO LÖSCHEN
 // ==========================================================================
 
+// ab 1.60-7 / 1.55-36: Löschen nur nach Rückfrage, danach einige Sekunden
+// „Rückgängig“. Ein versehentlich falsch zugeordnetes Foto lässt sich über
+// „Verschieben“ einer anderen Maßnahme zuordnen.
+
+function massnahmeKurz(measure, index) {
+    const found = measure && measure.itemId ? findItemById(measure.itemId) : null;
+    const text = found ? found.item.text : (measure && measure.description) || 'Manuell erfasste Maßnahme';
+    const kurz = text.length > 70 ? text.slice(0, 68).trim() + ' …' : text;
+    return (index + 1) + '. ' + (measure && measure.itemId ? '[' + measure.itemId + '] ' : '') + kurz;
+}
+
+function zeigeRueckgaengig(text, beiRueckgaengig) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const toast = document.createElement('div');
+    toast.className = 'toast success toast-rueckgaengig';
+    toast.setAttribute('role', 'status');
+    const kopf = document.createElement('div');
+    kopf.className = 'toast-kopf';
+    const zeichen = document.createElement('span');
+    zeichen.className = 'toast-zeichen';
+    zeichen.setAttribute('aria-hidden', 'true');
+    zeichen.textContent = '✓';
+    const titel = document.createElement('strong');
+    titel.className = 'toast-titel';
+    titel.textContent = text;
+    const knopf = document.createElement('button');
+    knopf.type = 'button';
+    knopf.className = 'toast-knopf';
+    knopf.textContent = 'Rückgängig';
+    kopf.append(zeichen, titel, knopf);
+    toast.append(kopf);
+    let erledigt = false;
+    knopf.addEventListener('click', async ev => {
+        ev.stopPropagation();
+        if (erledigt) return;
+        erledigt = true;
+        toast.remove();
+        try { await beiRueckgaengig(); showToast('Wiederhergestellt'); }
+        catch (err) { console.error(err); showToast('Wiederherstellen fehlgeschlagen', 'error'); }
+    });
+    toast.addEventListener('click', () => toast.remove());
+    document.body.appendChild(toast);
+    setTimeout(() => { erledigt = true; toast.remove(); }, 8000);
+}
+
+async function fotoLoeschenFragen(titel, hinweis) {
+    const wahl = await zeigeHinweisFenster({
+        titel,
+        sub: 'Aktionsplan',
+        punkte: [hinweis, 'Gehört das Foto zu einer anderen Maßnahme, besser „Verschieben“ wählen.'],
+        knoepfe: [
+            { w: 'loeschen', text: 'Löschen', art: 'warn' },
+            { w: 'verschieben', text: 'Stattdessen verschieben …' },
+            { w: '', text: 'Abbrechen' }
+        ]
+    });
+    return wahl;
+}
+
+async function zielMassnahmeWaehlen(vonMeasureId) {
+    const andere = state.measures.map((m, i) => ({ m, i })).filter(x => x.m.id !== vonMeasureId);
+    if (andere.length === 0) {
+        showToast('Es gibt keine andere Maßnahme', 'hinweis');
+        return null;
+    }
+    const wahl = await zeigeHinweisFenster({
+        titel: 'Foto verschieben',
+        sub: 'Zu welcher Maßnahme gehört das Foto?',
+        punkte: andere.map(x => ({ text: massnahmeKurz(x.m, x.i), w: x.m.id })),
+        knoepfe: [{ w: '', text: 'Abbrechen' }]
+    });
+    return wahl || null;
+}
+
+async function onMeasurePhotoMove(photoId, measureId) {
+    const ziel = await zielMassnahmeWaehlen(measureId);
+    if (!ziel) return;
+    try {
+        await updatePhotoMeasure(photoId, ziel);
+        const von = state.measures.find(m => m.id === measureId);
+        const nach = state.measures.find(m => m.id === ziel);
+        if (von && von.photoThumbnails) {
+            const t = von.photoThumbnails.filter(x => x.photoId === photoId);
+            von.photoThumbnails = von.photoThumbnails.filter(x => x.photoId !== photoId);
+            if (nach) nach.photoThumbnails = (nach.photoThumbnails || []).concat(t);
+        }
+        saveState();
+        await renderMeasures();
+        const idx = state.measures.findIndex(m => m.id === ziel);
+        showToast('Foto verschoben zu Maßnahme ' + (idx + 1));
+    } catch (err) {
+        console.error('Foto konnte nicht verschoben werden:', err);
+        showToast('Foto konnte nicht verschoben werden', 'error');
+    }
+}
+
+// Vorschaubilder ohne Original auf diesem Gerät (Begehung aus dem Team-Archiv)
+async function onMeasureThumbMove(measureId, index) {
+    const von = state.measures.find(m => m.id === measureId);
+    if (!von || !von.photoThumbnails || !von.photoThumbnails[index]) return;
+    const ziel = await zielMassnahmeWaehlen(measureId);
+    if (!ziel) return;
+    const nach = state.measures.find(m => m.id === ziel);
+    if (!nach) return;
+    const [t] = von.photoThumbnails.splice(index, 1);
+    nach.photoThumbnails = (nach.photoThumbnails || []).concat([t]);
+    saveState();
+    await renderMeasures();
+    showToast('Vorschau verschoben zu Maßnahme ' + (state.measures.indexOf(nach) + 1));
+}
+
+async function onMeasureThumbDelete(measureId, index) {
+    const measure = state.measures.find(m => m.id === measureId);
+    if (!measure || !measure.photoThumbnails || !measure.photoThumbnails[index]) return;
+    const wahl = await fotoLoeschenFragen('Vorschau entfernen?',
+        'Die Vorschau wird aus dieser Maßnahme entfernt. Das Originalfoto auf dem anderen Gerät bleibt unberührt.');
+    if (wahl === 'verschieben') return onMeasureThumbMove(measureId, index);
+    if (wahl !== 'loeschen') return;
+    const [t] = measure.photoThumbnails.splice(index, 1);
+    saveState();
+    await renderMeasures();
+    zeigeRueckgaengig('Vorschau entfernt', async () => {
+        const m = state.measures.find(x => x.id === measureId);
+        if (!m) throw new Error('Maßnahme nicht mehr vorhanden');
+        m.photoThumbnails = m.photoThumbnails || [];
+        m.photoThumbnails.splice(Math.min(index, m.photoThumbnails.length), 0, t);
+        saveState();
+        await renderMeasures();
+    });
+}
+
 async function onMeasurePhotoDelete(
     photoId,
     measureId
 ) {
 
+    const wahl = await fotoLoeschenFragen('Foto löschen?',
+        'Das Foto wird aus dieser Maßnahme und von diesem Gerät gelöscht.');
+    if (wahl === 'verschieben') return onMeasurePhotoMove(photoId, measureId);
+    if (wahl !== 'loeschen') return;
+
     try {
+
+        // für „Rückgängig“ merken
+        const sicherung = (await getAllPhotos()).find(p => p.id === photoId) || null;
+        const measureVorher = state.measures.find(m => m.id === measureId);
+        const thumbVorher = measureVorher && measureVorher.photoThumbnails
+            ? measureVorher.photoThumbnails.find(t => t.photoId === photoId) : null;
 
         await deletePhoto(photoId);
 
@@ -584,7 +740,20 @@ async function onMeasurePhotoDelete(
 
         await renderMeasures();
 
-        showToast('Foto gelöscht');
+        if (sicherung) {
+            zeigeRueckgaengig('Foto gelöscht', async () => {
+                await restorePhotos([sicherung]);
+                const m = state.measures.find(x => x.id === measureId);
+                if (m && thumbVorher) {
+                    m.photoThumbnails = m.photoThumbnails || [];
+                    if (!m.photoThumbnails.some(t => t.photoId === photoId)) m.photoThumbnails.push(thumbVorher);
+                    saveState();
+                }
+                await renderMeasures();
+            });
+        } else {
+            showToast('Foto gelöscht');
+        }
 
     } catch (err) {
 

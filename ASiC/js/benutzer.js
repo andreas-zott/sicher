@@ -25,7 +25,6 @@
         'maerkte-gespeichert': 'Marktliste gespeichert',
         'notfall-vergeben': 'Notfall-Passwort vergeben',
         'notfall-entfernt': 'Notfall-Passwort entfernt',
-        'unfall-untersucht': 'Unfalluntersuchung an die Unfall-App gemeldet',
         'benutzer-angelegt': 'Benutzer angelegt',
         'benutzer-geaendert': 'Benutzer geändert',
         'benutzer-geloescht': 'Benutzer gelöscht',

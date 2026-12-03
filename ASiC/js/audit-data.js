@@ -72,7 +72,8 @@ const AUDIT_CATEGORIES = [
             { id: "5.4", text: "Elektrische Steckverbindungen liegen nicht ungeschützt auf dem Boden, insbesondere in Bereichen (z. B. unter Kühl- oder Tiefkühltruhen)?" },
             { id: "5.5", text: "Sind provisorische Installationen vermieden?" },
             { id: "5.6", text: "Werden ortsveränderliche elektrische Betriebsmittel (z. B. Leitungen, Steckverbindungen, Leuchten, Geräte) in angemessenen Zeitabständen geprüft?" },
-            { id: "5.7", text: "Sind Reinigungsmaschinen und Reinigungsgeräte (z. B. Scheuersaugmaschine, Kehrmaschine, Hochdruckreiniger, Staubsauger) geprüft und gewartet, und ist die Prüfung nachgewiesen (z. B. Prüfplakette)?" }
+            { id: "5.7", text: "Sind Reinigungsmaschinen und Reinigungsgeräte (z. B. Scheuersaugmaschine, Kehrmaschine, Hochdruckreiniger, Staubsauger) geprüft und gewartet, und ist die Prüfung nachgewiesen (z. B. Prüfplakette)?" },
+            { id: "5.8", text: "Sind Schaltschränke und Elektroverteiler frei zugänglich, ist der Bereich davor frei von Lagerware und brennbarem Material und sind die Schranktüren geschlossen?" }
         ]
     },
     {

@@ -54,6 +54,8 @@ const MEASURE_SOURCES = {
         'DIN 18232-2 / DIN EN 12101-2 – Rauch- und Wärmefreihaltung, natürliche Rauchabzugsanlagen (Wartung)',
         'DIN EN 15635 – Ortsfeste Regalsysteme aus Stahl, Nutzung und Instandhaltung',
         'DIN V VDE V 0108-100 / DIN EN 50172 – Sicherheitsbeleuchtungsanlagen',
+        'DIN VDE 0105-100 – Betrieb von elektrischen Anlagen',
+        'DIN VDE 0100-729 – Bedienungs- und Wartungsgänge vor Schaltanlagen und Verteilern',
         'DIN 18040-1 – Barrierefreies Bauen, öffentlich zugängliche Gebäude',
         'DIN 18650-2 / DIN EN 13241 – Kraftbetätigte Türen und Tore, Prüfung',
         'DIN VDE 0834 – Rufanlagen, soweit für die konkret installierte Anlage einschlägig'
@@ -308,6 +310,12 @@ const MEASURES_TEXT = {
             einfach: 'Lassen Sie Reinigungsmaschinen und -geräte (z. B. Scheuersaugmaschine, Kehrmaschine, Hochdruckreiniger, Staubsauger) regelmäßig von einer Fachkraft prüfen und warten und kennzeichnen Sie die Prüfung mit einer Prüfplakette. Vor jeder Benutzung auf sichtbare Schäden an Gehäuse, Kabel und Stecker achten; beschädigte Geräte sofort aus dem Verkehr ziehen und reparieren lassen.',
             bghw: 'Prüfen Sie elektrisch betriebene Reinigungsmaschinen und -geräte als ortsveränderliche Betriebsmittel nach DGUV Vorschrift 3 (Richtwert der Durchführungsanweisung: sechs Monate, Anpassung nach Einsatzbedingungen und Fehlerquote) und warten Sie sie nach Herstellerangaben. Hochdruckreiniger (Flüssigkeitsstrahler) sind nach DGUV Regel 100-500 Kapitel 2.36 mindestens alle 12 Monate durch eine zur Prüfung befähigte Person zu prüfen; das Ergebnis ist schriftlich festzuhalten und am Gerät nachzuweisen (z. B. Prüfplakette). Halten Sie Betriebsanweisungen bereit und unterweisen Sie die Beschäftigten.',
             rechtlich: 'Reinigungsmaschinen und -geräte sind Arbeitsmittel; Art, Umfang und Fristen der Prüfungen sind in der Gefährdungsbeurteilung festzulegen, die Prüfungen sind durch zur Prüfung befähigte Personen durchzuführen und zu dokumentieren (§§ 3, 4, 14 BetrSichV; TRBS 1201). Für die elektrische Sicherheit gilt § 5 DGUV Vorschrift 3 (Richtwert für ortsveränderliche Betriebsmittel nach der Durchführungsanweisung: sechs Monate). Flüssigkeitsstrahler (Hochdruckreiniger) sind nach DGUV Regel 100-500 Kapitel 2.36 vor der ersten Inbetriebnahme, nach Änderungen oder Instandsetzungen sicherheitsrelevanter Teile, nach mehr als sechsmonatiger Betriebsunterbrechung und mindestens alle 12 Monate zu prüfen. Beschäftigte sind anhand einer Betriebsanweisung zu unterweisen (§ 12 BetrSichV).'
+        },
+        // ab 1.60-7 / 1.55-36
+        "5.8": {
+            einfach: 'Halten Sie Schaltschränke und Elektroverteiler jederzeit frei zugänglich. Stellen Sie davor nichts ab – keine Kartons, Paletten, Rollcontainer oder Reinigungsgeräte –, damit im Notfall sofort abgeschaltet werden kann. Halten Sie die Schranktüren geschlossen und melden Sie Schäden sofort.',
+            bghw: 'Halten Sie Schaltschränke und Elektroverteiler frei zugänglich und den Bedienbereich davor frei von Lagergut und brennbaren Materialien, damit sie jederzeit bedient und im Gefahrfall abgeschaltet werden können. Elektrische Anlagen sind nach DGUV Vorschrift 3 den elektrotechnischen Regeln entsprechend zu betreiben (DIN VDE 0105-100); die Breite von Bedienungs- und Wartungsgängen vor Schaltanlagen und Verteilern richtet sich nach DIN VDE 0100-729. Halten Sie Schranktüren geschlossen und lassen Sie Schäden nur durch eine Elektrofachkraft beheben.',
+            rechtlich: 'Elektrische Anlagen sind den elektrotechnischen Regeln entsprechend zu betreiben (§ 3 Abs. 1 DGUV Vorschrift 3); dazu gehört, dass Schaltschränke und Verteiler für Bedienung, Abschaltung im Gefahrfall und Instandhaltung zugänglich bleiben (DIN VDE 0105-100). Die Mindestbreiten der Bedienungs- und Wartungsgänge legt DIN VDE 0100-729 fest. Liegt ein Verteiler an einem Flucht- oder Rettungsweg, ist dieser ständig in voller Breite freizuhalten (§ 4 Abs. 4 ArbStättV, ASR A2.3). Brandlasten vor Verteilern sind im Rahmen der Gefährdungsbeurteilung zu vermeiden (§ 5 ArbSchG).'
         }
     },
     "CO2 Kühleinrichtungen": {        "6.1": {
