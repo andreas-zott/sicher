@@ -3,7 +3,7 @@
 // ==========================================================================
 // Offline-Unterstützung und schneller Seitenaufbau für die ASiC-Handel-App.
 //
-// SERVICE-WORKER-VERSION: 1.60
+// SERVICE-WORKER-VERSION: 1.55
 // Bei JEDEM Update gemeinsam hochzaehlen:
 //   - BUILD / CACHE_NAME hier (bei neuer Revision auch APP_VERSION)
 //   - APP_REVISION in js/app.js (nur bei neuer Revision)
@@ -30,13 +30,13 @@
 // archivierten Begehungen oder Fotos.
 // ==========================================================================
 
-const APP_VERSION = '1.60';
+const APP_VERSION = '1.55';
 // Ausgabestand innerhalb derselben Revision (ab Rev. 1.54): aendert sich
 // nur Code, aber nicht die sichtbare Revision, wird NUR dieser Zaehler
 // erhoeht ('1.54-2', '1.54-3' …). Er steht im Cache-Namen und im ?v=-Zusatz
 // der HTML-Seiten und sorgt dafuer, dass die Geraete die neuen Dateien holen.
-const BUILD = '1.60-4';
-const CACHE_NAME = 'asic-handel-v1.60-4';   // immer = 'asic-handel-v' + BUILD
+const BUILD = '1.55-36';
+const CACHE_NAME = 'asic-handel-v1.55-36';   // immer = 'asic-handel-v' + BUILD
 
 
 // ==========================================================================
@@ -53,11 +53,11 @@ const PRECACHE_URLS = [
     './einstellungen.html',
     './benutzer.html',
     './pdf-archiv.html',
+    './altbestand.html',
     './dokumentation.html',
     './hilfe.html',
     './auswertung.html',
     './auswertung-team.html',
-    './planung.html',
     './impressum.html',
     './datenschutz.html',
 
@@ -92,8 +92,10 @@ const PRECACHE_VERSIONIERT = [
     './js/seiten-jahr.js',
     './js/auswertung-team-pruefung.js',
     './js/asa-bericht.js',
-    './js/xlsx.js',
-    './js/planung.js'
+    './js/altpdf-leser.js',
+    './js/altbestand.js'
+    // js/pdfjs/ (Alt-PDFs einlesen, nur Administratoren) wird erst beim
+    // ersten Gebrauch geladen und dann wie alle ?v=-Dateien gemerkt.
 ].map(url => url + '?v=' + BUILD);
 
 
