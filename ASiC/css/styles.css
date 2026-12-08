@@ -3475,3 +3475,16 @@ input[readonly], textarea[readonly], input:disabled, textarea:disabled, select:d
 .stat-pill.stat-sprung:active { transform: scale(0.97); }
 .stat-pill.stat-sprung:focus-visible { outline: 2px solid var(--brand-red); outline-offset: 2px; }
 @media print { .stat-pill.stat-sprung::after { content: none; } }
+
+/* ab 1.55-37 / 1.60-9: Fotos aus der Fotodokumentation übernehmen */
+.fd-box { max-width: 720px; }
+.fd-hinweis { margin: 0 0 0.75rem; font-size: 0.9rem; }
+.fd-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; max-height: 55vh; overflow-y: auto; padding: 2px; margin-bottom: 0.75rem; }
+.fd-kachel { position: relative; display: block; border: 2px solid var(--border, #cdd3d6); border-radius: 10px; overflow: hidden; cursor: pointer; background: #f4f4f4; }
+.fd-kachel img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.fd-kachel input { position: absolute; opacity: 0; pointer-events: none; }
+.fd-haken { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,0.9); border: 2px solid #8a949b; color: transparent; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+.fd-kachel:has(input:checked) { border-color: var(--brand-red, #cc071e); box-shadow: 0 0 0 2px var(--brand-red, #cc071e); }
+.fd-kachel:has(input:checked) .fd-haken { background: var(--brand-red, #cc071e); border-color: var(--brand-red, #cc071e); color: #fff; }
+.fd-kachel input:focus-visible ~ .fd-haken { outline: 3px solid #1c6dd0; }
+.fd-kommentar { display: block; padding: 4px 6px; font-size: 0.75rem; line-height: 1.25; background: #fff; }
