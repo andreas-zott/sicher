@@ -253,6 +253,18 @@ async function renderMeasures() {
                             style="display:none;"
                             ${aktionAttr('change', 'onMeasurePhotosCaptured', measure.id, '$files')} data-reset-value>
 
+
+                        <!-- ------------------------------------------------ -->
+                        <!-- AUS DER FOTODOKUMENTATION (ab 1.55-37 / 1.60-9) -->
+                        <!-- ------------------------------------------------ -->
+
+                        <button
+                            type="button"
+                            class="btn-link"
+                            ${aktionAttr('click', 'onMeasureFromFotodoku', measure.id)}>
+                            📂 Aus Fotodokumentation
+                        </button>
+
                     </div>
 
 
@@ -578,6 +590,151 @@ async function onMeasurePhotosCaptured(
 
 
 // ==========================================================================
+// FOTO AUS DER FOTODOKUMENTATION ÜBERNEHMEN (ab 1.55-37 / 1.60-9)
+// ==========================================================================
+// Die Fotoseite zeigt alle Fotos ohne Maßnahme. „Übernehmen“ VERSCHIEBT ein
+// Foto zur Maßnahme (es wird nicht kopiert): Es steht danach nur noch hier,
+// erscheint im PDF genau einmal und belegt keinen zusätzlichen Speicher.
+// Rückweg: ✕ am Foto → „Zurück in die Fotodokumentation“.
+
+async function vorschauAnMassnahme(measureId, photo) {
+    const measure = state.measures.find(m => m.id === measureId);
+    if (!measure) return;
+    if (!measure.photoThumbnails) measure.photoThumbnails = [];
+    if (measure.photoThumbnails.some(t => t.photoId === photo.id)) return;
+    try {
+        const thumbBlob = await resizeImageFile(photo.blob, 220, 0.55);
+        measure.photoThumbnails.push({ photoId: photo.id, dataUrl: await blobToDataUrl(thumbBlob) });
+    } catch (err) {
+        console.warn('Vorschaubild konnte nicht erzeugt werden:', err);
+    }
+}
+
+function fotosAusFotodokuWaehlen(fotos, measureId) {
+    return new Promise(resolve => {
+        const idx = state.measures.findIndex(m => m.id === measureId);
+        const urls = [];
+        const kacheln = fotos.map(p => {
+            const url = URL.createObjectURL(p.blob);
+            urls.push(url);
+            const kommentar = (p.comment || '').trim();
+            return `<label class="fd-kachel">
+                <input type="checkbox" value="${escapeHtml(p.id)}">
+                <img src="${url}" alt="Foto aus der Fotodokumentation">
+                <span class="fd-haken" aria-hidden="true">✓</span>
+                ${kommentar ? `<span class="fd-kommentar">${escapeHtml(kommentar.length > 60 ? kommentar.slice(0, 58) + ' …' : kommentar)}</span>` : ''}
+            </label>`;
+        }).join('');
+        const overlay = document.createElement('div');
+        overlay.className = 'srv-overlay';
+        overlay.innerHTML = `
+            <div class="srv-box fd-box" role="dialog" aria-modal="true" aria-labelledby="fd-titel">
+                <div class="srv-kopf"><div><h2 class="srv-titel" id="fd-titel">Aus Fotodokumentation übernehmen</h2>
+                <p class="srv-sub">${escapeHtml(idx >= 0 ? massnahmeKurz(state.measures[idx], idx) : 'Maßnahme')}</p></div>
+                <button type="button" class="srv-x" aria-label="Schließen">×</button></div>
+                <div class="srv-inhalt">
+                    <p class="fd-hinweis">Fotos antippen, die zu dieser Maßnahme gehören. Sie werden hierher <strong>verschoben</strong> und stehen danach nicht mehr auf der Fotoseite.</p>
+                    <div class="fd-raster">${kacheln}</div>
+                    <div class="srv-aktionen">
+                        <button type="button" class="btn btn-primary" data-fd="ok" disabled>Übernehmen</button>
+                        <button type="button" class="btn btn-secondary" data-fd="abbrechen">Abbrechen</button>
+                    </div>
+                </div>
+            </div>`;
+        document.body.appendChild(overlay);
+        document.documentElement.classList.add('srv-offen');
+        const ok = overlay.querySelector('[data-fd="ok"]');
+        const gewaehlt = () => Array.from(overlay.querySelectorAll('.fd-raster input:checked')).map(i => i.value);
+        overlay.querySelector('.fd-raster').addEventListener('change', () => {
+            const n = gewaehlt().length;
+            ok.disabled = n === 0;
+            ok.textContent = n > 1 ? n + ' Fotos übernehmen' : (n === 1 ? '1 Foto übernehmen' : 'Übernehmen');
+        });
+        const ende = wert => {
+            overlay.remove();
+            urls.forEach(u => URL.revokeObjectURL(u));
+            document.documentElement.classList.remove('srv-offen');
+            document.removeEventListener('keydown', taste);
+            resolve(wert);
+        };
+        function taste(e) { if (e.key === 'Escape') ende([]); }
+        document.addEventListener('keydown', taste);
+        overlay.addEventListener('click', e => { if (e.target === overlay) ende([]); });
+        overlay.querySelector('.srv-x').addEventListener('click', () => ende([]));
+        overlay.querySelector('[data-fd="abbrechen"]').addEventListener('click', () => ende([]));
+        ok.addEventListener('click', () => ende(gewaehlt()));
+    });
+}
+
+async function onMeasureFromFotodoku(measureId) {
+    let fotos;
+    try {
+        fotos = await getUnlinkedPhotos();
+    } catch (err) {
+        console.error('Fotos konnten nicht geladen werden:', err);
+        showToast('Fotos konnten nicht geladen werden', 'error');
+        return;
+    }
+    if (!fotos.length) {
+        showToast('Auf der Fotoseite liegen auf diesem Gerät keine Fotos', 'hinweis');
+        return;
+    }
+    const ids = await fotosAusFotodokuWaehlen(fotos, measureId);
+    if (!ids.length) return;
+    let fehler = 0;
+    const uebernommen = [];
+    for (const id of ids) {
+        const foto = fotos.find(p => p.id === id);
+        try {
+            await updatePhotoMeasure(id, measureId);
+            if (foto) await vorschauAnMassnahme(measureId, foto);
+            uebernommen.push(id);
+        } catch (err) {
+            console.error('Foto konnte nicht übernommen werden:', err);
+            fehler++;
+        }
+    }
+    saveState();
+    await renderMeasures();
+    if (fehler) {
+        showToast(`${fehler} Foto(s) konnten nicht übernommen werden`, 'error');
+        return;
+    }
+    zeigeRueckgaengig(uebernommen.length > 1 ? uebernommen.length + ' Fotos übernommen' : 'Foto übernommen', async () => {
+        for (const id of uebernommen) await updatePhotoMeasure(id, null);
+        const m = state.measures.find(x => x.id === measureId);
+        if (m && m.photoThumbnails) m.photoThumbnails = m.photoThumbnails.filter(t => !uebernommen.includes(t.photoId));
+        saveState();
+        await renderMeasures();
+    });
+}
+
+async function onMeasurePhotoZurFotodoku(photoId, measureId) {
+    try {
+        await updatePhotoMeasure(photoId, null);
+        const measure = state.measures.find(m => m.id === measureId);
+        const thumb = measure && measure.photoThumbnails ? measure.photoThumbnails.find(t => t.photoId === photoId) : null;
+        if (measure && measure.photoThumbnails) measure.photoThumbnails = measure.photoThumbnails.filter(t => t.photoId !== photoId);
+        saveState();
+        await renderMeasures();
+        zeigeRueckgaengig('Foto liegt wieder in der Fotodokumentation', async () => {
+            await updatePhotoMeasure(photoId, measureId);
+            const m = state.measures.find(x => x.id === measureId);
+            if (m && thumb) {
+                m.photoThumbnails = m.photoThumbnails || [];
+                if (!m.photoThumbnails.some(t => t.photoId === photoId)) m.photoThumbnails.push(thumb);
+            }
+            saveState();
+            await renderMeasures();
+        });
+    } catch (err) {
+        console.error('Foto konnte nicht zurückgelegt werden:', err);
+        showToast('Foto konnte nicht zurückgelegt werden', 'error');
+    }
+}
+
+
+// ==========================================================================
 // FOTO LÖSCHEN
 // ==========================================================================
 
@@ -626,16 +783,19 @@ function zeigeRueckgaengig(text, beiRueckgaengig) {
     setTimeout(() => { erledigt = true; toast.remove(); }, 8000);
 }
 
-async function fotoLoeschenFragen(titel, hinweis) {
+async function fotoLoeschenFragen(titel, hinweis, mitFotodoku) {
+    const knoepfe = [
+        { w: 'loeschen', text: 'Löschen', art: 'warn' },
+        { w: 'verschieben', text: 'Stattdessen verschieben …' }
+    ];
+    // ab 1.55-37 / 1.60-9: Foto ohne Löschen zurück auf die Fotoseite legen
+    if (mitFotodoku) knoepfe.push({ w: 'fotodoku', text: 'Zurück in die Fotodokumentation' });
+    knoepfe.push({ w: '', text: 'Abbrechen' });
     const wahl = await zeigeHinweisFenster({
         titel,
         sub: 'Aktionsplan',
         punkte: [hinweis, 'Gehört das Foto zu einer anderen Maßnahme, besser „Verschieben“ wählen.'],
-        knoepfe: [
-            { w: 'loeschen', text: 'Löschen', art: 'warn' },
-            { w: 'verschieben', text: 'Stattdessen verschieben …' },
-            { w: '', text: 'Abbrechen' }
-        ]
+        knoepfe
     });
     return wahl;
 }
@@ -718,8 +878,9 @@ async function onMeasurePhotoDelete(
 ) {
 
     const wahl = await fotoLoeschenFragen('Foto löschen?',
-        'Das Foto wird aus dieser Maßnahme und von diesem Gerät gelöscht.');
+        'Das Foto wird aus dieser Maßnahme und von diesem Gerät gelöscht.', true);
     if (wahl === 'verschieben') return onMeasurePhotoMove(photoId, measureId);
+    if (wahl === 'fotodoku') return onMeasurePhotoZurFotodoku(photoId, measureId);
     if (wahl !== 'loeschen') return;
 
     try {

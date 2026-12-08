@@ -57,7 +57,7 @@ const AKTION_ERLAUBT = new Set([
     'toggleNotApplicable', 'setRating', 'updateComment', 'updateFreierText',
     'onKategorieBalkenKlick', 'sprungZuPunkt',
     'onPhotoCommentChange', 'onPhotoDelete',
-    'onMeasurePhotoDelete', 'onMeasurePhotoMove', 'onMeasureThumbDelete', 'onMeasureThumbMove',
+    'onMeasurePhotoDelete', 'onMeasurePhotoMove', 'onMeasureThumbDelete', 'onMeasureThumbMove', 'onMeasureFromFotodoku',
     'openMeasureCamera', 'onMeasurePhotosCaptured',
     'updateMeasureField', 'onMeasureStatusChange', 'onMeasureZustaendigChange',
     'onArchiveExport', 'onArchiveRestore', 'onArchiveFollowUp', 'onArchiveDelete',
