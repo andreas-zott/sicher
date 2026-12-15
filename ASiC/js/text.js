@@ -112,9 +112,9 @@ const MEASURES_TEXT = {
             rechtlich: 'Geeignete und geprüfte Aufstiegshilfen sind bereitzustellen. Die Nutzung hat gemäß DGUV Information 208-016 zu erfolgen. Ungeeignete Aufstiegshilfen wie Kisten, Regale oder Stühle sind zu untersagen; dies ist im Rahmen der Unterweisung nach § 12 ArbSchG zu kontrollieren.'
         },
         "1.7": {
-            einfach: 'Kontrollieren Sie Leitern und Tritte vor der Verwendung auf erkennbare Mängel und lassen Sie sie wiederkehrend prüfen. Die DGUV Information 208-016 empfiehlt mindestens eine jährliche Prüfung. Beschädigte Leitern und Tritte sofort aus der Benutzung nehmen.',
-            bghw: 'Leitern und Tritte sind vor der Verwendung auf ordnungsgemäßen Zustand zu kontrollieren und wiederkehrend einer Sicht- und Funktionsprüfung zu unterziehen. Die Prüffrist ist unter Berücksichtigung von Nutzungshäufigkeit, Beanspruchung und bisherigen Mängeln festzulegen. Die DGUV Information 208-016 empfiehlt mindestens eine jährliche Prüfung. Eine Prüfplakette kann die Organisation unterstützen, wird hier aber nicht als allgemeine gesetzliche Pflicht dargestellt.',
-            rechtlich: 'Art, Umfang und Fristen erforderlicher Prüfungen sind auf Grundlage der Gefährdungsbeurteilung festzulegen. Nach DGUV Information 208-016 richten sich die Zeitabstände insbesondere nach Nutzungshäufigkeit, Beanspruchung sowie Häufigkeit und Schwere festgestellter Mängel; eine mindestens jährliche Prüfung wird empfohlen. Eine pauschale gesetzliche Pflicht zu einer Prüfplakette wird daraus nicht abgeleitet.'
+            einfach: 'Kontrollieren Sie Leitern und Tritte vor der Verwendung auf erkennbare Mängel und lassen Sie sie wiederkehrend prüfen. Die DGUV Information 208-016 empfiehlt mindestens eine jährliche Prüfung. Beschädigte Leitern und Tritte sofort aus der Benutzung nehmen. Prüfen darf auch eine eigene Mitarbeiterin oder ein eigener Mitarbeiter, die oder der das kostenlose Online-Training „Leiter-Check“ der BGHW abgeschlossen hat und vom Unternehmen als befähigte Person beauftragt ist (training.leiter-check.bghw.de – QR-Code im Bericht). Für die Dokumentation liegt ein Leiterkontrollblatt im roten Ordner Arbeitssicherheit.',
+            bghw: 'Leitern und Tritte sind vor der Verwendung auf ordnungsgemäßen Zustand zu kontrollieren und wiederkehrend einer Sicht- und Funktionsprüfung zu unterziehen. Die Prüffrist ist unter Berücksichtigung von Nutzungshäufigkeit, Beanspruchung und bisherigen Mängeln festzulegen. Die DGUV Information 208-016 empfiehlt mindestens eine jährliche Prüfung. Eine Prüfplakette kann die Organisation unterstützen, wird hier aber nicht als allgemeine gesetzliche Pflicht dargestellt. Die Prüfung kann eine vom Unternehmen beauftragte befähigte Person aus dem eigenen Markt übernehmen; die erforderlichen Kenntnisse vermittelt das kostenlose Online-Training „Leiter-Check“ der BGHW (training.leiter-check.bghw.de, QR-Code im Bericht). Die Prüfung ist im Leiterkontrollblatt zu dokumentieren, das im roten Ordner Arbeitssicherheit hinterlegt ist.',
+            rechtlich: 'Art, Umfang und Fristen erforderlicher Prüfungen sind auf Grundlage der Gefährdungsbeurteilung festzulegen. Nach DGUV Information 208-016 richten sich die Zeitabstände insbesondere nach Nutzungshäufigkeit, Beanspruchung sowie Häufigkeit und Schwere festgestellter Mängel; eine mindestens jährliche Prüfung wird empfohlen. Eine pauschale gesetzliche Pflicht zu einer Prüfplakette wird daraus nicht abgeleitet. Die Prüfung erfolgt durch eine vom Arbeitgeber beauftragte, zur Prüfung befähigte Person im Sinne von § 2 Abs. 6 BetrSichV. Die erforderlichen Kenntnisse können Beschäftigte über das kostenlose Online-Training „Leiter-Check“ der BGHW erwerben (training.leiter-check.bghw.de, QR-Code im Bericht). Das Ergebnis ist im Leiterkontrollblatt zu dokumentieren (roter Ordner Arbeitssicherheit).'
         },
         "1.8": {
             einfach: 'Nutzen Sie nur die freigegebenen Sicherheitsmesser aus dem Ordersatz.',
@@ -1154,6 +1154,31 @@ const MEASURES_BY_ID = (() => {
     });
     return map;
 })();
+
+// QR-Codes zu Massnahmen (ab 1.55-38 / 1.60-10): erscheinen im Aktionsplan
+// unter dem Massnahmentext und im PDF rechts neben dem Massnahmentext.
+const MEASURE_QR = {
+    '1.7': {
+        url: 'https://training.leiter-check.bghw.de/#/',
+        titel: 'Online-Training „Leiter-Check“ der BGHW',
+        kurz: 'BGHW Leiter-Check',
+        bild: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAAAAABfjj4JAAAElElEQVR42u3dW25bMQwFQLLo/resrsDx5UNOAc/5a5s6yUAgCIGS8oR8In8QgAYtoEGDFtCgBTRo0AIatIAGDVpAgxbQoEELaNACGjRoAQ1aQIMGLbfz990XZPODz8PPOy/+/enfR/Hr8s3Pu/37WtFKB2gBDVpAg/7OPvppn/iqT81mX53FPjnf/P9T/H26v68VrXSAFtCgBTRofXRnPzeW9nlv9dPd/e1un21FKx2gBTRoAQ1aH72Z6nxGNvvXrXkRK1rpENCgQQto0PKbffR5OM8xnYOufl8rWukQ0KBBC2jQcrOPPkv7wNO5jW6fXN2PPla00iGgQYMW0KBl0Efn0jfM4jm/LP55az4krWilQ0CDBi2gQcsP7eLtuYYs9skx7J8zdvfTrWilQ0CDBi2gQcuNPjqH925szUXn0j52Fu/BPla00gFaQIMW0KD10YW5iKfzF7F8T/MZ3r+xdd+dPlrpAC2gQQto0Prom3Mb3fOD03dWpn1xOmeodAho0KAFNGiJ/Xvv8sPvHD6dF3nVX0/74/QOi9IhoEGDFtCgpTHXUb3/eetdw1jav47mu4dn6X1DK1rpAC2gQYNGAPq75zpyud+Ny/1399zj9ruKVrTSAVpAgwaNAPR39tHZPFfY3c/Npf3g6lx1XnqPxopWOkALaNCgEYCOr5qP3u6XY+l+kOl90WfYl1vRSgdoAQ1aQIMO+9EL7/p9av55+x7o6XvjaT5a6QAtoEELaND66Iv3R5+l/vwM79PYmgsx16F0gBbQoAU06DDXUdgnPsN3vqvn+bbOF2bs3oNtRSsdoAU0aAENOuxHD+6JzkvnBKfvDkZzrmP7/RcrWukALaBBC2jQ4R2WQZ9c7cdvv//99HPf7b9b0UoHaAENWkCD1kdv9Iuv5jJO8/68szSf0b3XI5feRbSilQ7QAho0aASgwznDwnx0Lr83eJpzH937QGJ4vtCKVjpAC2jQAhp02I/+ob/M5j0Z3XnjrbnrXOq/rWilA7SABi2gQYf96Av3K2/dZxcfekcxlvelrWilA7SABg0aAejvfoflU/dD59K9c9P3U9I5Q6VDQIMGLaBBy2A/enoP9BnOX2/dV53DfXHz0UqHgAYNWkCDlk4fPX33cHvOIpbPIebSz2NFKx2gBTRoAQ3aXMfkXovqPXfRnIfenr+ezmNb0UoHaAENWkCDth/9yX3q7lxyLr9jON1/tqKVDtACGrSABh1ffe9dNj946x3A6rzyKd7HF8vvJFrRSgdoAQ1aQIPWR3f63+l7gvlwP/g078XLZp//qj8316F0gBbQoAU0aH30xj3S3fnibH59d246hu+NV7+vFa10gBbQoEEjAP3dfXQszWVM+/Cncxfd98q3zhda0UoHaAENWkCD1kfHxfOG1f3grf4+m/1+6qOVDtACGrSABq2PvrC/vPVu4XTfOIvve5+lOQ4rWukALaBBC2jQ4f7ohXmOW+98b72XcvudcCta6QAtoEGDRgDa/dFiRYMGLaBBC2jQoAU0aAENGrSABi2gQYMW0KAFNGjQAhq0gAYNWkCDFtD/Yf4B1oFH13U1kmEAAAAASUVORK5CYII='
+    }
+};
+
+function massnahmeQr(itemId) {
+    return (typeof MEASURE_QR !== 'undefined' && MEASURE_QR[itemId]) || null;
+}
+
+// HTML-Baustein fuer den Aktionsplan (feste Texte, keine Nutzereingaben)
+function massnahmeQrHtml(itemId) {
+    const q = massnahmeQr(itemId);
+    if (!q) return '';
+    return '<a class="measure-qr" href="' + q.url + '" target="_blank" rel="noopener">'
+        + '<img src="' + q.bild + '" alt="QR-Code: ' + q.titel + '" width="150" height="150">'
+        + '<span><strong>' + q.titel + '</strong><br>Antippen oder QR-Code scannen – '
+        + 'kostenlos, für Beschäftigte, die Leitern und Tritte prüfen sollen.</span></a>';
+}
 
 // Aktuell gewaehlter Sprachstil (wird von der App per Umschalter gesetzt und in localStorage gemerkt).
 let MEASURE_STYLE = localStorage.getItem('measureStyle') || 'einfach';

@@ -3451,17 +3451,22 @@ async function buildPdf(includeChecklist, includeFotos) {
             doc.setFont(undefined, 'normal');
             doc.setFontSize(9);
 
+            // QR-Code zur Massnahme (ab 1.55-38 / 1.60-10), rechts neben dem Text
+            const qr = typeof massnahmeQr === 'function' ? massnahmeQr(measure.itemId) : null;
+            const qrGroesse = 36;
+            const qrBreite = qr ? qrGroesse + 5 : 0;
+
             const answerLines =
                 doc.splitTextToSize(
                     measure.description || '-',
-                    innerWidth
+                    innerWidth - qrBreite
                 );
 
             const questionH =
                 questionLines.length * 5;
 
             const answerH =
-                answerLines.length * 4.3;
+                Math.max(answerLines.length * 4.3, qr ? qrGroesse + 3 : 0);
 
             const kommentarText =
                 (state.comments && state.comments[measure.itemId]) || '';
@@ -3704,6 +3709,20 @@ async function buildPdf(includeChecklist, includeFotos) {
                 margin + padding,
                 cy
             );
+
+            if (qr) {
+                const qx = margin + contentWidth - padding - qrGroesse;
+                const qy = cy - 3;
+                try {
+                    doc.addImage(qr.bild, 'PNG', qx, qy, qrGroesse, qrGroesse);
+                    doc.link(qx, qy, qrGroesse, qrGroesse, { url: qr.url });
+                } catch (e) { /* ohne QR weiter */ }
+                doc.setFontSize(6.5);
+                doc.setTextColor(100, 116, 139);
+                doc.text(qr.kurz, qx + qrGroesse / 2, qy + qrGroesse + 2.6, { align: 'center' });
+                doc.setFontSize(9);
+                doc.setTextColor(51, 65, 85);
+            }
 
             cy += answerH + 6;
 
