@@ -733,7 +733,7 @@ async function mailEntwurfMitPdf(mode) {
         showToast('PDF wird erstellt …');
         const doc = await buildReportPdf(mode);
         const blob = doc.output('blob');
-        pdfArchivieren(blob, mode);
+        pdfArchivieren(blob, mode, true);   // ab 1.55-40 / 1.60-12: nach dem Mailen
         await mailMitPdfDesktop(buildShareEmailSubject(mode), buildShareEmailText(mode), blob, reportFilename(mode));
     } catch (err) {
         console.error('Mail mit PDF fehlgeschlagen:', err);
@@ -2171,7 +2171,20 @@ async function pdfSenden(eintrag) {
     }
 }
 
-async function pdfArchivieren(blob, mode) {
+// Ab 1.55-40 / 1.60-12: Beim Teilen, Drucken und Mailen wird das PDF erst
+// abgelegt, wenn das Teilen-Menue geschlossen ist, und dann noch
+// PDF_ARCHIV_WARTEN_MS spaeter - so hat der Mailversand die Leitung fuer sich
+// (bei 12 MB PDF sonst gut 30 MB gleichzeitig). Bis dahin liegt das PDF in der
+// Warteschlange auf dem Geraet; wird die App vorher geschlossen, holt sie die
+// Ablage beim naechsten Start nach.
+const PDF_ARCHIV_WARTEN_MS = 90 * 1000;
+let pdfWarteschlangeTimer = null;
+function pdfWarteschlangePlanen(ms) {
+    clearTimeout(pdfWarteschlangeTimer);
+    pdfWarteschlangeTimer = setTimeout(pdfWarteschlangeAbarbeiten, Math.max(1000, ms));
+}
+
+async function pdfArchivieren(blob, mode, spaeter) {
     if (!autoPdfArchivAn() || !serverFunktionenVerfuegbar() || typeof indexedDB === 'undefined') return;
     // Angaben sofort festhalten (bei archivierten Begehungen ist "state"
     // nur waehrend des Erstellens umgeleitet)
@@ -2186,6 +2199,14 @@ async function pdfArchivieren(blob, mode) {
     try {
         eintrag = { markt, datum, art: pdfArtAusModus(mode), pdf: await blobAlsBase64(blob), zeit: new Date().toISOString() };
     } catch (e) { return; }
+    if (spaeter) {
+        eintrag.ab = Date.now() + PDF_ARCHIV_WARTEN_MS;
+        try {
+            await pdfWarteschlange('dazu', eintrag);
+            pdfWarteschlangePlanen(PDF_ARCHIV_WARTEN_MS + 500);
+        } catch (e) { /* ohne Speicher keine Ablage */ }
+        return;
+    }
     const r = navigator.onLine === false ? { ergebnis: 'warten' } : await pdfSenden(eintrag);
     if (r.ergebnis === 'warten') {
         try {
@@ -2204,17 +2225,25 @@ async function pdfWarteschlangeAbarbeiten() {
     if (pdfWarteschlangeLaeuft || navigator.onLine === false || typeof indexedDB === 'undefined') return;
     if (!serverFunktionenVerfuegbar()) return;
     pdfWarteschlangeLaeuft = true;
-    let geschafft = 0;
+    let geschafft = 0, geplant = 0, naechste = 0;
     try {
         const offen = await pdfWarteschlange('alle');
         for (const e of offen || []) {
+            // ab 1.55-40 / 1.60-12: erst nach dem Mailversand (siehe PDF_ARCHIV_WARTEN_MS)
+            if (e.ab && e.ab > Date.now()) {
+                naechste = naechste ? Math.min(naechste, e.ab) : e.ab;
+                continue;
+            }
             const r = await pdfSenden(e);
             if (r.ergebnis === 'warten') break;
             await pdfWarteschlange('weg', e.id);
-            if (r.ergebnis === 'ok' || r.ergebnis === 'doppelt') geschafft++;
+            if (r.ergebnis === 'ok' || r.ergebnis === 'doppelt') { if (e.ab) geplant++; else geschafft++; }
+            else if (r.ergebnis === 'fehler' && e.ab) showToast('PDF-Archiv: ' + r.meldung, 'error');
         }
     } catch (e) { /* naechster Versuch spaeter */ }
     pdfWarteschlangeLaeuft = false;
+    if (naechste) pdfWarteschlangePlanen(naechste - Date.now() + 500);
+    if (geplant) showToast(geplant === 1 ? 'PDF zusätzlich im PDF-Archiv abgelegt' : geplant + ' PDFs zusätzlich im PDF-Archiv abgelegt');
     if (geschafft) showToast(geschafft === 1 ? 'Nachgeholt: 1 PDF im PDF-Archiv abgelegt' : 'Nachgeholt: ' + geschafft + ' PDFs im PDF-Archiv abgelegt');
 }
 window.addEventListener('online', () => setTimeout(pdfWarteschlangeAbarbeiten, 4000));
@@ -2230,7 +2259,6 @@ window.addEventListener('load', () => setTimeout(pdfWarteschlangeAbarbeiten, 500
 async function sharePdfDoc(doc, filename, shareTitle, mode) {
     try {
         const blob = doc.output('blob');
-        pdfArchivieren(blob, mode);
 
         if (navigator.canShare && typeof File !== 'undefined') {
             const file = new File([blob], filename, { type: 'application/pdf' });
@@ -2246,15 +2274,18 @@ async function sharePdfDoc(doc, filename, shareTitle, mode) {
                         text: teilenText(buildShareEmailSubject(mode), buildShareEmailText(mode))
                     });
                     showToast('PDF geteilt');
+                    // ab 1.55-40 / 1.60-12: Ablage erst nach dem Teilen, mit Wartezeit
+                    pdfArchivieren(blob, mode, true);
                     return;
                 } catch (err) {
-                    if (err && err.name === 'AbortError') return; // Nutzer hat abgebrochen
+                    if (err && err.name === 'AbortError') { pdfArchivieren(blob, mode, true); return; } // Nutzer hat abgebrochen
                     console.error('Teilen fehlgeschlagen, falle auf Download zurück:', err);
                 }
             }
         }
 
         // Fallback: direkter Download (Desktop-Browser ohne Teilen-Funktion)
+        pdfArchivieren(blob, mode);
         doc.save(filename);
         showToast('PDF heruntergeladen');
     } catch (err) {
@@ -4051,7 +4082,8 @@ async function printReport(mode) {
 
         const blob =
             doc.output('blob');
-        pdfArchivieren(blob, mode);
+        // ab 1.55-40 / 1.60-12: erst nach Drucken/Weiterleiten ablegen
+        pdfArchivieren(blob, mode, true);
 
         // Desktop-App (Tauri): kein neues Fenster moeglich - im Rahmen drucken
         if (laeuftInTauri()) {
