@@ -10,8 +10,8 @@
 <meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Technische Dokumentation – ASiC Handel</title>
-<link rel="stylesheet" href="css/styles.css?v=1.55-40">
-<script src="js/anmeldung-pruefen.js?v=1.55-40"></script>
+<link rel="stylesheet" href="css/styles.css?v=1.55-41">
+<script src="js/anmeldung-pruefen.js?v=1.55-41"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -341,14 +341,14 @@
                 <div class="doku-meta-label">
                     App-Revision
                 </div>
-                <div class="doku-meta-value"> <span data-zahl="revision">1.55</span> (<span data-zahl="revision_datum">06.11.2026</span>) </div>
+                <div class="doku-meta-value"> <span data-zahl="revision">1.55</span> (<span data-zahl="revision_datum">18.12.2026</span>) </div>
             </div>
 
             <div class="doku-meta-item">
                 <div class="doku-meta-label">
                     Service Worker
                 </div>
-                <div class="doku-meta-value"> <span data-zahl="cache_version">v1.55-40</span> </div>
+                <div class="doku-meta-value"> <span data-zahl="cache_version">v1.55-41</span> </div>
             </div>
 
             <div class="doku-meta-item">
@@ -364,7 +364,7 @@
                 <div class="doku-meta-label">
                     Umfang
                 </div>
-                <div class="doku-meta-value"> <span data-zahl="kategorien">25</span> Kategorien · <span data-zahl="fragen">205</span> Prüfpunkte </div>
+                <div class="doku-meta-value"> <span data-zahl="kategorien">25</span> Kategorien · <span data-zahl="fragen">199</span> Prüfpunkte </div>
             </div>
 
         </div>
@@ -444,7 +444,7 @@
         <div class="card doku-card">
             <p>
                 <code>sw.js</code> hält alle Programmdateien für den Offline-Betrieb vor
-                (Cache-Name <code>asic-handel-v1.55-40</code>).
+                (Cache-Name <code>asic-handel-v1.55-41</code>).
                 Programmdateien (<code>js/</code>, <code>css/</code>, Schriften) kommen sofort aus
                 dem Cache; jede Einbindung trägt den Ausgabestand als <code>?v=</code>, so dass
                 ein Update neue Adressen erzeugt. HTML-Seiten, Manifest und Icons werden zuerst
@@ -472,8 +472,30 @@
             Home-Bildschirm“, am PC in Edge oder Chrome über „App installieren“. Voraussetzung ist
             HTTPS. Für Windows gibt es zusätzlich eine Desktop-Hülle (Tauri, WebView2): Dort ersetzt
             ein Druckrahmen das Teilen-Menü, Exporte landen unter Downloads\ASiC Handel, und der
-            Service Worker ist abgeschaltet.
+            Service Worker ist abgeschaltet. Für Android-Tablets und -Handys gibt es eine eigene
+            App (ab 1.55-41 / 1.60-14, siehe unten).
         </p>
+
+        <h3>Android-App (Tablet und Handy, ab 1.55-41 / 1.60-14)</h3>
+        <div class="card doku-card">
+            <p>
+                Tauri-2-Projekt <code>ASiC-Handel-Android</code> (Kennung <code>de.zott.asichandel</code>).
+                Alle App-Dateien liegen in der App (Ordner <code>www</code>, ohne PHP); nur Team-Archiv,
+                Marktliste, Infoblätter und PDF-Archiv kommen über die Server-Adresse aus den
+                Einstellungen. Die App meldet sich beim Server als <code>http://tauri.localhost</code> –
+                diese Adresse muss in <code>config.php</code> in der CORS-Liste und unter
+                <code>ohneAnmeldung</code> stehen (wie bei der GitHub-Fassung). Eine Anmeldung mit
+                Benutzername und Passwort ist in der App nicht möglich; reine Administrator-Seiten
+                (Benutzerverwaltung, PDF-Archiv, Alt-PDFs, Admin-Anleitung) sind deshalb nicht enthalten.
+            </p>
+            <ul>
+                <li><strong>Bauen:</strong> <code>npm run android:apk</code> am PC (Skript <code>scripts/android-apk.mjs</code>): legt beim ersten Lauf das Android-Projekt an, trägt die Icons ein, baut für 64-Bit-ARM und signiert mit dem Projekt-Schlüssel <code>keystore/asic-handel.jks</code>. Ergebnis: <code>ASiC-Handel-&lt;Version&gt;.apk</code>. Alle Prozessorarten: <code>npm run android:apk:alle</code>.</li>
+                <li><strong>Plugin <code>asic-teilen</code></strong> (Kotlin, <code>src-tauri/plugins/tauri-plugin-asic-teilen</code>): Die Android-Webansicht kennt weder <code>navigator.share</code> noch Downloads, PDF-Anzeige oder <code>mailto:</code>. Das Plugin übernimmt <code>ablegen</code> (Datei in den App-Speicher), <code>teilen</code> (Android-Teilen-Menü mit Anhang, Betreff, Text und Empfänger), <code>drucken</code> (Android-Druckdialog), <code>oeffnen</code> (Link im Browser) und <code>mail</code>. In der App erkennt <code>laeuftAufAndroid()</code> (js/app.js) die Android-App und leitet Teilen, „Mail mit PDF“, Drucken, Infoblätter, Downloads und Links dorthin.</li>
+                <li><strong>Bildschirmränder:</strong> Ab Android 15 zeichnen Apps unter Status- und Navigationsleiste. Das Plugin rückt die Webansicht um diese Leisten (und die Bildschirmtastatur) ein und färbt die Leisten im Ton der Kopfzeile – sonst läge z. B. die untere Leiste mit „Exportieren“ auf dem Handy unter der Navigationsleiste.</li>
+                <li><strong>Icon:</strong> Android schneidet Launcher-Icons rund oder abgerundet zu. Die Vorlage <code>app-icon.png</code> hat deshalb einen weißen Rand, damit Helm und Schriftzug im sichtbaren Bereich bleiben.</li>
+                <li><strong>Update:</strong> Inhalt von <code>www</code> ersetzen (Liste der wegzulassenden Dateien in <code>ANLEITUNG.txt</code>), Version in <code>package.json</code>, <code>src-tauri/tauri.conf.json</code> und <code>src-tauri/Cargo.toml</code> hochzählen, neu bauen. Updates lassen sich nur mit demselben Schlüssel über die installierte App spielen.</li>
+            </ul>
+        </div>
 
     </section>
 
@@ -523,7 +545,7 @@
         <h2>Funktionsumfang</h2>
 
         <h3>
-            Prüfkatalog – <span data-zahl="kategorien">25</span> Kategorien, <span data-zahl="fragen">205</span> Einzelfragen
+            Prüfkatalog – <span data-zahl="kategorien">25</span> Kategorien, <span data-zahl="fragen">199</span> Einzelfragen
         </h3>
 
         <div class="card doku-card">
@@ -754,6 +776,27 @@
                 <li><strong>Drucken</strong> öffnet das PDF im Druckdialog; ohne Teilen-Funktion wird heruntergeladen.</li>
                 <li><strong>Prüfung vor dem Versand</strong> (<code>versandPruefen()</code>): Vor Teilen, Drucken und Mail listet die App Lücken je nach Umfang – Betriebsdaten, offene Prüfpunkte, Mängel ohne Beschreibung, Maßnahmen ohne Zuständigkeit, fehlende Unterschriften. Ein Tipp springt an die Stelle (auf der Maßnahmenseite über <code>#ziel=…</code>); „Trotzdem erstellen“ geht immer.</li>
                 <li>Jedes erstellte PDF wird zusätzlich im PDF-Archiv auf dem Server abgelegt (Abschnitt 4).</li>
+            </ul>
+        </div>
+
+        <h3>Infoblätter (ab 1.55-41 / 1.60-13)</h3>
+
+        <div class="card doku-card">
+            <p>
+                Administratoren legen unter Einstellungen → Infoblätter PDF-Dateien ab und ordnen sie
+                Prüfpunkten zu (<code>infoblaetter.php</code>, Ablage in
+                <code>&lt;Datenordner&gt;/_infoblaetter</code>, höchstens <code>infoblattMaxMB</code> = 5 MB
+                je Datei). Ist in der Begehung zu einem zugeordneten Prüfpunkt eine Maßnahme offen oder in
+                Bearbeitung, zeigt das Export-Menü „📎 Infoblätter senden (Anzahl)“
+                (<code>js/infoblaetter.js</code>). Die Blätter gehen getrennt vom Bericht raus, auf Wunsch
+                zu einem PDF mit Deckblatt zusammengefasst (pdf-lib, erst bei Bedarf geladen).
+                Jedes Gerät hält Liste und Dateien als Kopie (IndexedDB <code>asic-infoblaetter</code>,
+                Abgleich über die Prüfsumme).
+            </p>
+            <ul>
+                <li>Lesen: wie Marktliste (Zugriffsschlüssel, Anmeldung oder <code>ohneAnmeldung</code>); Hochladen, Ändern, Löschen nur Administratoren. Nur echte PDF-Dateien.</li>
+                <li>Hinweise auf Vorlagen in Markt Orange stehen fest in <code>MEASURE_HINWEIS</code> (js/text.js): 3.1 Aushang Arbeitssicherheit 32462, 4.3/19.1 Erste-Hilfe-Dokumentation 67024, 10.1/10.2 Unterweisung Praktikanten 66994, 18.1 Notfallplan 72869 – im Aktionsplan unter dem Maßnahmentext und im PDF am Ende der Maßnahme.</li>
+                <li>Entfallene Prüfpunkte (20.1, 20.2, 20.9, 20.11, 20.12, 20.14) stehen in <code>ENTFALLENE_FRAGEN</code> (js/audit-data.js): ältere Begehungen zeigen sie weiter mit Text, neue fragen sie nicht ab; in eine Wiederholungsbegehung werden sie nicht übernommen.</li>
             </ul>
         </div>
 
@@ -1258,7 +1301,12 @@
                 <tr>
                     <td>js/audit-data.js</td>
                     <td class="zahl">394</td>
-                    <td>Prüfkatalog: 25 Kategorien / 205 Prüfpunkte</td>
+                    <td>Prüfkatalog: 25 Kategorien / 199 Prüfpunkte</td>
+                </tr>
+                <tr>
+                    <td>js/infoblaetter.js</td>
+                    <td class="zahl">–</td>
+                    <td>Infoblätter (ab 1.55-41 / 1.60-13): Knopf „Infoblätter senden“ im Export-Menü, Zusammenfassen mit Deckblatt (js/pdflib/pdf-lib.min.js, MIT-Lizenz, erst bei Bedarf geladen), Pflege unter Einstellungen; Server: infoblaetter.php, Ablage in &lt;Datenordner&gt;/_infoblaetter</td>
                 </tr>
                 <tr>
                     <td>js/text.js</td>
@@ -1373,7 +1421,7 @@
                 <tr>
                     <td>sw.js</td>
                     <td class="zahl">210</td>
-                    <td>Service Worker, Offline-Fähigkeit, Cache-Version v1.55-40</td>
+                    <td>Service Worker, Offline-Fähigkeit, Cache-Version v1.55-41</td>
                 </tr>
                 <tr>
                     <td>manifest.json</td>
@@ -1557,9 +1605,9 @@
 </footer>
 
 
-<script src="js/audit-data.js?v=1.55-40"></script>
-<script src="js/text.js?v=1.55-40"></script>
-<script src="js/app.js?v=1.55-40"></script>
+<script src="js/audit-data.js?v=1.55-41"></script>
+<script src="js/text.js?v=1.55-41"></script>
+<script src="js/app.js?v=1.55-41"></script>
 
 <!-- Quellenverzeichnis ist für diesen Dokumentstand detailliert und statisch dokumentiert. -->
 
