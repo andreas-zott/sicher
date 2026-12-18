@@ -9,7 +9,7 @@ const STORAGE_KEY = 'begehungState';
 // Revisionsstand der App/Checkliste (in Fusszeile und PDF sichtbar,
 // bei inhaltlichen Aenderungen an Fragenkatalog/Massnahmen hochzaehlen)
 const APP_REVISION = '1.55';
-const APP_REVISION_DATE = '2026-11-06';
+const APP_REVISION_DATE = '2026-12-18';
 
 // Heutiges Datum als JJJJ-MM-TT in LOKALER Zeit. toISOString() liefert UTC,
 // dadurch stand zwischen 0 und 2 Uhr (deutsche Zeit) das Vortagsdatum drin.
@@ -417,6 +417,13 @@ function findItemById(itemId, quelle) {
             return { item: Object.assign({}, item, { text: text || 'Sonstiges (ohne Text)' }), category };
         }
     }
+    // ab 1.55-41 / 1.60-13: entfallene Pruefpunkte aelterer Begehungen weiter mit Text
+    const alt = typeof ENTFALLENE_FRAGEN !== 'undefined' ? ENTFALLENE_FRAGEN[itemId] : null;
+    if (alt) {
+        const category = AUDIT_CATEGORIES.find(c => c.id === alt.kategorie)
+            || { id: alt.kategorie, name: 'Entfallene Prüfpunkte', items: [] };
+        return { item: { id: itemId, text: alt.text, entfallen: true }, category };
+    }
     return null;
 }
 
@@ -619,10 +626,72 @@ async function tauriDateiAblegen(blob, dateiname, zeigen) {
     if (!core || typeof core.invoke !== 'function') {
         throw new Error('Speichern ist in dieser Version der Desktop-App nicht vorgesehen');
     }
+    // Android-App (ab 1.55-41 / 1.60-14): im App-Speicher ablegen, mit zeigen = true
+    // gleich das Android-Teilen-Menue oeffnen (Speichern in "Dateien", Drive, Mail …)
+    if (laeuftAufAndroid()) {
+        const pfad = await androidAblegen(blob, dateiname);
+        if (zeigen) await androidBefehl('teilen', { pfade: [pfad], betreff: '', text: '', empfaenger: '' });
+        return pfad;
+    }
     const bytes = new Uint8Array(await blob.arrayBuffer());
     return core.invoke('datei_ablegen', bytes, {
         headers: { 'asic-dateiname': encodeURIComponent(dateiname || 'ASiC-Handel-Datei'), 'asic-zeigen': zeigen ? '1' : '0' }
     });
+}
+
+// ===== Android-App (Tauri, ab Ausgabestand 1.55-41 / 1.60-14) =====
+// Die Android-Webansicht kennt weder das Teilen-Menue des Browsers
+// (navigator.share) noch Downloads, PDF-Anzeige oder mailto:-Links. Das
+// eigene Plugin "asic-teilen" (Android-Projekt, Kotlin) uebernimmt das:
+// ablegen (Datei in den App-Speicher), teilen (Android-Teilen-Menue mit
+// Anhang, Betreff, Text und Empfaenger - Outlook uebernimmt alles), drucken
+// (Android-Druckdialog), oeffnen (Link im Browser) und mail (ohne Anhang).
+function laeuftAufAndroid() {
+    try { return laeuftInTauri() && /Android/i.test(navigator.userAgent || ''); } catch (e) { return false; }
+}
+
+function androidBefehl(befehl, args) {
+    const core = window.__TAURI__ && window.__TAURI__.core;
+    if (!core || typeof core.invoke !== 'function') return Promise.reject(new Error('Android-Funktionen nicht verfügbar'));
+    return core.invoke('plugin:asic-teilen|' + befehl, args || {});
+}
+
+async function androidAblegen(blob, dateiname) {
+    const name = String(dateiname || 'ASiC-Handel-Datei').replace(/[\\/:*?"<>|]+/g, '_');
+    const erg = await androidBefehl('ablegen', { name, daten: await blobAlsBase64(blob) });
+    return erg && erg.pfad;
+}
+
+// dateien: [{ blob, name }]
+async function androidTeilen(dateien, betreff, text, empfaenger) {
+    const pfade = [];
+    for (const d of dateien || []) pfade.push(await androidAblegen(d.blob, d.name));
+    return androidBefehl('teilen', { pfade, betreff: betreff || '', text: text || '', empfaenger: empfaenger || '' });
+}
+
+// mailto:-Adresse in Empfaenger, Betreff und Text zerlegen
+function mailtoTeile(url) {
+    const m = /^mailto:([^?]*)(?:\?(.*))?$/i.exec(String(url || ''));
+    if (!m) return null;
+    const p = new URLSearchParams((m[2] || '').replace(/\+/g, '%2B'));
+    return { empfaenger: decodeURIComponent(m[1] || ''), betreff: p.get('subject') || '', text: p.get('body') || '' };
+}
+
+if (laeuftAufAndroid()) {
+    // Links in neuem Fenster (z. B. QR-Code Leiter-Check) und mailto: nach aussen geben
+    document.addEventListener('click', e => {
+        const a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a || a.hasAttribute('download')) return;
+        const href = a.getAttribute('href') || '';
+        if (/^mailto:/i.test(href)) {
+            e.preventDefault();
+            const t = mailtoTeile(href);
+            androidBefehl('mail', t || {}).catch(err => showToast('Mail: ' + (err && err.message ? err.message : err), 'error'));
+        } else if (/^https?:/i.test(href) && (a.target === '_blank' || new URL(href, location.href).host !== location.host)) {
+            e.preventDefault();
+            androidBefehl('oeffnen', { url: new URL(href, location.href).href }).catch(err => showToast('Link: ' + (err && err.message ? err.message : err), 'error'));
+        }
+    }, true);
 }
 
 function dateinameAusPfad(pfad) {
@@ -656,7 +725,7 @@ function tauriDownloadAbfangen(a) {
     const name = a.getAttribute('download') || 'ASiC-Handel-Datei';
     blobAusAdresse(href)
         .then(blob => tauriDateiAblegen(blob, name, true))
-        .then(pfad => showToast('Gespeichert unter Downloads\\ASiC Handel: ' + dateinameAusPfad(pfad)))
+        .then(pfad => showToast(laeuftAufAndroid() ? 'Datei bereit: ' + dateinameAusPfad(pfad) : 'Gespeichert unter Downloads\\ASiC Handel: ' + dateinameAusPfad(pfad)))
         .catch(err => showToast('Speichern fehlgeschlagen: ' + (err && err.message ? err.message : err), 'error'));
     return true;
 }
@@ -700,6 +769,10 @@ function dateiHerunterladen(blob, dateiname) {
 }
 
 function oeffneMailLink(url) {
+    if (laeuftAufAndroid()) {
+        androidBefehl('mail', mailtoTeile(url) || {}).catch(err => showToast('Mail: ' + (err && err.message ? err.message : err), 'error'));
+        return;
+    }
     window.location.href = url;
 }
 
@@ -708,6 +781,17 @@ function oeffneMailLink(url) {
 // im Explorer markiert zeigen, danach die Mail mit Betreff und Text oeffnen -
 // das PDF wird in die Mail gezogen.
 async function mailMitPdfDesktop(betreff, text, pdfBlob, pdfName) {
+    // Android-App: Teilen-Menue mit Anhang, Betreff, Text und Markt-E-Mail
+    if (laeuftAufAndroid()) {
+        try {
+            await androidTeilen([{ blob: pdfBlob, name: pdfName }], betreff, text,
+                marktMail(state.companyInfo && state.companyInfo.marktnummer));
+            showToast('Outlook im Teilen-Menü wählen');
+        } catch (err) {
+            showToast('Teilen fehlgeschlagen: ' + (err && err.message ? err.message : err), 'error');
+        }
+        return;
+    }
     let pfad = null;
     let fehler = null;
     try {
@@ -2086,8 +2170,9 @@ function initExportMenu() {
     const tauri = laeuftInTauri();
     const btnShare = panel.querySelector('[data-action="share"]');
     if (btnShare) {
-        // Teilen-Menue gibt es in der Desktop-App (WebView2) nicht
-        if (tauri) btnShare.style.display = 'none';
+        // Teilen-Menue gibt es in der Desktop-App (WebView2) nicht - in der
+        // Android-App ueber das eigene Plugin (ab 1.55-41 / 1.60-14)
+        if (tauri && !laeuftAufAndroid()) btnShare.style.display = 'none';
         else btnShare.addEventListener('click', () => shareReportPdf(exportMode));
     }
 
@@ -2259,6 +2344,12 @@ window.addEventListener('load', () => setTimeout(pdfWarteschlangeAbarbeiten, 500
 async function sharePdfDoc(doc, filename, shareTitle, mode) {
     try {
         const blob = doc.output('blob');
+
+        if (laeuftAufAndroid()) {
+            await androidTeilen([{ blob, name: filename }], buildShareEmailSubject(mode), buildShareEmailText(mode), '');
+            pdfArchivieren(blob, mode, true);
+            return;
+        }
 
         if (navigator.canShare && typeof File !== 'undefined') {
             const file = new File([blob], filename, { type: 'application/pdf' });
@@ -3487,9 +3578,13 @@ async function buildPdf(includeChecklist, includeFotos) {
             const qrGroesse = 36;
             const qrBreite = qr ? qrGroesse + 5 : 0;
 
+            // ab 1.55-41 / 1.60-13: Hinweis (Vorlage in Markt Orange) am Ende des Textes
+            const answerText = typeof massnahmeTextMitHinweis === 'function'
+                ? massnahmeTextMitHinweis(measure.itemId, measure.description)
+                : measure.description;
             const answerLines =
                 doc.splitTextToSize(
-                    measure.description || '-',
+                    answerText || '-',
                     innerWidth - qrBreite
                 );
 
@@ -4084,6 +4179,17 @@ async function printReport(mode) {
             doc.output('blob');
         // ab 1.55-40 / 1.60-12: erst nach Drucken/Weiterleiten ablegen
         pdfArchivieren(blob, mode, true);
+
+        // Android-App (ab 1.55-41 / 1.60-14): Android-Druckdialog
+        if (laeuftAufAndroid()) {
+            try {
+                const pfad = await androidAblegen(blob, reportFilename(mode));
+                await androidBefehl('drucken', { pfad, name: reportFilename(mode) });
+            } catch (err) {
+                showToast('Drucken nicht möglich: ' + (err && err.message ? err.message : err), 'error');
+            }
+            return;
+        }
 
         // Desktop-App (Tauri): kein neues Fenster moeglich - im Rahmen drucken
         if (laeuftInTauri()) {
@@ -5375,7 +5481,8 @@ function buildFollowUpState(record) {
     ((record && record.measures) || []).forEach(m => {
         if (!m || m.status === 'erledigt') return;
         const found = m.itemId ? findItemById(m.itemId) : null;
-        if (m.itemId && !found) return;
+        // entfallene Pruefpunkte (ab 1.55-41 / 1.60-13) werden nicht uebernommen
+        if (m.itemId && (!found || found.item.entfallen)) return;
         const kommentar = (m.comment || alteKommentare[m.itemId] || '').trim();
         if (found) {
             neu.ratings[m.itemId] = 'mangel';

@@ -777,16 +777,7 @@ const MEASURES_TEXT = {
             rechtlich: 'Nach § 5 ArbSchG und § 3 DGUV Vorschrift 1 sind die Gefährdungen zu beurteilen und die erforderlichen Maßnahmen festzulegen. Nach § 3 Abs. 2 DGUV Vorschrift 1 ist die Gefährdungsbeurteilung insbesondere zu überprüfen, wenn sich betriebliche Gegebenheiten hinsichtlich Sicherheit und Gesundheitsschutz verändert haben; eine pauschale jährliche Neuerstellung ist nicht vorgeschrieben.'
         }
     },
-    "Psychische Belastung": {        "20.1": {
-            einfach: 'Berücksichtigen Sie Wünsche der Mitarbeitenden bei der Dienstplanung, wo es geht.',
-            bghw: 'Berücksichtigen Sie Beschäftigtenwünsche im Rahmen der Gefährdungsbeurteilung psychischer Belastung nach § 5 ArbSchG und der DGUV Regel 108-601 bei der Arbeitsplanung.',
-            rechtlich: 'Arbeitszeit und Arbeitsorganisation sind im Rahmen der Gefährdungsbeurteilung psychischer Belastungen zu beurteilen und erforderlichenfalls anzupassen (§§ 3, 5 ArbSchG). Psychische Belastungen sind seit der ArbSchG-Novelle 2013 gemäß § 5 Abs. 3 Nr. 6 ArbSchG ausdrücklicher Bestandteil der Gefährdungsbeurteilung; die GDA-Leitlinie „Gefährdungsbeurteilung psychischer Belastung“ konkretisiert die Vorgehensweise.'
-        },
-        "20.2": {
-            einfach: 'Sorgen Sie dafür, dass Pausen wirklich eingehalten werden.',
-            bghw: 'Setzen Sie die Pausenregelung gemäß § 4 ArbZG und der DGUV Regel 108-601 konsequent um.',
-            rechtlich: 'Die Pausenregelung ist gemäß § 4 ArbZG konsequent umzusetzen. Ruhepausen sind gemäß § 4 ArbZG bei einer Arbeitszeit von mehr als 6 bis 9 Stunden mindestens 30 Minuten, bei mehr als 9 Stunden mindestens 45 Minuten einzuhalten.'
-        },
+    "Psychische Belastung": {
         "20.3": {
             einfach: 'Vermeiden Sie unnötige Überstunden.',
             bghw: 'Begrenzen Sie Überstunden im Rahmen der Gefährdungsbeurteilung psychischer Belastung nach § 5 ArbSchG und der DGUV Regel 108-601 „Branche Einzelhandel“.',
@@ -817,35 +808,15 @@ const MEASURES_TEXT = {
             bghw: 'Gestalten Sie die Kommunikation bei Veränderungen so, dass Beschäftigte die für ihre Arbeit relevanten Informationen erhalten. Transparente Kommunikation kann eine geeignete organisatorische Maßnahme sein; Art und Umfang richten sich nach der betrieblichen Situation und Gefährdungsbeurteilung.',
             rechtlich: 'ArbSchG und BGB schreiben keine allgemeine Pflicht vor, jede betriebliche Entscheidung in einer bestimmten Form transparent zu erläutern. Soweit Veränderungen Sicherheit, Gesundheit oder Arbeitsbedingungen betreffen, sind die einschlägigen Informations-, Unterweisungs- und Beteiligungspflichten zu erfüllen; geeignete Kommunikation kann zudem eine Maßnahme aus der Gefährdungsbeurteilung sein.'
         },
-        "20.9": {
-            einfach: 'Geben Sie angemessenes und respektvolles Feedback. Positives Feedback kann zu einer guten Zusammenarbeit beitragen.',
-            bghw: 'Berücksichtigen Sie Führungsverhalten und soziale Beziehungen bei der Gestaltung gesunder Arbeitsbedingungen. Positives Feedback kann dabei eine sinnvolle Maßnahme sein, ist aber keine eigenständige Pflicht aus der DGUV Regel 108-601.',
-            rechtlich: 'Positives Feedback kann eine geeignete organisatorische Maßnahme gegen psychische Belastungen sein; eine ausdrückliche gesetzliche Pflicht zu Lob besteht nicht. Maßgeblich ist die Gefährdungsbeurteilung psychischer Belastungen nach § 5 ArbSchG. Positives Feedback ist eine anerkannte Maßnahme im Handlungsfeld „Führung“ der Gefährdungsbeurteilung psychischer Belastung nach § 5 Abs. 3 Nr. 6 ArbSchG.'
-        },
         "20.10": {
             einfach: 'Üben Sie Kritik sachlich und fair.',
             bghw: 'Üben Sie konstruktive Kritik gemäß § 75 BetrVG und der DGUV Regel 108-601 sachlich und wertschätzend.',
             rechtlich: 'Führen Sie Kritikgespräche sachlich, fair und respektvoll. Die konkrete Ausgestaltung ist Bestandteil einer geeigneten betrieblichen Organisation und Führungskultur. Konstruktive Kritikkultur zählt zu den organisatorischen Maßnahmen der Gefährdungsbeurteilung psychischer Belastung; § 75 BetrVG verpflichtet zusätzlich zur fairen, gleichbehandelnden Behandlung der Beschäftigten.'
         },
-        "20.11": {
-            einfach: 'Machen Sie bei erkennbarem Bedarf Informationen und Ansprechstellen zur Suchtprävention gut zugänglich. Ein bestimmter Aushang ist nicht allgemein vorgeschrieben.',
-            bghw: 'Berücksichtigen Sie Suchtgefährdungen und betriebliche Unterstützungsangebote, soweit dies für den Betrieb relevant ist. Informationen können z. B. über Aushang, Intranet oder direkte Ansprechstellen zugänglich gemacht werden; die DGUV Regel 108-601 schreibt keinen bestimmten Aushang vor.',
-            rechtlich: '§ 3 ArbSchG schreibt keinen bestimmten Aushang zur Suchtprävention vor. Ergibt die Gefährdungsbeurteilung Handlungsbedarf, sind geeignete organisatorische Schutz- und Unterstützungsmaßnahmen festzulegen. Die konkrete Informationsform ist betrieblich zu bestimmen.'
-        },
-        "20.12": {
-            einfach: 'Bieten Sie erkrankten Mitarbeitenden Unterstützung bei der Rückkehr an den Arbeitsplatz.',
-            bghw: 'Implementieren Sie ein betriebliches Eingliederungsmanagement gemäß § 167 SGB IX und der DGUV Regel 108-601 „Branche Einzelhandel“.',
-            rechtlich: 'Ein betriebliches Eingliederungsmanagement ist nach § 167 Abs. 2 SGB IX anzubieten, wenn Beschäftigte innerhalb eines Jahres länger als sechs Wochen ununterbrochen oder wiederholt arbeitsunfähig sind. Das BEM-Gespräch ist den Beschäftigten anzubieten; die Teilnahme ist freiwillig, die Nichtteilnahme darf keine Nachteile zur Folge haben.'
-        },
         "20.13": {
             einfach: 'Prüfen Sie bei Alleinarbeit, welche Gefährdungen bestehen und welche Schutzmaßnahmen erforderlich sind. Bei erhöhtem Überfall- oder Gewaltrisiko müssen die besonderen Vorgaben zur Überfallprävention berücksichtigt werden.',
             bghw: 'Bewerten Sie Alleinarbeit in der Gefährdungsbeurteilung und legen Sie geeignete Schutzmaßnahmen fest. Für Verkaufsstellen mit Überfallgefährdung sind zusätzlich DGUV Vorschrift 25 und DGUV Regel 108-010 maßgeblich; ein pauschales Verbot jeder Alleinarbeit besteht daraus nicht.',
             rechtlich: 'Alleinarbeit ist nach § 5 ArbSchG anhand der konkreten Gefährdungen zu beurteilen; daraus folgt kein allgemeines Verbot. Soweit Beschäftigte mit Bargeld umgehen oder von einem Überfall betroffen sein können, sind zusätzlich die für die Verkaufsstelle geltenden Anforderungen der DGUV Vorschrift 25 und deren Konkretisierung durch DGUV Regel 108-010 umzusetzen.'
-        },
-        "20.14": {
-            einfach: 'Legen Sie vorab fest, wie Beschäftigte nach einem Überfall oder Überfallversuch sofort unterstützt und betreut werden.',
-            bghw: 'Legen Sie im Notfallplan die unmittelbare Betreuung von Überfallbetroffenen fest. DGUV Vorschrift 25 § 20 und DGUV Regel 108-010 verlangen, dass auch nach einem versuchten Überfall geeignete Betreuungs- und Meldewege vorbereitet sind.',
-            rechtlich: '§ 20 Abs. 1 DGUV Vorschrift 25 verlangt im Rahmen der Notfallplanung Festlegungen zu den Maßnahmen unmittelbar nach einem Überfall; dazu gehört die angemessene Betreuung der betroffenen Versicherten. DGUV Regel 108-010 konkretisiert dies für Verkaufsstellen und bezieht auch versuchte Überfälle bzw. Bedrohungssituationen ein.'
         },
         "20.15": {
             einfach: 'Unterweisen Sie Beschäftigte passend zu den festgestellten Gewalt- und Überfallrisiken und üben Sie das sichere Verhalten, wenn dies für die Tätigkeit erforderlich ist.',
@@ -1165,6 +1136,32 @@ const MEASURE_QR = {
         bild: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAWgAAAFoCAAAAABfjj4JAAAElElEQVR42u3dW25bMQwFQLLo/resrsDx5UNOAc/5a5s6yUAgCIGS8oR8In8QgAYtoEGDFtCgBTRo0AIatIAGDVpAgxbQoEELaNACGjRoAQ1aQIMGLbfz990XZPODz8PPOy/+/enfR/Hr8s3Pu/37WtFKB2gBDVpAg/7OPvppn/iqT81mX53FPjnf/P9T/H26v68VrXSAFtCgBTRofXRnPzeW9nlv9dPd/e1un21FKx2gBTRoAQ1aH72Z6nxGNvvXrXkRK1rpENCgQQto0PKbffR5OM8xnYOufl8rWukQ0KBBC2jQcrOPPkv7wNO5jW6fXN2PPla00iGgQYMW0KBl0Efn0jfM4jm/LP55az4krWilQ0CDBi2gQcsP7eLtuYYs9skx7J8zdvfTrWilQ0CDBi2gQcuNPjqH925szUXn0j52Fu/BPla00gFaQIMW0KD10YW5iKfzF7F8T/MZ3r+xdd+dPlrpAC2gQQto0Prom3Mb3fOD03dWpn1xOmeodAho0KAFNGiJ/Xvv8sPvHD6dF3nVX0/74/QOi9IhoEGDFtCgpTHXUb3/eetdw1jav47mu4dn6X1DK1rpAC2gQYNGAPq75zpyud+Ny/1399zj9ruKVrTSAVpAgwaNAPR39tHZPFfY3c/Npf3g6lx1XnqPxopWOkALaNCgEYCOr5qP3u6XY+l+kOl90WfYl1vRSgdoAQ1aQIMO+9EL7/p9av55+x7o6XvjaT5a6QAtoEELaND66Iv3R5+l/vwM79PYmgsx16F0gBbQoAU06DDXUdgnPsN3vqvn+bbOF2bs3oNtRSsdoAU0aAENOuxHD+6JzkvnBKfvDkZzrmP7/RcrWukALaBBC2jQ4R2WQZ9c7cdvv//99HPf7b9b0UoHaAENWkCD1kdv9Iuv5jJO8/68szSf0b3XI5feRbSilQ7QAho0aASgwznDwnx0Lr83eJpzH937QGJ4vtCKVjpAC2jQAhp02I/+ob/M5j0Z3XnjrbnrXOq/rWilA7SABi2gQYf96Av3K2/dZxcfekcxlvelrWilA7SABg0aAejvfoflU/dD59K9c9P3U9I5Q6VDQIMGLaBBy2A/enoP9BnOX2/dV53DfXHz0UqHgAYNWkCDlk4fPX33cHvOIpbPIebSz2NFKx2gBTRoAQ3aXMfkXovqPXfRnIfenr+ezmNb0UoHaAENWkCDth/9yX3q7lxyLr9jON1/tqKVDtACGrSABh1ffe9dNj946x3A6rzyKd7HF8vvJFrRSgdoAQ1aQIPWR3f63+l7gvlwP/g078XLZp//qj8316F0gBbQoAU0aH30xj3S3fnibH59d246hu+NV7+vFa10gBbQoEEjAP3dfXQszWVM+/Cncxfd98q3zhda0UoHaAENWkCD1kfHxfOG1f3grf4+m/1+6qOVDtACGrSABq2PvrC/vPVu4XTfOIvve5+lOQ4rWukALaBBC2jQ4f7ohXmOW+98b72XcvudcCta6QAtoEGDRgDa/dFiRYMGLaBBC2jQoAU0aAENGrSABi2gQYMW0KAFNGjQAhq0gAYNWkCDFtD/Yf4B1oFH13U1kmEAAAAASUVORK5CYII='
     }
 };
+
+// Hinweise zu Maßnahmen (ab 1.55-41 / 1.60-13): Vorlagen in Markt Orange mit ID-Nummer.
+// Erscheinen im Aktionsplan unter dem Maßnahmentext und im PDF am Ende des
+// Maßnahmentexts – unabhängig vom gespeicherten Text, also auch bei schon
+// angelegten Maßnahmen.
+const MEASURE_HINWEIS = {
+    '3.1':  'Vorlage „Aushang Arbeitssicherheit“ in Markt Orange – ID-Nr. 32462',
+    '4.3':  'Vorlage „Erste-Hilfe-Dokumentation“ in Markt Orange – ID-Nr. 67024',
+    '19.1': 'Vorlage „Erste-Hilfe-Dokumentation“ in Markt Orange – ID-Nr. 67024',
+    '10.1': 'Vorlage „Unterweisung Praktikanten“ in Markt Orange – ID-Nr. 66994',
+    '10.2': 'Vorlage „Unterweisung Praktikanten“ in Markt Orange – ID-Nr. 66994',
+    '18.1': 'Vorlage „Notfallplan“ in Markt Orange – ID-Nr. 72869'
+};
+
+function massnahmeHinweis(itemId) {
+    return (typeof MEASURE_HINWEIS !== 'undefined' && MEASURE_HINWEIS[itemId]) || '';
+}
+
+// Maßnahmentext für das PDF: Hinweis anhängen, sofern er nicht schon im Text steht
+function massnahmeTextMitHinweis(itemId, text) {
+    const h = massnahmeHinweis(itemId);
+    const t = String(text || '');
+    const nr = (/ID-Nr\. (\d+)/.exec(h) || [])[1];
+    if (!h || (nr && t.indexOf(nr) !== -1)) return t;
+    return (t.trim() ? t.replace(/\s+$/, '') + '\n' : '') + 'Hinweis: ' + h;
+}
 
 function massnahmeQr(itemId) {
     return (typeof MEASURE_QR !== 'undefined' && MEASURE_QR[itemId]) || null;

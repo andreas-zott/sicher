@@ -299,6 +299,10 @@ async function renderMeasures() {
                         ${FREIE_PUNKT_IDS.indexOf(measure.itemId) !== -1 ? 'placeholder="Maßnahme frei eintragen …"' : ''}
                         ${aktionAttr('input', 'updateMeasureField', measure.id, 'description', '$value')}>${escapeHtml(measure.description || '')}</textarea>
 
+                    ${typeof massnahmeHinweis === 'function' && massnahmeHinweis(measure.itemId)
+                        ? `<p class="measure-hinweis">ℹ️ ${escapeHtml(massnahmeHinweis(measure.itemId))}</p>`
+                        : ''}
+
                     ${typeof massnahmeQrHtml === 'function' ? massnahmeQrHtml(measure.itemId) : ''}
 
 

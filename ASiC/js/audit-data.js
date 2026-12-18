@@ -253,20 +253,14 @@ const AUDIT_CATEGORIES = [
         id: "psychische-belastung",
         name: "Psychische Belastung",
         items: [
-            { id: "20.1", text: "Werden Wünsche der Beschäftigten bei der Arbeitsplanung berücksichtigt?" },
-            { id: "20.2", text: "Ist die Pausenregelung umgesetzt?" },
             { id: "20.3", text: "Werden Überstunden gering gehalten?" },
             { id: "20.4", text: "Werden regelmäßige Teambesprechungen durchgeführt?" },
             { id: "20.5", text: "Werden neue Mitarbeiter eingearbeitet?" },
             { id: "20.6", text: "Ist eine Unterweisung zum Thema Brand- und Arbeitsschutz erfolgt?" },
             { id: "20.7", text: "Hängt ein sogenanntes schwarzes Brett im Sozialraum oder Kassenbüro?" },
             { id: "20.8", text: "Werden Entscheidungen transparent erläutert?" },
-            { id: "20.9", text: "Gibt es positive Rückmeldungen bei guter Leistung?" },
             { id: "20.10", text: "Wird konstruktive Kritik geübt?" },
-            { id: "20.11", text: "Gibt es einen Aushang zur Information über die Suchtprävention?" },
-            { id: "20.12", text: "Ist ein betriebliches Wiedereingliederungsmanagement implementiert?" },
             { id: "20.13", text: "Ist Alleinarbeit in der Gefährdungsbeurteilung berücksichtigt und sind abhängig von den konkreten Gefährdungen geeignete Schutzmaßnahmen festgelegt?" },
-            { id: "20.14", text: "Ist die Betreuung nach einem Überfall organisiert?" },
             { id: "20.15", text: "Werden Schulungen für den Umgang mit gewalttätigen Situationen ermöglicht?" },
             { id: "20.16", text: "Beziehen Sie Mitarbeiteranregungen in die Entscheidungsprozesse mit ein?" },
             { id: "20.17", text: "Wurden Weiterbildungsmöglichkeiten geschaffen bzw. angeboten?" }
@@ -389,6 +383,20 @@ function katalogUmzug(rec) {
     });
     return rec;
 }
+
+// ===== Entfallene Prüfpunkte (ab Ausgabestand 1.55-41 / 1.60-13) =====
+// Diese Fragen stehen nicht mehr im Prüfkatalog. Ihre Nummern werden nie neu
+// vergeben. Ältere Begehungen (Verlauf, Team-Archiv, Auswertung) können sie
+// noch enthalten: Maßnahmen und Mängel dazu zeigen weiter den alten Fragetext
+// (findItemById in app.js), neue Begehungen fragen sie nicht mehr ab.
+const ENTFALLENE_FRAGEN = {
+    '20.1':  { kategorie: 'psychische-belastung', text: 'Werden Wünsche der Beschäftigten bei der Arbeitsplanung berücksichtigt?' },
+    '20.2':  { kategorie: 'psychische-belastung', text: 'Ist die Pausenregelung umgesetzt?' },
+    '20.9':  { kategorie: 'psychische-belastung', text: 'Gibt es positive Rückmeldungen bei guter Leistung?' },
+    '20.11': { kategorie: 'psychische-belastung', text: 'Gibt es einen Aushang zur Information über die Suchtprävention?' },
+    '20.12': { kategorie: 'psychische-belastung', text: 'Ist ein betriebliches Wiedereingliederungsmanagement implementiert?' },
+    '20.14': { kategorie: 'psychische-belastung', text: 'Ist die Betreuung nach einem Überfall organisiert?' }
+};
 
 // IDs der freien Pruefpunkte (Kategorie "Sonstiges")
 const FREIE_PUNKT_IDS = AUDIT_CATEGORIES.reduce((ids, c) => ids.concat(c.items.filter(i => i.frei).map(i => i.id)), []);

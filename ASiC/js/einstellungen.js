@@ -492,7 +492,7 @@ function initDiagnose() {
 
     btnMail.addEventListener('click', () => {
         const betreff = 'ASiC Handel – Diagnose (Ausgabestand ' + appAusgabestand() + ')';
-        window.location.href = 'mailto:?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(pre.textContent);
+        oeffneMailLink('mailto:?subject=' + encodeURIComponent(betreff) + '&body=' + encodeURIComponent(pre.textContent));
     });
 }
 
