@@ -1,0 +1,26 @@
+name: Alexa Brücke
+version: "1.0.0"
+slug: alexa_bruecke
+description: Ausgewählte Lampen und Skripte über Matter an Alexa weitergeben
+arch:
+  - aarch64
+  - amd64
+startup: application
+boot: auto
+init: true
+# Matter braucht das Heimnetz direkt (Gerätesuche per mDNS und IPv6)
+host_network: true
+homeassistant_api: true
+ingress: true
+ingress_port: 8498
+panel_icon: mdi:bridge
+panel_title: Alexa Brücke
+watchdog: http://[HOST]:[PORT:8498]/health
+options:
+  matter_port: 5550
+  netzwerk: ""
+  ausfuehrliches_protokoll: false
+schema:
+  matter_port: port
+  netzwerk: str?
+  ausfuehrliches_protokoll: bool
