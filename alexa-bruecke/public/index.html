@@ -1,1 +1,182 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexa Brücke</title>
+<style>
+:root{--grund:#f3f5f6;--flaeche:#fff;--linie:#dbe1e4;--text:#1b2529;--leise:#5d6b71;--akzent:#00728f;--gut:#1d7a44;--warn:#9a5b00;--schlecht:#b3261e;--feld:#f7f9fa;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--grund:#12181b;--flaeche:#1a2226;--linie:#2d383d;--text:#e4eaec;--leise:#9aa8ae;--akzent:#4cc0dd;--gut:#62c98a;--warn:#e0a94a;--schlecht:#f08a80;--feld:#141b1e;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--grund);color:var(--text);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:980px;margin:0 auto;padding:10px 12px 32px}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:6px 18px;padding:4px 2px 10px}
+h1{font-size:17px;margin:0 auto 0 0}
+.status{display:inline-flex;align-items:center;gap:6px;color:var(--leise);font-size:13px}
+.status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--leise)}
+.gut::before{background:var(--gut)}.warn::before{background:var(--warn)}.schlecht::before{background:var(--schlecht)}
+.kasten{background:var(--flaeche);border:1px solid var(--linie);border-radius:8px;margin-bottom:10px}
+.meldung{padding:9px 12px;border-left:4px solid var(--warn)}
+.meldung.schlimm{border-left-color:var(--schlecht)}
+#koppeln{display:flex;gap:16px;align-items:center;padding:12px}
+#qr{width:124px;height:124px;background:#fff;border-radius:6px;flex:none}#qr svg{display:block;width:100%;height:100%}
+#koppeln ol{margin:4px 0 6px;padding-left:18px}
+#code{font:600 17px ui-monospace,Consolas,monospace;letter-spacing:.04em}
+.leiste{display:flex;flex-wrap:wrap;gap:8px;padding:8px;border-bottom:1px solid var(--linie);position:sticky;top:0;background:var(--flaeche);border-radius:8px 8px 0 0;z-index:1}
+input[type=search],input[type=text]{font:inherit;color:inherit;background:var(--feld);border:1px solid var(--linie);border-radius:6px;padding:4px 8px;min-width:0;height:30px}
+input[type=search]{flex:1 1 180px}
+.reiter{display:flex;border:1px solid var(--linie);border-radius:6px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--linie);border-radius:6px;height:30px;padding:0 10px;cursor:pointer}
+.reiter button{border:0;border-radius:0;border-right:1px solid var(--linie)}.reiter button:last-child{border:0}
+.reiter [aria-pressed=true]{background:var(--akzent);color:var(--flaeche);font-weight:600}
+button:hover{border-color:var(--akzent)}
+:focus-visible{outline:2px solid var(--akzent);outline-offset:1px}
+.reiter button:focus-visible{outline-offset:-3px}
+.zeile{display:grid;grid-template-columns:22px minmax(0,1.3fr) minmax(0,.7fr) minmax(0,1.1fr) 84px 50px;gap:10px;align-items:center;padding:3px 10px;min-height:38px;border-bottom:1px solid var(--linie)}
+.zeile:last-child{border:0}
+.zeile.kopf{min-height:26px;font-size:12px;color:var(--leise)}
+.zeile input[type=checkbox]{width:17px;height:17px;margin:0;accent-color:var(--akzent)}
+.titel{overflow-wrap:anywhere;cursor:pointer}.titel small{display:block;color:var(--leise);font-size:11px}
+.raum,.zustand{color:var(--leise);font-size:13px;overflow-wrap:anywhere}
+.zustand.an{color:var(--gut);font-weight:600}.zustand.weg{color:var(--schlecht)}
+.zeile button{height:26px;padding:0 7px;font-size:12px}
+.zeile input.doppelt{border-color:var(--schlecht)}
+.leer{padding:18px;color:var(--leise);text-align:center}
+details{padding:0 12px}summary{padding:9px 0;cursor:pointer;color:var(--leise)}
+#log{font:12px/1.5 ui-monospace,Consolas,monospace;max-height:260px;overflow:auto;padding-bottom:10px;overflow-wrap:anywhere}
+#log .fehler{color:var(--schlecht)}#log .warnung{color:var(--warn)}
+.gefahr{color:var(--schlecht)}
+.mehr{padding-bottom:12px}.mehr p{margin:0 0 8px;color:var(--leise)}
+[hidden]{display:none!important}
+@media (max-width:640px){
+ .zeile{grid-template-columns:22px minmax(0,1fr) auto 48px;padding:6px 10px}
+ .zeile .raum,.zeile.kopf{display:none}
+ .zeile .name{grid-column:2/-1;grid-row:2}
+ .zeile:not(.an) .name{display:none}
+ #koppeln{flex-direction:column;align-items:flex-start}
+ .reiter{width:100%}.reiter button{flex:1;padding:0 4px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Alexa Brücke</h1>
+  <span class="status" id="sHa">Home Assistant</span>
+  <span class="status" id="sMatter">Matter</span>
+  <span class="status" id="sAlexa">Alexa</span>
+</header>
+<div class="kasten meldung schlimm" id="fehler" role="alert" hidden></div>
+<div class="kasten meldung" id="doppelt" hidden></div>
+<section class="kasten" id="koppeln" hidden>
+  <div id="qr" role="img" aria-label="QR-Code zum Koppeln mit Alexa"></div>
+  <div>
+    <strong>Mit Alexa koppeln</strong>
+    <ol><li>Unten Lampen und Skripte anhaken.</li><li>In der Alexa-App: Geräte → + → Gerät hinzufügen → Matter.</li><li>QR-Code scannen oder Zahlencode eingeben.</li></ol>
+    <span id="code"></span>
+  </div>
+</section>
+<section class="kasten">
+  <div class="leiste">
+    <input type="search" id="suche" placeholder="Suchen: Name, Raum" aria-label="Suchen">
+    <div class="reiter" id="reiter">
+      <button data-f="alle" aria-pressed="true">Alle</button><button data-f="light">Lampen</button><button data-f="script">Skripte</button><button data-f="aktiv">Bei Alexa <span id="anzahl">0</span></button>
+    </div>
+  </div>
+  <div class="zeile kopf"><span></span><span>In Home Assistant</span><span>Raum</span><span>Name bei Alexa</span><span>Zustand</span><span></span></div>
+  <div id="liste"></div>
+  <div class="leer" id="leer">Wird geladen …</div>
+</section>
+<details class="kasten"><summary>Protokoll</summary><div id="log"></div></details>
+<details class="kasten"><summary>Kopplung zurücksetzen</summary><div class="mehr">
+  <p>Danach muss Alexa neu gekoppelt werden. Deine Auswahl und die Namen bleiben erhalten. Entferne vorher die alten Geräte in der Alexa-App.</p>
+  <button class="gefahr" id="reset">Zurücksetzen</button></div></details>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const TEXT = { on: "an", off: "aus", unavailable: "nicht erreichbar", unknown: "unbekannt", fehlt: "fehlt" };
+let daten = null, filter = "alle", meldung = null, meldungBis = 0;
+const zeilen = new Map();
 
+async function sende(pfad, d) {
+  const r = await fetch("api/" + pfad, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(d || {}) });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).fehler || "Hat nicht geklappt");
+}
+async function tue(fn) {
+  try { await fn(); meldung = null; } catch (e) { meldung = e.message; meldungBis = Date.now() + 8000; }
+  await laden();
+}
+function neueZeile(e) {
+  const z = document.createElement("div"); z.className = "zeile";
+  const haken = Object.assign(document.createElement("input"), { type: "checkbox", id: "h-" + e.id });
+  const titel = Object.assign(document.createElement("label"), { className: "titel", htmlFor: haken.id });
+  const name = Object.assign(document.createElement("input"), { type: "text", className: "name", maxLength: 32 });
+  const raum = Object.assign(document.createElement("span"), { className: "raum" });
+  const zust = Object.assign(document.createElement("span"), { className: "zustand" });
+  const test = Object.assign(document.createElement("button"), { textContent: "Test", title: e.id.startsWith("script.") ? "Skript jetzt starten" : "Lampe umschalten" });
+  haken.onchange = () => { haken.disabled = true; tue(() => sende("eintrag", { id: e.id, aktiv: haken.checked })).finally(() => haken.disabled = false); };
+  name.onchange = () => tue(() => sende("eintrag", { id: e.id, name: name.value }));
+  name.onkeydown = ev => { if (ev.key === "Enter") name.blur(); };
+  test.onclick = () => tue(() => sende("test", { id: e.id }));
+  z.append(haken, titel, raum, name, zust, test);
+  return { z, haken, titel, name, raum, zust, test };
+}
+const alexaName = e => (e.name || e.titel).trim().toLowerCase();
+function zeigen() {
+  const { ha, matter: m, liste } = daten;
+  const setze = (id, art, t) => { $(id).className = "status " + art; $(id).textContent = t; };
+  setze("sHa", ha ? "gut" : "schlecht", ha ? "Home Assistant" : "Home Assistant getrennt");
+  setze("sMatter", m.laeuft ? "gut" : "schlecht", m.laeuft ? "Matter, Port " + m.port : "Matter aus");
+  setze("sAlexa", !m.gekoppelt ? "warn" : m.zuhoerer ? "gut" : "warn", !m.gekoppelt ? "Alexa nicht gekoppelt" : m.zuhoerer ? "Alexa verbunden" : "Alexa gekoppelt, gerade ohne Verbindung");
+  if (Date.now() > meldungBis) meldung = null;
+  const f = meldung || m.fehler; $("fehler").hidden = !f; $("fehler").textContent = f || "";
+  $("koppeln").hidden = m.gekoppelt || !m.qr;
+  if (m.qr && $("qr").dataset.c !== m.code) { $("qr").innerHTML = m.qr; $("qr").dataset.c = m.code; $("code").textContent = m.code.replace(/^(\d{4})(\d{3})(\d{4})$/, "$1-$2-$3"); }
+
+  const aktiv = liste.filter(e => e.aktiv), zaehl = {};
+  aktiv.forEach(e => zaehl[alexaName(e)] = (zaehl[alexaName(e)] || 0) + 1);
+  const dop = [...new Set(aktiv.filter(e => zaehl[alexaName(e)] > 1).map(e => e.name || e.titel))];
+  $("doppelt").hidden = !dop.length;
+  $("doppelt").textContent = "Gleicher Name mehrfach vergeben, Alexa kommt damit durcheinander: " + dop.join(", ");
+  $("anzahl").textContent = aktiv.length;
+
+  const such = $("suche").value.trim().toLowerCase();
+  let sichtbar = 0; const da = new Set();
+  liste.forEach((e, i) => {
+    da.add(e.id);
+    let r = zeilen.get(e.id);
+    if (!r) { r = neueZeile(e); zeilen.set(e.id, r); }
+    if ($("liste").children[i] !== r.z) $("liste").insertBefore(r.z, $("liste").children[i] || null);
+    const passt = (filter === "alle" || (filter === "aktiv" ? e.aktiv : e.id.startsWith(filter + "."))) && (!such || (e.titel + " " + e.name + " " + e.raum + " " + e.id).toLowerCase().includes(such));
+    r.z.hidden = !passt; if (passt) sichtbar++;
+    r.z.classList.toggle("an", e.aktiv);
+    if (!r.haken.disabled) r.haken.checked = e.aktiv;
+    if (r.titel.dataset.t !== e.titel) { r.titel.dataset.t = e.titel; r.titel.replaceChildren(e.titel, Object.assign(document.createElement("small"), { textContent: e.id })); r.name.setAttribute("aria-label", "Name bei Alexa für " + e.titel); r.test.setAttribute("aria-label", "Test " + e.titel); }
+    r.raum.textContent = e.raum;
+    if (document.activeElement !== r.name) r.name.value = e.name;
+    r.name.placeholder = e.titel; r.name.disabled = !e.aktiv;
+    r.name.classList.toggle("doppelt", e.aktiv && zaehl[alexaName(e)] > 1);
+    const skript = e.id.startsWith("script.");
+    r.zust.textContent = skript && e.zustand === "on" ? "läuft" : skript && e.zustand === "off" ? "bereit" : TEXT[e.zustand] || e.zustand;
+    r.zust.className = "zustand" + (e.zustand === "on" ? " an" : ["unavailable", "fehlt"].includes(e.zustand) ? " weg" : "");
+  });
+  for (const [id, r] of zeilen) if (!da.has(id)) { r.z.remove(); zeilen.delete(id); }
+  $("leer").hidden = sichtbar > 0;
+  $("leer").textContent = !ha && !liste.length ? "Warte auf Home Assistant …" : filter === "aktiv" && !such ? "Noch nichts angehakt." : "Nichts gefunden.";
+  $("log").replaceChildren(...daten.protokoll.slice().reverse().map(p => Object.assign(document.createElement("div"), { className: p.art, textContent: new Date(p.zeit).toLocaleTimeString("de-DE") + "  " + p.text })));
+}
+async function laden() {
+  try { const r = await fetch("api/zustand"); if (!r.ok) throw 0; daten = await r.json(); zeigen(); }
+  catch { $("fehler").hidden = false; $("fehler").textContent = "Die Brücke antwortet nicht. Läuft das Add-on?"; }
+}
+$("suche").oninput = () => daten && zeigen();
+$("reiter").onclick = ev => { const b = ev.target.closest("button"); if (!b) return; filter = b.dataset.f; for (const x of $("reiter").children) x.setAttribute("aria-pressed", x === b); daten && zeigen(); };
+let sicher = 0;
+$("reset").onclick = () => {
+  if (Date.now() - sicher > 5000) { sicher = Date.now(); $("reset").textContent = "Wirklich zurücksetzen?"; setTimeout(() => $("reset").textContent = "Zurücksetzen", 5000); return; }
+  sicher = 0; $("reset").textContent = "Zurücksetzen"; tue(() => sende("zuruecksetzen"));
+};
+laden(); setInterval(() => { if (!document.hidden) laden(); }, 2500);
+</script>
+</body>
+</html>
